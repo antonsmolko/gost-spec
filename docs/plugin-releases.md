@@ -21,7 +21,7 @@ marketplace named gost. Each final tag was checked in separate fresh Codex and
 Claude profiles: installs/repeats of all four plugins, versions/discovery/details,
 actual selected ref/clone HEAD and complete installed file maps. All eight
 profiles passed, with 32 complete maps / 264 files matching the approved source.
-See the [published release evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
+See the [published release evidence](../openspec/changes/archive/2026-11-29-prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
 Installation does not invoke a model, upgrade runtime packages or change asc-admin.
 
 The immutable release snapshot contains preparation-time runbook/checkpoint text.
@@ -193,6 +193,6 @@ and [Claude marketplace documentation](https://code.claude.com/docs/en/plugin-ma
 Public GitHub candidate-ref checks preceded the published pair release; its
 final-tag checks for both tags and both harnesses passed after approval.
 The feature, typed dispatch and current kit v5 snapshots passed their own final-tag
-checks in both hosts; see the [kit v5 evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
+checks in both hosts; see the [kit v5 evidence](../openspec/changes/archive/2026-11-29-prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
 Neither local/loopback evidence nor a version string substitutes
 for those checks.

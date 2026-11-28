@@ -4,7 +4,7 @@ Public scope: [#126](https://github.com/antonsmolko/gost-spec/issues/126).
 Base main 517989f8d054069a6a13121f2a45a3a4fa7666d1 delivers #123 and archive #125.
 Preparation was delivered through PR #127 as main 203a68f; the owner separately
 approved publication of that exact SHA and four tags. Publication results are
-recorded below; final report merge remains pending.
+recorded below; final report PR #128 was delivered as main da48dbc and #126 is closed.
 This plan and preparation implementation were reviewed together in PR #127;
 publication results and the final report are delivered separately in PR #128.
 
@@ -126,7 +126,7 @@ weakening the gate; the full reruns passed. No runtime implementation changed.
 Skills/references, fixtures, catalogs and normative packages match base main
 517989f byte-for-byte. Existing published tags retain their objects; all four
 planned tag names were absent at preparation. Incoming archive links and S12 identify
-#125's delivered main, separately from this pending release preparation.
+#125's delivered main, separately from the then-pending release preparation.
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
@@ -137,8 +137,8 @@ planned tag names were absent at preparation. Incoming archive links and S12 ide
 Created #126 with preparation/delivery criteria, independent candidates and
 separate merge/publication approval. No other issue body criteria or closure
 changed; #123 stays completed. At that preparation checkpoint, tasks 3/4 awaited exact final-main approval,
-publication, per-tag checks and report delivery. Task 3 is now complete; task 4
-awaits final report delivery.
+publication, per-tag checks and report delivery. Tasks 3/4 subsequently completed;
+final delivery and archive bookkeeping are recorded below.
 
 ## Preparation review and final checkpoint
 
@@ -257,8 +257,9 @@ and no production behavior or release tag changed for that helper correction.
 
 ### Report checkpoint
 
-Task 3 is complete. Task 4 remains pending delivery of this separately reviewed
-report and final canonical-pointer checks; #126 stays open. Root README, release
+At report preparation, task 3 was complete and task 4 awaited report delivery
+and canonical-pointer checks; #126 was still open. PR #128 delivery subsequently
+completed task 4 and closed the issue; see the archive checkpoint below. Root README, release
 commands, handoff and readiness describe the verified current release; historical
 #112 remains explicitly available. Frozen tag snapshots keep their
 preparation-time checkpoint text; published tags and this verified report establish actual
@@ -269,8 +270,8 @@ by this report branch. Existing native/runtime evidence remains scoped as above.
 ### Final report verification and review
 
 [Report PR #128](https://github.com/antonsmolko/gost-spec/pull/128) presents this
-publication checkpoint; task 4 and issue closure remain pending its approved
-merge and canonical delivery checks. The independent complete-result review
+publication checkpoint. Its approved merge and canonical delivery checks
+subsequently completed task 4 and issue closure. The independent complete-result review
 passed with no actionable findings (private input, not a public basis; public
 scope is #126/PR #128). It independently checked all eight actual profiles,
 32 maps/264 files, selected config refs, clone origins/HEAD/tag peels, inventories,
@@ -303,9 +304,35 @@ Wording/link-only round: no changed contracts, native results, tags, payload or
 task counters. AGENTS.md rule 6 permits skipping another independent review for
 these corrections. Complete final diff and relevant unchanged documents/issue
 criteria were checked separately from tests; no issue criteria, dependencies or
-body edits were needed. Report merge and final task-4 delivery remain pending.
+body edits were needed. At that review checkpoint, report merge and final task-4
+delivery were still pending; both subsequently completed.
 
 Post-fix checks: root 129/129, strict OpenSpec 15/15; tracked Markdown audit
 192 files / 330 local links / 49 fragments / zero errors, whitespace clean.
 Plugin/fixture/package/catalog bytes match approved 203a68f; no native rerun
 was needed for these wording-only corrections.
+
+## Archive checkpoint — 2026-11-29
+
+The owner's archive request is private input, not a public basis. Public scope is
+[closed #126](https://github.com/antonsmolko/gost-spec/issues/126) and
+[delivered report PR #128](https://github.com/antonsmolko/gost-spec/pull/128).
+Live GitHub API confirms #128 merged as
+`da48dbce119455f738fb253f526db5438aa810a6` and #126 closed as completed.
+The final report tree matched reviewed head 53a2e4a, root 129/129, strict 15/15
+and the then-current links 192/330/49/0 passed. The delivered canonical file and
+published/review anchors were checked; PR #127/#128 pointers were updated and
+closure recorded in [the delivery checkpoint](https://github.com/antonsmolko/gost-spec/issues/126#issuecomment-7245862623).
+
+Task 4's stale checkbox is now marked complete from that verified delivery;
+a fresh CLI list confirms 4/4. All artifacts are done or skipped; schema is
+spec-driven. The specs artifact is explicitly skipped with no existing outputs,
+so no main-spec synchronization is required. No archive context or operation
+guidance was configured. The repo-local CLI planning root was used.
+
+All four artifacts, including unchanged .openspec.yaml, moved into
+2026-11-29-prepare-kit-v5-skill-release. Relative incoming links now point here;
+review ledgers, tag objects, map digests and immutable historical source URLs are
+retained. Archive delivery through its PR still awaits owner review/merge.
+Plugin/fixture/package/catalog/main-spec trees and published tags are unchanged;
+no native profile operation, runtime migration or new publication occurs.
