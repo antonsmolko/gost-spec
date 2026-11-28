@@ -26,7 +26,7 @@ FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2 на
 Отдельное разрешение публикации — private input, not a public basis; публичный
 scope #126, [финальный evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
 Все четыре тега проверены в обоих харнесах; 3/4 задач. Итоговый
-[отчёт PR #128](https://github.com/antonsmolko/gost-spec/pull/128) на ревью;
+[отчёт PR #128](https://github.com/antonsmolko/gost-spec/pull/128) на повторном ревью;
 #126 остаётся открытой до его доставки и проверки canonical pointers.
 [Установка/обновление в asc-admin](../plugin-releases.md) уже доступны; runtime
 приложения автоматически не обновляется.

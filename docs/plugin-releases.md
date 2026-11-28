@@ -192,6 +192,7 @@ Use supported native commands, based on [OpenAI packaging documentation](https:/
 and [Claude marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
 Public GitHub candidate-ref checks preceded the published pair release; its
 final-tag checks for both tags and both harnesses passed after approval.
-The feature and typed dispatch snapshots passed their own final-tag checks in
-both hosts. Neither local/loopback evidence nor a version string substitutes
+The feature, typed dispatch and current kit v5 snapshots passed their own final-tag
+checks in both hosts; see the [kit v5 evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
+Neither local/loopback evidence nor a version string substitutes
 for those checks.

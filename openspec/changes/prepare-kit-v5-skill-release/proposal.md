@@ -12,6 +12,8 @@ Assign independent plugin versions and changelogs, neutralize the three temporar
 working-tree README notes, update candidate runbook/checkpoints, and verify native
 public-branch delivery in fresh Codex/Claude profiles. Preserve skills/references,
 fixtures, catalogs and normative packages.
+After separately approved publication, record final-tag delivery evidence and
+update the root README, current installation commands and delivery checkpoints.
 
 ## Capabilities
 

@@ -5,7 +5,8 @@ Base main 517989f8d054069a6a13121f2a45a3a4fa7666d1 delivers #123 and archive #12
 Preparation was delivered through PR #127 as main 203a68f; the owner separately
 approved publication of that exact SHA and four tags. Publication results are
 recorded below; final report merge remains pending.
-This short plan and preparation implementation share one reviewable PR.
+This plan and preparation implementation were reviewed together in PR #127;
+publication results and the final report are delivered separately in PR #128.
 
 ## Existing supported distribution
 
@@ -259,8 +260,8 @@ and no production behavior or release tag changed for that helper correction.
 Task 3 is complete. Task 4 remains pending delivery of this separately reviewed
 report and final canonical-pointer checks; #126 stays open. Root README, release
 commands, handoff and readiness describe the verified current release; historical
-#112 remains explicitly available. Frozen tag snapshots keep their preparation-
-time checkpoint text; published tags and this verified report establish actual
+#112 remains explicitly available. Frozen tag snapshots keep their
+preparation-time checkpoint text; published tags and this verified report establish actual
 availability without rewriting immutable snapshots. Plugin trees, manifests,
 catalogs, versions, fixtures, normative packages and all release tags are unchanged
 by this report branch. Existing native/runtime evidence remains scoped as above.
@@ -282,3 +283,29 @@ whitespace. Tags were re-read after native checks: all 26 current remote ref lin
 match the verified post-push map. Protected plugin/fixture/package/catalog bytes
 match approved 203a68f. No additional publication or runtime verification is
 inferred from this report's documentation tests.
+
+## PR 128 published review response
+
+Read both published review submissions (empty summaries), all two inline threads
+with complete comment pages (hasNextPage=false), all three PR-level findings,
+and the issue #126 criteria and progress comments. Prior finding closures and
+native verification remain intact; all five wording findings are fixed here.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline 1](https://github.com/antonsmolko/gost-spec/pull/128#discussion_r4728797601) | <a id="pr128-r1"></a>R1: Scope header implies one PR for preparation and reporting | design | Fixed | Header identifies preparation PR #127 and separate final report PR #128 |
+| [Inline 2](https://github.com/antonsmolko/gost-spec/pull/128#discussion_r4728798134) | <a id="pr128-r2"></a>R2: Hyphenated word split across lines | design | Fixed | preparation-time is on one line |
+| [PR comment 1](https://github.com/antonsmolko/gost-spec/pull/128#issuecomment-7245741583) | <a id="pr128-r3"></a>R3: Maintainer summary omits current kit v5 verification | release guide | Fixed | Closing summary includes kit v5 final-tag checks in both hosts and links the published evidence |
+| [PR comment 2](https://github.com/antonsmolko/gost-spec/pull/128#issuecomment-7245741765) | <a id="pr128-r4"></a>R4: Concatenated words and counts in PR description | PR description | Fixed | Restore word/count separators, full pass totals and Tasks 1–3 / task 4 spacing; update the audit totals to the current tree |
+| [PR comment 3](https://github.com/antonsmolko/gost-spec/pull/128#issuecomment-7245741957) | <a id="pr128-r5"></a>R5: What Changes omits post-publication reporting | proposal | Fixed | Summary explicitly includes final evidence, root README/current installation commands and delivery checkpoints |
+
+Wording/link-only round: no changed contracts, native results, tags, payload or
+task counters. AGENTS.md rule 6 permits skipping another independent review for
+these corrections. Complete final diff and relevant unchanged documents/issue
+criteria were checked separately from tests; no issue criteria, dependencies or
+body edits were needed. Report merge and final task-4 delivery remain pending.
+
+Post-fix checks: root 129/129, strict OpenSpec 15/15; tracked Markdown audit
+192 files / 330 local links / 49 fragments / zero errors, whitespace clean.
+Plugin/fixture/package/catalog bytes match approved 203a68f; no native rerun
+was needed for these wording-only corrections.
