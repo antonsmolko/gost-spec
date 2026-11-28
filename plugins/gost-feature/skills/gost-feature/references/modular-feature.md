@@ -1,8 +1,8 @@
 # Modular feature recipe
 
 Checked on Node 26.11.1, TypeScript 5.9.3, Svelte 5.57.2,
-[@gost-kit/common 0.4.0](https://www.npmjs.com/package/@gost-kit/common/v/0.4.0)
-and [@gost-kit/svelte 0.3.0](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.0).
+[@gost-kit/common 0.5.0](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0)
+and [@gost-kit/svelte 0.3.1](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.1).
 Both gost-kit packages require Node ^26.0.0; shell's peer is Svelte ^5.57.2.
 Read the consumer's actual public exports/types before adapting this example.
 No library workspace import or automatic upgrade is needed.
@@ -89,10 +89,11 @@ dispatches the result of `onSuccess(domainData)`. `onError(errors, failure)` ret
 and readonly string[] path. Raw client requests still return DTOs; operation
 mapping belongs to effect execution.
 
-`mapUser` validates the illustrated wire shape. GET checks its collection shape;
+`validateUser` checks the illustrated wire shape. `validateUsers` checks the collection before mapping;
 its array mapping and POST's single-user mapping produce the same User model.
-The error mapper validates the synthetic backend envelope. Network/contract and
-empty backend-error failures use the configured defaultError. Mapper exceptions
+The error mapper validates the synthetic backend envelope. Network/request-contract
+failures and empty backend-error failures use the configured defaultError; nonempty
+response-validation errors preserve their details. Mapper exceptions
 become contract failures, not false success. Callback/dispatch execution failures
 remain store errors and are not converted into API business errors.
 
@@ -152,3 +153,34 @@ really uses it. For repeat application, inspect existing registrations and edit
 in place: preserve neighbouring state, application handlers and the store/provider.
 Missing artifacts/provider/handlers yield an explicit incomplete report; a local
 reducer test does not certify an integrated application.
+
+
+## Response validation and field errors
+
+The complete example defines shared data/validation/user.ts because both
+operations use the user wire shape. Validators receive unknown and return
+AppError[]; each collection item path begins with a string index. A nonempty
+array becomes a contract failure without mapping or success/navigation.
+`responsePipeline.validate(...).map(...)` runs in the application API effector.
+Validation-only preserves the DTO; mapper-only mapResponse remains supported.
+Both alternatives are executable in checks/operation-modes.test.ts in the
+[complete source listing](users-example.md), alongside the production validated operations.
+Choose response or mapResponse, never both. Validators return details rather
+than throw: throws/mapper rejections use the existing defaultError fallback.
+
+The generic client's optional onFailure observes normalized request failures
+once, synchronously, after mapErrors. Its failure/errors are read-only; observer
+throws are reported without replacing the request result. It does not observe
+validation/mapping failures after a successful request. ApiEffect.onError returns
+result actions; store.onError reports execution/reset failures. Keep auth, refresh,
+retry and cancellation policies application-owned.
+
+The create presenter uses appErrors.getMessage for exact ['name'] and exact []
+(form-level), with an explicit empty-string fallback. Its summary uses getMessages
+with prefix [] for all errors. exact [] is not all errors; prefix ['items', '0']
+includes that row's descendants, and array indices are strings. get/getMessages
+return [] without matches; getOne/getMessage return undefined, while a matched
+empty message stays ''. Error order is preserved. Wire ['full_name'] is not
+silently rewritten to UI ['name']; those failures remain visible in the summary.
+Presenter tests group output rules and keep input immutable. Reducer tests use
+state factories and remain separate from request/observer/browser execution.

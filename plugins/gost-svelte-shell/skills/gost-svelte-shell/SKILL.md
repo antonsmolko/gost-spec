@@ -19,7 +19,8 @@ changing its configuration.
 
 Read [the API recipe and compatibility notes](references/foundation.md) before
 writing integration code. Confirm the selected artifacts' names, versions, public
-exports and Svelte peer range. Use a verified available release or supplied real
+exports and Svelte peer range. The recipe checks common 0.5.0 / shell 0.3.1;
+shell depends on common ^0.5.0, so verify the pair together. Use a verified available release or supplied real
 tarballs for both `@gost-kit/common` and `@gost-kit/svelte`; do not assume the
 development version exists in a registry. Missing artifacts or unconfirmed
 compatibility mean an incomplete result, with the missing input reported. Do not

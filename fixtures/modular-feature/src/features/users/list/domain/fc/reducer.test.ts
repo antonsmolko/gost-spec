@@ -7,8 +7,18 @@ import { user } from '../../../common/domain/entities/user.ts';
 
 describe('listReducer', () => {
   describe('EnterAction', () => {
-    const { state, effects } = rootReducer(rootState({ 'users-list': listState({ query: 'old', rows: [user()] }) }),
-      { scope: 'directory', type: 'EnterAction' });
+    const { state, effects } = rootReducer(
+      rootState({
+        'users-list': listState({
+          query: 'old',
+          rows: [user()],
+        }),
+      }),
+      {
+        scope: 'directory',
+        type: 'EnterAction',
+      },
+    );
     test('starts a fresh opening with loading and initial query', () => {
       assert.equal(state['users-list'].status, 'loading');
       assert.equal(state['users-list'].query, '');
@@ -17,8 +27,16 @@ describe('listReducer', () => {
     });
   });
   describe('LoadAction', () => {
-    const before = rootState({ 'users-list': listState({ query: 'Ada', rows: [user()] }) });
-    const { state, effects } = rootReducer(before, { scope: 'directory', type: 'LoadAction' });
+    const before = rootState({
+      'users-list': listState({
+        query: 'Ada',
+        rows: [user()],
+      }),
+    });
+    const { state, effects } = rootReducer(before, {
+      scope: 'directory',
+      type: 'LoadAction',
+    });
     test('sets loading and preserves query', () => {
       assert.equal(state['users-list'].status, 'loading');
       assert.equal(state['users-list'].query, 'Ada');
@@ -30,9 +48,27 @@ describe('listReducer', () => {
       assert.ok(effect.type === 'ApiEffect' && effect.method === 'get');
       assert.equal(effect.url, '/users');
       assert.ok(effect.onSuccess && effect.onError);
-      assert.deepEqual(effect.onSuccess([user()]), { action: 'directory/LoadedAction', payload: { rows: [user()] } });
-      const errors = [{ code: 'OFFLINE', message: 'offline', path: [] }];
-      assert.deepEqual(effect.onError(errors, { kind: 'network', errors: [] }), { action: 'directory/FailedAction', payload: { errors } });
+      assert.deepEqual(effect.onSuccess([user()]), {
+        action: 'directory/LoadedAction',
+        payload: { rows: [user()] },
+      });
+      const errors = [
+        {
+          code: 'OFFLINE',
+          message: 'offline',
+          path: [],
+        },
+      ];
+      assert.deepEqual(
+        effect.onError(errors, {
+          kind: 'network',
+          errors: [],
+        }),
+        {
+          action: 'directory/FailedAction',
+          payload: { errors },
+        },
+      );
     });
     test('preserves input and neighbouring slices', () => {
       assert.equal(before['users-list'].status, 'idle');
@@ -42,8 +78,14 @@ describe('listReducer', () => {
     });
   });
   describe('LoadedAction', () => {
-    const { state, effects } = rootReducer(rootState({ 'users-list': listState({ status: 'loading' }) }),
-      { scope: 'directory', type: 'LoadedAction', payload: { rows: [user()] } });
+    const { state, effects } = rootReducer(
+      rootState({ 'users-list': listState({ status: 'loading' }) }),
+      {
+        scope: 'directory',
+        type: 'LoadedAction',
+        payload: { rows: [user()] },
+      },
+    );
     test('stores domain rows and returns no effects', () => {
       assert.equal(state['users-list'].status, 'ready');
       assert.deepEqual(state['users-list'].rows, [user()]);
@@ -51,9 +93,21 @@ describe('listReducer', () => {
     });
   });
   describe('FailedAction', () => {
-    const errors = [{ code: 'FAILED', message: 'Could not load', path: [] }];
-    const { state } = rootReducer(rootState({ 'users-list': listState({ status: 'loading' }) }),
-      { scope: 'directory', type: 'FailedAction', payload: { errors } });
+    const errors = [
+      {
+        code: 'FAILED',
+        message: 'Could not load',
+        path: [],
+      },
+    ];
+    const { state } = rootReducer(
+      rootState({ 'users-list': listState({ status: 'loading' }) }),
+      {
+        scope: 'directory',
+        type: 'FailedAction',
+        payload: { errors },
+      },
+    );
     test('stores errors unchanged', () => {
       assert.equal(state['users-list'].status, 'error');
       assert.equal(state['users-list'].errors, errors);

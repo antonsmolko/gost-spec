@@ -2,14 +2,14 @@
 
 ## Verified published baseline
 
-Checked with registry-installed `@gost-kit/common@0.4.0` and
-`@gost-kit/svelte@0.3.0`, using their public package roots. Both packages declare
-Node `^26.0.0`; the shell depends on common `^0.4.0` and peers on Svelte `^5.57.2`.
+Checked with registry-installed `@gost-kit/common@0.5.0` and
+`@gost-kit/svelte@0.3.1`, using their public package roots. Both packages declare
+Node `^26.0.0`; the shell depends on common `^0.5.0` and peers on Svelte `^5.57.2`.
 The checked consumer used Node `26.11.1`, Svelte `5.57.2`, TypeScript `5.9.3`,
 Vite `8.3.5` and `@sveltejs/vite-plugin-svelte@7.3.1`.
 
 ```sh
-npm install --save-exact @gost-kit/common@0.4.0 @gost-kit/svelte@0.3.0
+npm install --save-exact @gost-kit/common@0.5.0 @gost-kit/svelte@0.3.1
 ```
 
 Use the consumer's package manager. Confirm installed versions, public exports,
@@ -19,8 +19,8 @@ the mismatch instead of silently upgrading the environment. Supplied development
 tarballs remain valid inputs when their actual metadata and compatibility are
 checked; development version numbers alone do not identify published releases.
 
-[Published common](https://www.npmjs.com/package/@gost-kit/common/v/0.4.0) and
-[published shell](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.0) identify
+[Published common](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0) and
+[published shell](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.1) identify
 the baseline. Other versions require their own verification. Do not use
 workspace/source imports as evidence of external consumption.
 
@@ -62,12 +62,13 @@ export const reportStoreError = (failure: StoreError<RootAction, RootEffect>): v
   }
 };
 
-export const createApplicationStore = () => createStore({
-  initState: rootState,
-  reducer: rootReducer,
-  effector: rootEffector,
-  onError: reportStoreError,
-});
+export const createApplicationStore = () =>
+  createStore({
+    initState: rootState,
+    reducer: rootReducer,
+    effector: rootEffector,
+    onError: reportStoreError,
+  });
 ```
 
 ## Typed public access
@@ -265,8 +266,13 @@ The root owns composition; this single file is a probe, not the feature layout.
 ```ts
 // src/store/core.ts
 import {
-  define, effecting, reducing, scope,
-  type Effector, type Reducer, type ScopedActions,
+  define,
+  effecting,
+  reducing,
+  scope,
+  type Effector,
+  type Reducer,
+  type ScopedActions,
 } from '@gost-kit/common';
 
 type CounterState = { value: number };
@@ -274,17 +280,28 @@ type CompletionState = { completed: boolean };
 type CounterAction = { type: 'IncrementAction' } | { type: 'FailAction' };
 type CompletionAction = { type: 'RunProbeAction' } | { type: 'ProbeCompletedAction' };
 export type RootState = { counter: CounterState; completion: CompletionState };
-export type RootAction = ScopedActions<{ counter: CounterAction; completion: CompletionAction }>;
+export type RootAction = ScopedActions<{
+  counter: CounterAction;
+  completion: CompletionAction;
+}>;
 export type RootEffect = { type: 'ProbeEffect' };
 
 export const rootState = (): RootState => ({
-  counter: { value: 0 }, completion: { completed: false },
+  counter: { value: 0 },
+  completion: { completed: false },
 });
 const counter = define.reducer<CounterState, CounterAction, RootEffect, RootState>()({
   IncrementAction: ({ state }) => ({ state: { value: state.value + 1 } }),
-  FailAction: () => { throw new Error('probe reducer failure'); },
+  FailAction: () => {
+    throw new Error('probe reducer failure');
+  },
 });
-const completion = define.reducer<CompletionState, CompletionAction, RootEffect, RootState>()({
+const completion = define.reducer<
+  CompletionState,
+  CompletionAction,
+  RootEffect,
+  RootState
+>()({
   RunProbeAction: () => ({ effects: { type: 'ProbeEffect' } }),
   ProbeCompletedAction: () => ({ state: { completed: true } }),
 });
@@ -330,7 +347,13 @@ empty connection continues to use the factory module above.
 <script lang="ts">
   import { createStore } from '@gost-kit/svelte';
   import type { StoreError } from '@gost-kit/common';
-  import { rootState, rootReducer, rootEffector, type RootAction, type RootEffect } from '../store/core';
+  import {
+    rootState,
+    rootReducer,
+    rootEffector,
+    type RootAction,
+    type RootEffect,
+  } from '../store/core';
   import { provideStore } from '../store/context';
   import Consumer from '../features/probe/ui/Consumer.svelte';
   let { id }: { id: string } = $props();
@@ -347,7 +370,10 @@ empty connection continues to use the factory module above.
     lastFailure = failure.kind;
   };
   const store = createStore({
-    initState: factory, reducer: rootReducer, effector: rootEffector, onError: report,
+    initState: factory,
+    reducer: rootReducer,
+    effector: rootEffector,
+    onError: report,
   });
   const originalStore = store;
   const dispatch = store.dispatch;
@@ -357,10 +383,16 @@ empty connection continues to use the factory module above.
     const before = store.state;
     const beforeCalls = calls;
     store.reset(excluded ? { excluded: ['counter'] } : undefined);
-    invariant = String(store === originalStore && store.dispatch === dispatch
-      && calls === beforeCalls + 1 && store.state !== before
-      && store.state.completion !== before.completion
-      && (excluded ? store.state.counter === before.counter : store.state.counter !== before.counter));
+    invariant = String(
+      store === originalStore &&
+        store.dispatch === dispatch &&
+        calls === beforeCalls + 1 &&
+        store.state !== before &&
+        store.state.completion !== before.completion &&
+        (excluded
+          ? store.state.counter === before.counter
+          : store.state.counter !== before.counter),
+    );
   }
   function failedReset() {
     const before = store.state;
@@ -371,7 +403,13 @@ empty connection continues to use the factory module above.
   }
   function failedCreation() {
     try {
-      createStore({ initState: () => { throw new Error('initial failure'); }, reducer: rootReducer, effector: rootEffector });
+      createStore({
+        initState: () => {
+          throw new Error('initial failure');
+        },
+        reducer: rootReducer,
+        effector: rootEffector,
+      });
       invariant = 'false';
     } catch (error) {
       invariant = String(error instanceof Error && error.message === 'initial failure');
@@ -423,7 +461,9 @@ With Playwright and the existing fixture server configuration:
 // checks/foundation.pw.ts
 import { test, expect } from '@playwright/test';
 
-test('two descendants share state and dispatch within one provider', async ({ page }) => {
+test('two descendants share state and dispatch within one provider', async ({
+  page,
+}) => {
   await page.goto('/');
   const root = page.getByTestId('root-a');
   await expect(root.getByTestId('count')).toHaveText(['0', '0']);
@@ -433,7 +473,11 @@ test('two descendants share state and dispatch within one provider', async ({ pa
 
 test('application roots have independent stores', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('root-a').getByRole('button', { name: 'Increment' }).first().click();
+  await page
+    .getByTestId('root-a')
+    .getByRole('button', { name: 'Increment' })
+    .first()
+    .click();
   await expect(page.getByTestId('root-b').getByTestId('count')).toHaveText(['0', '0']);
 });
 
@@ -442,42 +486,95 @@ test('effect dispatch updates both consumers of the same store', async ({ page }
   const root = page.getByTestId('root-a');
   await root.getByRole('button', { name: 'Run effect' }).first().click();
   await expect(root.getByTestId('completed')).toHaveText(['true', 'true']);
-  await expect(page.getByTestId('root-b').getByTestId('completed')).toHaveText(['false', 'false']);
+  await expect(page.getByTestId('root-b').getByTestId('completed')).toHaveText([
+    'false',
+    'false',
+  ]);
 });
 
-test('full and excluded resets replace the root reactively and retain store identities', async ({ page }) => {
+test('full and excluded resets replace the root reactively and retain store identities', async ({
+  page,
+}) => {
   await page.goto('/');
   const root = page.getByTestId('root-a');
-  await root.getByRole('button', { name: 'Increment', exact: true }).first().click();
-  await root.getByRole('button', { name: 'Run effect', exact: true }).first().click();
-  await root.getByRole('button', { name: 'Verify partial reset', exact: true }).click();
+  await root
+    .getByRole('button', {
+      name: 'Increment',
+      exact: true,
+    })
+    .first()
+    .click();
+  await root
+    .getByRole('button', {
+      name: 'Run effect',
+      exact: true,
+    })
+    .first()
+    .click();
+  await root
+    .getByRole('button', {
+      name: 'Verify partial reset',
+      exact: true,
+    })
+    .click();
   await expect(root.getByTestId('count')).toHaveText(['1', '1']);
   await expect(root.getByTestId('completed')).toHaveText(['false', 'false']);
   await expect(root.getByTestId('invariant')).toHaveText('true');
   await expect(root.getByTestId('calls')).toHaveText('2');
-  await root.getByRole('button', { name: 'Verify full reset', exact: true }).click();
+  await root
+    .getByRole('button', {
+      name: 'Verify full reset',
+      exact: true,
+    })
+    .click();
   await expect(root.getByTestId('count')).toHaveText(['0', '0']);
   await expect(root.getByTestId('invariant')).toHaveText('true');
   await expect(root.getByTestId('calls')).toHaveText('3');
   await expect(page.getByTestId('root-b').getByTestId('calls')).toHaveText('1');
 });
 
-test('initial factory throws; failed reset retains state and reports separately from dispatch', async ({ page }) => {
+test('initial factory throws; failed reset retains state and reports separately from dispatch', async ({
+  page,
+}) => {
   await page.goto('/');
   const root = page.getByTestId('root-a');
-  await root.getByRole('button', { name: 'Increment', exact: true }).first().click();
-  await root.getByRole('button', { name: 'Fail reset', exact: true }).click();
+  await root
+    .getByRole('button', {
+      name: 'Increment',
+      exact: true,
+    })
+    .first()
+    .click();
+  await root
+    .getByRole('button', {
+      name: 'Fail reset',
+      exact: true,
+    })
+    .click();
   await expect(root.getByTestId('failure')).toHaveText('reset');
   await expect(root.getByTestId('count')).toHaveText(['1', '1']);
   await expect(root.getByTestId('invariant')).toHaveText('true');
   await expect(root.getByTestId('calls')).toHaveText('2');
-  await root.getByRole('button', { name: 'Fail dispatch', exact: true }).first().click();
+  await root
+    .getByRole('button', {
+      name: 'Fail dispatch',
+      exact: true,
+    })
+    .first()
+    .click();
   await expect(root.getByTestId('failure')).toHaveText('reducer');
-  await root.getByRole('button', { name: 'Fail creation', exact: true }).click();
+  await root
+    .getByRole('button', {
+      name: 'Fail creation',
+      exact: true,
+    })
+    .click();
   await expect(root.getByTestId('invariant')).toHaveText('true');
 });
 
-test('missing provider reports context failure without a fallback store', async ({ page }) => {
+test('missing provider reports context failure without a fallback store', async ({
+  page,
+}) => {
   const failure = page.waitForEvent('pageerror');
   await page.goto('/?missing');
   expect((await failure).message).toMatch(/missing_context|Context was not set/);
@@ -494,7 +591,11 @@ roots. It is a type probe, not application code.
 import type { Store, StoreConfig } from '@gost-kit/common';
 import type { RootState, RootAction, RootEffect } from './core';
 import { rootState, rootReducer, rootEffector } from './core';
-function check(store: Store<RootState, RootAction>, primitive: Store<number, never>, union: Store<{ a: number } | { b: number }, never>) {
+function check(
+  store: Store<RootState, RootAction>,
+  primitive: Store<number, never>,
+  union: Store<{ a: number } | { b: number }, never>,
+) {
   store.reset();
   store.reset({ excluded: ['counter'] as const });
   // @ts-expect-error exclusions name root scopes
@@ -509,7 +610,9 @@ function check(store: Store<RootState, RootAction>, primitive: Store<number, nev
 }
 const invalid: StoreConfig<RootState, RootAction, RootEffect> = {
   // @ts-expect-error initState requires a zero-argument factory
-  initState: rootState(), reducer: rootReducer, effector: rootEffector,
+  initState: rootState(),
+  reducer: rootReducer,
+  effector: rootEffector,
 };
 void check;
 void invalid;

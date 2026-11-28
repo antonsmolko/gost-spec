@@ -5,7 +5,10 @@ import { rootState } from './app/state.js';
 
 const handlers = define.reducer<AppState, AppAction, AppEffect>()({
   SetThemeAction: ({ state, action }) => ({
-    state: { ...state, preferences: { theme: action.payload.theme } },
+    state: {
+      ...state,
+      preferences: { theme: action.payload.theme },
+    },
   }),
 });
 export const reducer = reducing<AppState, AppAction, AppEffect>({ root: handlers });
@@ -17,10 +20,19 @@ export const createApplication = (dependencies: Dependencies) => {
   const effector = createAppEffector(dependencies, alerts);
   const dispatch = createDispatch({
     readState: () => state,
-    writeState: (next: AppState) => { state = next; },
+    writeState: (next: AppState) => {
+      state = next;
+    },
     reducer,
     effector,
-    onError: (error) => { errors.push(error); },
+    onError: (error) => {
+      errors.push(error);
+    },
   });
-  return { readState: () => state, dispatch, alerts, errors };
+  return {
+    readState: () => state,
+    dispatch,
+    alerts,
+    errors,
+  };
 };

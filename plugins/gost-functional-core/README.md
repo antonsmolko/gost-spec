@@ -46,7 +46,7 @@ The skill checks actual installed artifacts and reports unavailable integration.
 It does not bootstrap a new store, migrate unrelated features, prescribe FSD or
 implement presenter/UI architecture. Compatible application bindings are a
 separate prerequisite. The current recipe is checked with registry-installed
-common@0.4.0 on Node 26; other artifacts/environment combinations need their own verification.
+common@0.5.0 on Node 26; other artifacts/environment combinations need their own verification.
 Feature reducers use existing application effects and callbacks; effect contracts
 and `AppEffector`/`RootEffector` remain application-level prerequisites.
 Reducer unit tests use existing state factories with scenario overrides to check
@@ -92,3 +92,8 @@ actual versions/file bytes. Use an earlier existing tag for rollback; no previou
 public release is assumed. A missing tag or failed install is incomplete even
 when an old cached plugin is still visible. Selecting a new snapshot does not
 silently upgrade another plugin.
+
+Working-tree compatibility update: common 0.5.0 / Svelte binding 0.3.1 where
+applicable. Existing immutable tags retain their previous recipes; these updated
+instructions become installable through a newly verified release only after
+separate version preparation and publication approval.

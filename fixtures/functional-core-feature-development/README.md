@@ -20,7 +20,7 @@ with an action and assert returned state/effect descriptions. Keep dispatch and
 effect execution in the separate `checks/feature.mjs` integration probe.
 
 Copy this directory to a disposable directory and install a real
-`@gost-kit/common@0.4.0` registry package (or a separately verified tarball)
+`@gost-kit/common@0.5.0` registry package (or a separately verified tarball)
 there, then install TypeScript 5.9.3. Record Node/engines compatibility; the
 published baseline requires Node ^26.0.0. Do not install or
 build in the source fixture. Record artifact revision/version/hash and inspect
@@ -71,3 +71,9 @@ transport exception message. No external HTTP request is sent by the probes.
 and negative type cases before any feature exists. It uses injected fetch,
 separate operations and result-action roles, async mapping and error boundaries.
 It does not substitute for applying the skill or for reducer unit tests.
+
+The API probe also runs checks/validation.mjs against src/checks/validation.ts:
+responsePipeline validation/mapping and validation-only, legacy mapResponse,
+preserved AppError paths, synchronous onFailure boundaries, observer/mapErrors
+throws, and exact/prefix/form/index appErrors matching. All are separate from
+feature reducer tests. Validation returns details; mapper exceptions use fallback.

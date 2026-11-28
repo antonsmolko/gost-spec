@@ -1,8 +1,8 @@
 # Public API recipe
 
-Checked against registry-installed `@gost-kit/common@0.4.0` on Node `26.11.1`,
+Checked against registry-installed `@gost-kit/common@0.5.0` on Node `26.11.1`,
 TypeScript `5.9.3` and `@types/node@26.6.5`. The package requires Node `^26.0.0`.
-The [published package](https://www.npmjs.com/package/@gost-kit/common/v/0.4.0)
+The [published package](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0)
 is the verified baseline; inspect the consumer's installed exports/types and
 environment before adapting code. Other versions require their own checks.
 Do not silently upgrade a consumer to match this example.
@@ -29,12 +29,20 @@ For this synthetic POST `/user` example, the existing API operations and contrac
 
 ```ts
 // src/app/api.ts
-import { defineApiOperation } from '@gost-kit/common';
+import {
+  appError,
+  defineApiOperation,
+  guard,
+  responsePipeline,
+  type AppError,
+} from '@gost-kit/common';
 import type { User } from './contracts.js';
 
 type UserDto = { user_id: number; full_name: string };
 export type Paths = {
-  '/staff': { get: { responses: { 200: { content: { 'application/json': UserDto[] } } } } };
+  '/staff': {
+    get: { responses: { 200: { content: { 'application/json': UserDto[] } } } };
+  };
   '/user': {
     post: {
       requestBody: { content: { 'application/json': { email: string } } };
@@ -42,12 +50,56 @@ export type Paths = {
     };
   };
 };
-const mapUser = (dto: UserDto): User => ({ id: String(dto.user_id), name: dto.full_name });
+const validateUser = (value: unknown): AppError[] => {
+  if (!guard.record(value)) {
+    return [
+      appError({
+        code: 'INVALID_USER',
+        message: 'Expected a user object',
+        path: [],
+      }),
+    ];
+  }
+  const errors: AppError[] = [];
+  if (!guard.number(value.user_id)) {
+    errors.push(
+      appError({
+        code: 'INVALID_USER_ID',
+        message: 'Expected a user ID',
+        path: ['user_id'],
+      }),
+    );
+  }
+  if (!guard.string(value.full_name)) {
+    errors.push(
+      appError({
+        code: 'INVALID_FULL_NAME',
+        message: 'Expected a full name',
+        path: ['full_name'],
+      }),
+    );
+  }
+  return errors;
+};
+const mapUser = (dto: UserDto): User => ({
+  id: String(dto.user_id),
+  name: dto.full_name,
+});
 export const loadUser = defineApiOperation<Paths>()({
-  method: 'post', url: '/user', mapResponse: mapUser,
+  method: 'post',
+  url: '/user',
+  response: responsePipeline.validate(validateUser).map(mapUser),
 });
 export const loadStaff = defineApiOperation<Paths>()({
-  method: 'get', url: '/staff', mapResponse: (rows) => rows.map(mapUser),
+  method: 'get',
+  url: '/staff',
+  mapResponse: (rows) => rows.map(mapUser),
+});
+// A validation-only operation keeps the schema DTO in onSuccess.
+export const validatedDto = defineApiOperation<Paths>()({
+  method: 'post',
+  url: '/user',
+  response: responsePipeline.validate(validateUser),
 });
 export type RootApiOperation = typeof loadUser | typeof loadStaff;
 ```
@@ -86,7 +138,9 @@ import type { RootState } from './contracts.js';
 import { createUserState } from '../features/user/fc/state.js';
 
 export const rootState = define.state<RootState>((options = {}) => ({
-  user: createUserState(), preferences: { theme: 'dark' }, ...options,
+  user: createUserState(),
+  preferences: { theme: 'dark' },
+  ...options,
 }));
 ```
 
@@ -95,8 +149,12 @@ The existing app-level handler uses the public library implementation:
 ```ts
 // src/app/effector.ts
 import {
-  createApiClient, createApiEffector, effecting, guard,
-  type ApiClientOptions, type AppError,
+  createApiClient,
+  createApiEffector,
+  effecting,
+  guard,
+  type ApiClientOptions,
+  type AppError,
 } from '@gost-kit/common';
 import type { Paths, RootApiOperation } from './api.js';
 import type { RootAction, RootEffect } from './contracts.js';
@@ -104,9 +162,14 @@ import type { RootAction, RootEffect } from './contracts.js';
 // This example backend returns { errors: [{ code, message, path }] }.
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
-  return body.errors.filter((error): error is AppError =>
-    guard.record(error) && guard.string(error.code) && guard.string(error.message)
-    && guard.array(error.path) && error.path.every(guard.string));
+  return body.errors.filter(
+    (error): error is AppError =>
+      guard.record(error) &&
+      guard.string(error.code) &&
+      guard.string(error.message) &&
+      guard.array(error.path) &&
+      error.path.every(guard.string),
+  );
 };
 
 export const createRootEffector = (options: ApiClientOptions) => {
@@ -142,6 +205,44 @@ These differ from callback/dispatch exceptions, which propagate to the existing
 store reporter. An async mapper is awaited; even an absent success callback does
 not skip mapping. A direct `api.request` still returns the raw DTO.
 
+## Validate and observe at the correct boundary
+
+For common 0.5.0, use `response` when detailed response validation errors must
+reach result actions. `responsePipeline.validate(validator).map(mapper)` validates
+`unknown` before mapping. The validator returns `AppError[]` synchronously:
+`[]` accepts the DTO; nonempty errors skip mapping and success dispatch and reach
+`onError(errors, failure)` unchanged with `failure.kind === 'contract'`.
+The example validates shape, not an invented nonempty-name business rule.
+A validation-only pipeline omits `.map(...)` and preserves the schema DTO.
+Existing `mapResponse` remains supported (as shown by loadStaff); choose either
+`response` or `mapResponse` on each operation, never both. Async mapping is awaited.
+Pipeline throws/rejections use the existing empty-errors contract/defaultError
+path, so return detailed validation errors rather than throwing to preserve paths.
+Direct `api.request` returns DTOs and does not run operation validation.
+
+The existing application client can receive `onFailure` through `ApiClientOptions`:
+
+```ts
+// Application-owned synchronous observer; pass to the existing client options.
+import type { ApiClientOptions } from '@gost-kit/common';
+export const observeApiFailure: NonNullable<ApiClientOptions['onFailure']> = (
+  failure,
+) => {
+  console.error('API request failed', failure.kind, failure.status);
+};
+```
+
+| Boundary | Purpose and failure behaviour |
+| --- | --- |
+| `createApiClient({ onFailure })` | Optional synchronous observation once per normalized request failure: HTTP, network, request contract or aborted; after HTTP mapErrors. Treat failure/nested errors as read-only. Observer throws are console-reported without replacing ApiResult; mapErrors throws reject before observation |
+| `ApiEffect.onError(errors, failure)` | Returns the result action for request or response-pipeline failure; the shared application effector dispatches it. Nonempty validation errors retain code/message/path; empty errors select defaultError |
+| `store.onError` | Reports uncaught execution and reset failures. API errors handled by an effect callback are not automatically store execution failures |
+
+A successful HTTP response with an invalid DTO is validated **after** api.request,
+so it does not call the client's `onFailure`. The same applies to mapper failures.
+Do not promise global interception of these later failures, automatic refresh,
+retry, cancellation or business success from a resolved dispatch promise.
+
 ## Feature example
 
 Illustrative location: `src/features/user/fc/`. The already existing application
@@ -162,7 +263,10 @@ export type UserState = {
   errors: ApiError[];
 };
 export const createUserState = define.state<UserState>((options = {}) => ({
-  email: '', status: 'idle', errors: [], ...options,
+  email: '',
+  status: 'idle',
+  errors: [],
+  ...options,
 }));
 ```
 
@@ -186,21 +290,49 @@ import type { RootEffect, RootState } from '../../../app/contracts.js';
 import type { UserAction } from './action.js';
 import type { UserState } from './state.js';
 
-export const userReducer = define.reducer<UserState, UserAction, RootEffect, RootState>()({
+export const userReducer = define.reducer<
+  UserState,
+  UserAction,
+  RootEffect,
+  RootState
+>()({
   LoadAction: ({ state }) => ({
-    state: { ...state, status: 'loading', errors: [] },
+    state: {
+      ...state,
+      status: 'loading',
+      errors: [],
+    },
     effects: createApiEffect(loadUser, {
       body: { email: state.email },
-      defaultError: { code: 'USER_LOAD_FAILED', message: 'Could not load user', path: [] },
-      onSuccess: (response) => ({ action: 'users/SuccessReceiveAction', payload: { response } }),
-      onError: (errors) => ({ action: 'users/ErrorReceiveAction', payload: { errors } }),
+      defaultError: {
+        code: 'USER_LOAD_FAILED',
+        message: 'Could not load user',
+        path: [],
+      },
+      onSuccess: (response) => ({
+        action: 'users/SuccessReceiveAction',
+        payload: { response },
+      }),
+      onError: (errors) => ({
+        action: 'users/ErrorReceiveAction',
+        payload: { errors },
+      }),
     }),
   }),
   SuccessReceiveAction: ({ state, action }) => ({
-    state: { ...state, status: 'ready', data: action.payload.response, errors: [] },
+    state: {
+      ...state,
+      status: 'ready',
+      data: action.payload.response,
+      errors: [],
+    },
   }),
   ErrorReceiveAction: ({ state, action }) => ({
-    state: { ...state, status: 'error', errors: action.payload.errors },
+    state: {
+      ...state,
+      status: 'error',
+      errors: action.payload.errors,
+    },
   }),
 });
 ```
@@ -217,12 +349,19 @@ import { userReducer } from './reducer.js';
 import { createUserState } from './state.js';
 
 type UserRoutedAction = Extract<RootAction, { scope: 'users' }>;
-const reducer = reducing<RootState, UserRoutedAction, RootEffect>({ users: scope('user', userReducer) });
+const reducer = reducing<RootState, UserRoutedAction, RootEffect>({
+  users: scope('user', userReducer),
+});
 
 describe('userReducer', () => {
   describe('LoadAction', () => {
-    const before = rootState({ user: createUserState({ email: 'user@example.invalid' }) });
-    const { state, effects } = reducer(before, { scope: 'users', type: 'LoadAction' });
+    const before = rootState({
+      user: createUserState({ email: 'user@example.invalid' }),
+    });
+    const { state, effects } = reducer(before, {
+      scope: 'users',
+      type: 'LoadAction',
+    });
 
     test('sets loading status', () => {
       assert.equal(state.user.status, 'loading');
@@ -235,17 +374,44 @@ describe('userReducer', () => {
       assert.equal(effect.url, '/user');
       assert.deepEqual(effect.body, { email: 'user@example.invalid' });
       assert.deepEqual(effect.defaultError, {
-        code: 'USER_LOAD_FAILED', message: 'Could not load user', path: [],
+        code: 'USER_LOAD_FAILED',
+        message: 'Could not load user',
+        path: [],
       });
     });
     test('callbacks describe result actions without executing the request', () => {
       const [effect] = effects;
-      assert.ok(effect.type === 'ApiEffect' && effect.method === 'post' && effect.url === '/user');
+      assert.ok(
+        effect.type === 'ApiEffect' &&
+          effect.method === 'post' &&
+          effect.url === '/user',
+      );
       assert.ok(effect.onSuccess && effect.onError);
-      const response = { id: 'one', name: 'Ada' };
-      const errors = [{ code: 'OFFLINE', message: 'offline', path: [] }];
-      assert.deepEqual(effect.onSuccess(response), { action: 'users/SuccessReceiveAction', payload: { response } });
-      assert.deepEqual(effect.onError(errors, { kind: 'network', errors: [] }), { action: 'users/ErrorReceiveAction', payload: { errors } });
+      const response = {
+        id: 'one',
+        name: 'Ada',
+      };
+      const errors = [
+        {
+          code: 'OFFLINE',
+          message: 'offline',
+          path: [],
+        },
+      ];
+      assert.deepEqual(effect.onSuccess(response), {
+        action: 'users/SuccessReceiveAction',
+        payload: { response },
+      });
+      assert.deepEqual(
+        effect.onError(errors, {
+          kind: 'network',
+          errors: [],
+        }),
+        {
+          action: 'users/ErrorReceiveAction',
+          payload: { errors },
+        },
+      );
     });
     test('preserves the input and neighbouring state', () => {
       assert.equal(before.user.status, 'idle');
@@ -255,10 +421,17 @@ describe('userReducer', () => {
   });
 
   describe('SuccessReceiveAction', () => {
-    const response = { id: 'one', name: 'Ada' };
+    const response = {
+      id: 'one',
+      name: 'Ada',
+    };
     const { state, effects } = reducer(
       rootState({ user: createUserState({ status: 'loading' }) }),
-      { scope: 'users', type: 'SuccessReceiveAction', payload: { response } },
+      {
+        scope: 'users',
+        type: 'SuccessReceiveAction',
+        payload: { response },
+      },
     );
     test('sets ready status', () => {
       assert.equal(state.user.status, 'ready');
@@ -274,15 +447,27 @@ describe('userReducer', () => {
 
   describe('ErrorReceiveAction', () => {
     const cases = [
-      { code: 'OFFLINE', message: 'offline', path: [] },
-      { code: 'INVALID_EMAIL', message: 'invalid email', path: ['email'] },
+      {
+        code: 'OFFLINE',
+        message: 'offline',
+        path: [],
+      },
+      {
+        code: 'INVALID_EMAIL',
+        message: 'invalid email',
+        path: ['email'],
+      },
     ];
     for (const error of cases) {
       describe(error.code, () => {
         const errors = [error];
         const { state, effects } = reducer(
           rootState({ user: createUserState({ status: 'loading' }) }),
-          { scope: 'users', type: 'ErrorReceiveAction', payload: { errors } },
+          {
+            scope: 'users',
+            type: 'ErrorReceiveAction',
+            payload: { errors },
+          },
         );
         test('sets error status', () => {
           assert.equal(state.user.status, 'error');

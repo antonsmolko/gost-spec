@@ -15,7 +15,7 @@ before changing composition; it links each rule to a complete tested users examp
 Read project instructions, the requested behavior, existing feature modules and
 public entrypoints. Inspect the installed gost-kit artifacts/exports, root
 composition, application effects/handlers, store/context and test commands.
-The recipe checks common 0.4.0 / shell 0.3.0; verify actual consumer compatibility.
+The recipe checks common 0.5.0 / shell 0.3.1; verify actual consumer compatibility.
 Use `dispatch('namespace/Action', payload)` for intents, `action.payload` inside
 reducers and `{ action: 'namespace/Action', payload }` in API callbacks.
 Preserve compatible structure and unrelated features. Apply only the requested
@@ -72,3 +72,8 @@ names. Exercise API mapping/errors, preserved neighbours and creation → naviga
 → list initialization. Reapply a change without duplicating slices, exports,
 handlers or providers. Compilation alone is not architectural or business proof.
 Report dependency versions/source, changed modules, checks and incomplete work.
+
+When the task needs detailed validation errors, follow the recipe's operation
+response pipeline and path-aware presenter example. Keep request-level onFailure,
+ApiEffect result actions and store execution errors separate. Preserve wire paths
+unless the application explicitly maps them to form fields.
