@@ -12,6 +12,8 @@ Assign independent plugin versions and changelogs, neutralize the three temporar
 working-tree README notes, update candidate runbook/checkpoints, and verify native
 public-branch delivery in fresh Codex/Claude profiles. Preserve skills/references,
 fixtures, catalogs and normative packages.
+After separately approved publication, record final-tag delivery evidence and
+update the root README, current installation commands and delivery checkpoints.
 
 ## Capabilities
 
@@ -23,4 +25,5 @@ and explicit release-approval requirements apply.
 Four plugin manifest pairs/changelogs, three README availability notes, release
 guide, handoff/readiness and evidence. Update the pinned presenter-version
 expectation in tests/integration/plugin-distribution.test.ts to match its manifest.
-No runtime migration or tag publication.
+Final delivery reporting also updates the root README and current installation
+commands after separately approved tag publication. No runtime migration.
