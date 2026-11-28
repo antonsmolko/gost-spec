@@ -1,0 +1,26 @@
+# Prepare published kit v5 skills release
+
+## Why
+
+[#126](https://github.com/antonsmolko/gost-spec/issues/126) delivers the already
+reviewed recipes from #123 and presenter testing clarifications from #117.
+Existing tags retain the earlier common 0.4.0 / svelte 0.3.0 instructions.
+
+## What Changes
+
+Assign independent plugin versions and changelogs, neutralize the three temporary
+working-tree README notes, update candidate runbook/checkpoints, and verify native
+public-branch delivery in fresh Codex/Claude profiles. Preserve skills/references,
+fixtures, catalogs and normative packages.
+
+## Capabilities
+
+No new capability contract: skip_specs=true. Existing versioning, distribution
+and explicit release-approval requirements apply.
+
+## Impact
+
+Four plugin manifest pairs/changelogs, three README availability notes, release
+guide, handoff/readiness and evidence. Update the pinned presenter-version
+expectation in tests/integration/plugin-distribution.test.ts to match its manifest.
+No runtime migration or tag publication.

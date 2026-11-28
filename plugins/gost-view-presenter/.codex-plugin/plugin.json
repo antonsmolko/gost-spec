@@ -1,6 +1,6 @@
 {
   "name": "gost-view-presenter",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Extract view-data calculations into testable pure functions and use their results in components.",
   "author": {
     "name": "Anton Smolko"

@@ -171,7 +171,7 @@ and reporter failures, isolated roots and missing provider.
 The published-package baseline is common 0.5.0 / Svelte binding 0.3.1 on Node 26;
 check the recipe and consumer environment before integration.
 
-Working-tree compatibility update: common 0.5.0 / Svelte binding 0.3.1 where
-applicable. Existing immutable tags retain their previous recipes; these updated
-instructions become installable through a newly verified release only after
-separate version preparation and publication approval.
+Compatibility baseline: @gost-kit/common@0.5.0 and, where applicable,
+@gost-kit/svelte@0.3.1. Availability requires an existing approved immutable tag
+containing the intended manifest version and these recipes. Each tag preserves
+its own snapshot; installing a plugin does not upgrade application dependencies.

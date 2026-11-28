@@ -1,0 +1,180 @@
+# Kit v5 skill release preparation
+
+Public scope: [#126](https://github.com/antonsmolko/gost-spec/issues/126).
+Base main 517989f8d054069a6a13121f2a45a3a4fa7666d1 delivers #123 and archive #125.
+The owner authorized preparation; merge and publication remain separate approvals.
+This short plan and preparation implementation share one reviewable PR.
+
+## Existing supported distribution
+
+Reuse [OpenAI native plugin packaging](https://developers.openai.com/plugins/build/plugins),
+[Claude marketplaces](https://code.claude.com/docs/en/plugins/create-marketplace),
+the [maintained upstream catalog](https://github.com/anthropics/claude-plugins-official/blob/main/.claude-plugin/marketplace.json)
+and the existing repository release runbook. The concrete requirement is delivery
+of reviewed instructions; no custom installer or repository runtime tooling is needed.
+Local CLI help confirms native ref selectors; use the installed CLI command contract.
+
+| Plugin | Released | Candidate | Planned tag, unavailable until separately approved publication |
+| --- | --- | --- | --- |
+| gost-functional-core | 0.3.0 | 0.4.0 | gost-functional-core-v0.4.0 |
+| gost-svelte-shell | 0.4.0 | 0.5.0 | gost-svelte-shell-v0.5.0 |
+| gost-feature | 0.2.0 | 0.3.0 | gost-feature-v0.3.0 |
+| gost-view-presenter | 0.1.1 | 0.1.2 | gost-view-presenter-v0.1.2 |
+
+The three minor bumps introduce the newly checked common 0.5.0 / svelte 0.3.1
+baseline and API guidance. Presenter is a patch: field-oriented test organization
+clarifies existing output/purity checks, without changing the presenter contract.
+All four changed since the current tags, so all four receive their own version.
+Versions remain independent of gost-kit and normative npm packages.
+
+## Verification and approval boundaries
+
+Freeze skill/reference/fixture/catalog/package bytes against the base. Reuse the
+actual npm/type/unit/browser evidence delivered in #123 and #117; installation
+checks do not substitute for consumer runtime tests. Run root, strict, full diff,
+links/anchors, tag-preservation audit and independent complete-result review.
+README availability text must remain accurate before and after publication.
+
+Push a committed public candidate branch before native checks. In distinct fresh
+CODEX_HOME/CLAUDE_CONFIG_DIR profiles and an empty cwd, install/repeat all four,
+inspect inventory/discovery/details, selected ref and actual clone SHA. Compare
+complete installed file maps to git-show at the candidate, using SHA256 per file
+and sorted path maps. Preserve HOME and personal config/plugin fingerprints;
+remove inherited session variables only in child processes. No model turn or
+consumer project change. Record CLI/network failures; missing/mismatched bytes,
+source, versions or discovery leave readiness incomplete. Never replace failed
+new delivery with an old cache or loopback proof.
+
+After owner-approved preparation merge, verify actual main/payload and present
+that exact SHA plus four absent tag names for explicit release approval. Only
+then publish immutable tags and verify each tag independently in both hosts,
+with complete file maps and actual ref/HEAD. A failure leaves publication
+incomplete; tags are never moved. Close #126 only after final delivery is proved.
+
+## Native candidate evidence
+
+Public source: `ab4ead5708fad292a51d264e66b29a88b365df0c`, branch
+`feature/gost-spec-126-kit-v5-release`, pushed before checks. Codex 0.172.0 and
+Claude Code 2.1.308 used separate fresh plugin profiles and an empty cwd, with
+HOME unchanged. Inherited session variables were removed in child processes;
+temporary Git HTTP/1.1 and low-speed settings did not edit global configuration.
+Both marketplace clones use the public GitHub URL, the intended branch, and
+HEAD exactly equals the candidate source. All native commands exited zero on
+first attempt: marketplace registration, installation/repeat of all four,
+inventory, and Claude details (Skills (1) each).
+
+Codex commands in its disposable profile:
+
+```sh
+codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref feature/gost-spec-126-kit-v5-release --json
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
+  codex plugin add "$plugin_name@gost" --json
+  codex plugin add "$plugin_name@gost" --json
+done
+codex plugin list --json
+```
+
+Claude commands in its different disposable profile:
+
+```sh
+claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#feature/gost-spec-126-kit-v5-release' --json
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
+  claude plugin install "$plugin_name@gost" --json
+  claude plugin install "$plugin_name@gost" --json
+done
+claude plugin list --json
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
+  claude plugin details "$plugin_name@gost"
+done
+```
+
+Fresh Codex app-server initialize(experimentalApi), initialized and
+skills/list(forceReload=true) returned exactly four enabled unique GOST plugin
+skills from this disposable cache, with no errors. The current CLI-generated
+protocol schemas confirmed the request fields. Nine ambient personal/system
+skill metadata entries were also discoverable: profile isolation is of plugin
+state, not a claim that all personal skill discovery disappears. No model or
+consumer code ran.
+
+All eight complete installed file maps match git-show at the candidate. Formula:
+SHA256 of UTF-8 json.dumps(relative-path-to-file-SHA256 map, sort_keys=True,
+separators=(',', ':')). No generated file was ignored inside plugin roots.
+
+| Plugin | Candidate | Files per host | Complete map SHA256 in both hosts |
+| --- | --- | --- | --- |
+| gost-functional-core | 0.4.0 | 8 | ef9f8c6d92efe7cdaeff3d32ed02c752f48ee3e8e570b9c174f5ef5f7026fc49 |
+| gost-svelte-shell | 0.5.0 | 8 | 42baa14018efa69ce528e2690ba67f72323bee8237e242e33135c816feed4419 |
+| gost-feature | 0.3.0 | 9 | 8988300e840d53200e33f2be88b6650b42b2cf9efd4d9171e353e631176a1261 |
+| gost-view-presenter | 0.1.2 | 8 | 9f3730c7c2a140443cfa22a6767182633378a555296144fcfdf90fa7c6eb8f3b |
+
+Before/after protected personal maps match for all 1419 entries: Codex config
+and plugin trees, Claude settings/config and plugin trees. Map-file SHA256:
+`0fe9562951b0a63efb3df3375a7e92c3075ea2467256cec22dc4add5f001af8a`.
+Native receipts, source/HEAD checks and maps are retained in the disposable root
+for independent inspection; no private profile content entered the repository.
+This is public branch delivery, not final-tag/update/rollback/model evidence.
+
+## Preparation checks and review ledger
+
+Root check: 129/129 on Node 26.11.1 and 26.0.0; strict OpenSpec 15/15.
+An initial root run caught the presenter test's pinned 0.1.1 expectation after
+the deliberate 0.1.2 manifest bump. That expectation was updated to 0.1.2 without
+weakening the gate; the full reruns passed. No runtime implementation changed.
+Skills/references, fixtures, catalogs and normative packages match base main
+517989f byte-for-byte. Existing published tags retain their objects; all four
+planned tag names remain absent. Incoming archive links and S12 now identify
+#125's delivered main, separately from this pending release preparation.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [#126](https://github.com/antonsmolko/gost-spec/issues/126) | Deliver reviewed kit-v5 compatibility and presenter clarifications | Four plugins, release docs/checkpoints | Preparation implemented; publication pending | Public candidate source, native receipts and complete maps above; independent versions and neutral tag conditions |
+
+### GitHub issue edits
+
+Created #126 with preparation/delivery criteria, independent candidates and
+separate merge/publication approval. No other issue body criteria or closure
+changed; #123 stays completed. Publication tasks 3/4 remain pending exact final
+main approval, absent-tag publication, all final-tag checks and report delivery.
+
+## Preparation review and final checkpoint
+
+Independent complete-result review PASS with no actionable findings. This agent
+assessment is private input, not a public basis; public scope is #126 and
+[preparation PR #127](https://github.com/antonsmolko/gost-spec/pull/127).
+The reviewer independently recomputed all eight installed maps, checked native
+receipts and actual ref/HEAD, discovery/details, personal fingerprints, remote tag
+objects and absence of four planned tags; checked the complete diff, unrelated
+contracts and public prerequisites. Skills/references and runtime fixture bytes
+still match the delivered implementation. Full Markdown audit: 192 tracked files,
+325 local links, 43 fragments, zero errors; whitespace clean. Both root runs pass
+129/129, strict 15/15. All 18 existing remote tag ref lines match the before map.
+
+Tasks 1/2 are complete; 3/4 remain pending separate final-main approval,
+publication, per-tag native verification and report delivery. PR #127 is the
+reviewable preparation outcome. Only documentation/checkpoints changed after
+native source ab4ead5; plugin trees remain byte-identical to the installed maps.
+A GitHub MCP transport error prevented the first draft-creation attempt; gh
+confirmed no PR existed and created #127. That network failure did not alter
+native results or grant any release approval.
+
+## PR 127 published review response
+
+Read both published review submissions (empty summaries), all two inline threads
+and their complete comment pages (hasNextPage=false), PR comments (none), and
+issue #126 criteria and progress comment. Prior independent-review conclusions
+remain closed; this round adds two documentation clarifications.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline 1](https://github.com/antonsmolko/gost-spec/pull/127#discussion_r4728645989) | <a id="pr127-r1"></a>R1: Impact omits the pinned-version test expectation | proposal.md | Fixed | Impact explicitly includes tests/integration/plugin-distribution.test.ts and its manifest-aligned presenter expectation |
+| [Inline 2](https://github.com/antonsmolko/gost-spec/pull/127#discussion_r4728646059) | <a id="pr127-r2"></a>R2: Agent review checkpoint lacks private-input qualifier | handoff, readiness S13 | Fixed | Both checkpoints say private input, not a public basis; public scope remains linked issue #126 and evidence remains this ledger |
+
+Only wording changed; plugin payload, native maps, candidate versions, test code,
+task counters and release gates remain unchanged. No new independent review is
+required for this wording-only round under AGENTS.md rule 6. Full PR diff and
+relevant unchanged release documents/issue criteria were checked separately from
+runtime tests; no issue body edits or dependency changes were needed.
+
+Post-fix verification: root 129/129, strict OpenSpec 15/15, Markdown audit
+192 files / 325 local links / 43 fragments / zero errors; whitespace clean.
+All plugin trees still match native-tested source ab4ead5 byte-for-byte.

@@ -3,6 +3,10 @@
 Entries describe versioned content. Publication requires an existing approved
 immutable tag selecting a snapshot with this plugin and version.
 
+## 0.1.2
+
+- Clarify field-oriented presenter test organization and examples while retaining complete-result and input-preservation checks.
+
 ## 0.1.1
 
 - Clarify release availability and checked snapshot selection in README.

@@ -18,9 +18,14 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):
 [совместимость skills с common 0.5.0 / svelte 0.3.1](../../openspec/changes/archive/2026-11-28-update-skills-for-kit-v5/design.md);
 реализация 5/5 доставлена [PR #124](https://github.com/antonsmolko/gost-spec/pull/124), main `ec6a448`; #123 закрыта.
-Три основные спецификации синхронизированы, change перенесён в архив в этой ветке;
-[Archive PR #125](https://github.com/antonsmolko/gost-spec/pull/125) ожидает повторного ревью и merge. После него — подготовка выпуска обновлённых skills;
-версии/теги ещё не менялись.
+Три основные спецификации синхронизированы, change перенесён в архив через
+[PR #125](https://github.com/antonsmolko/gost-spec/pull/125), main `517989f`; delivery проверена.
+Текущая работа — [подготовка выпуска #126](https://github.com/antonsmolko/gost-spec/issues/126),
+[краткий план и evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md): 2/4,
+FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2. Native проверки пройдены;
+независимое agent review (private input, not a public basis) пройдено;
+[PR #127](https://github.com/antonsmolko/gost-spec/pull/127) на повторном ревью.
+Merge и публикация требуют отдельных разрешений, новых тегов нет.
 Завершённая работа — [#62](https://github.com/antonsmolko/gost-spec/issues/62):
 [план и ledger рефакторинга scripts и tests/helpers (архив)](../../openspec/changes/archive/2026-11-22-refactor-repository-scripts/design.md),
 план доставлен [PR #119](https://github.com/antonsmolko/gost-spec/pull/119) в main `771c739`.
