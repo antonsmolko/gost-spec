@@ -21,9 +21,10 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 Три основные спецификации синхронизированы, change перенесён в архив через
 [PR #125](https://github.com/antonsmolko/gost-spec/pull/125), main `517989f`; delivery проверена.
 Текущая работа — [подготовка выпуска #126](https://github.com/antonsmolko/gost-spec/issues/126),
-[краткий план и evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md): 1/4,
-FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2. Native проверки и review
-выполняются; merge и публикация требуют отдельных разрешений, новых тегов нет.
+[краткий план и evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md): 2/4,
+FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2. Native проверки и независимое
+review пройдены; [PR #127](https://github.com/antonsmolko/gost-spec/pull/127) на ревью.
+Merge и публикация требуют отдельных разрешений, новых тегов нет.
 Завершённая работа — [#62](https://github.com/antonsmolko/gost-spec/issues/62):
 [план и ledger рефакторинга scripts и tests/helpers (архив)](../../openspec/changes/archive/2026-11-22-refactor-repository-scripts/design.md),
 план доставлен [PR #119](https://github.com/antonsmolko/gost-spec/pull/119) в main `771c739`.
