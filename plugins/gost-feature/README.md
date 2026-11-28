@@ -56,3 +56,8 @@ The plugin has its own SemVer/changelog, independently of other plugins and npm
 packages. A tag selects the complete marketplace snapshot. Tags are immutable
 and require explicit release approval on checked final main. Candidate checks
 in isolated profiles do not establish publication or application behavior.
+
+Working-tree compatibility update: common 0.5.0 / Svelte binding 0.3.1 where
+applicable. Existing immutable tags retain their previous recipes; these updated
+instructions become installable through a newly verified release only after
+separate version preparation and publication approval.

@@ -2,10 +2,16 @@
 export type Components = { schemas: { User: { user_id: string; full_name: string } } };
 export type Paths = {
   '/users': {
-    get: { responses: { 200: { content: { 'application/json': Components['schemas']['User'][] } } } };
+    get: {
+      responses: {
+        200: { content: { 'application/json': Components['schemas']['User'][] } };
+      };
+    };
     post: {
       requestBody: { content: { 'application/json': { name: string } } };
-      responses: { 200: { content: { 'application/json': Components['schemas']['User'] } } };
+      responses: {
+        200: { content: { 'application/json': Components['schemas']['User'] } };
+      };
     };
   };
 };

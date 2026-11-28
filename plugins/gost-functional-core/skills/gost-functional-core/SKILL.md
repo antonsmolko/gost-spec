@@ -11,7 +11,7 @@ descriptions of existing application effects; application-level handlers execute
 them and dispatch the actions returned by callbacks. No UI framework is required.
 
 Read [the public API recipe](references/functional-core.md) before writing
-handlers or changing composition. It records the verified published common 0.4.0
+handlers or changing composition. It records the verified published common 0.5.0
 baseline; compatibility with the consumer's installed version is checked separately.
 
 ## Establish the available contracts
@@ -61,6 +61,12 @@ prerequisites. Limit changes to the requested feature and its root composition.
   unrelated state and the store instance. If no compatible composition exists,
   report the separate foundation work needed; do not reconnect shell or create
   another store/provider as part of this skill.
+
+For a supported common 0.5 operation, use the recipe's response pipeline when
+validation must preserve AppError paths. Keep validation/mapping in data/API
+operations. Distinguish the client's synchronous request-failure observer from
+result-action callbacks and the store reporter; pipeline failures occur after
+client observation. Reuse the application's selected policy and existing handlers.
 
 ## Verify the requested behaviour
 
