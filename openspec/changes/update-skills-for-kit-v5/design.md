@@ -11,6 +11,10 @@ Svelte SPA и полный users list/create. Их исходное назнач
 
 ## Decisions
 
+- Текущая пара заменяет версии в существующих требованиях Explicit dependency
+  compatibility и Typed dispatch and reducer payload guidance через MODIFIED
+  deltas с полным сохранением остальных сценариев; отдельное version-named
+  требование shell не добавляется. Основные specs обновляются при sync/archive.
 - Обновить existing recipes и самостоятельный users example, без новой инфраструктуры.
   Проверка сырого ответа и mapping принадлежат data/API operation; reducer
   описывает существующий ApiEffect, callbacks возвращают payload result actions.
@@ -147,3 +151,37 @@ criteria; progress is recorded in its comments. No related issue scope was chang
 
 Implementation is presented in [PR #124](https://github.com/antonsmolko/gost-spec/pull/124);
 all 5 tasks are complete. Owner review, merge and release remain pending.
+
+## PR 124 published review response
+
+Sources read in full: [summary review](https://github.com/antonsmolko/gost-spec/pull/124#pullrequestreview-6099556438),
+all three inline threads (one page, hasNextPage=false), PR comments (none),
+issue #123 body and both progress comments. Previous private-review closures remain
+closed; no contrary evidence appeared. Four published findings are fixed below.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline 1](https://github.com/antonsmolko/gost-spec/pull/124#discussion_r4728307301) | <a id="pr124-r1"></a>R1: Shell delta leaves the old pair in the existing requirement and adds a version-named requirement | shell delta, design | Fixed | Replace Explicit dependency compatibility through MODIFIED, retain all four existing scenarios, update the pair to common 0.5.0 / svelte 0.3.1 and add the external empty-baseline scenario; no version-named requirement remains |
+| [Inline 2](https://github.com/antonsmolko/gost-spec/pull/124#discussion_r4728307306) | <a id="pr124-r2"></a>R2: FC dispatch scenario retains the old published baseline | FC delta | Fixed | Full MODIFIED Typed dispatch and reducer payload guidance changes only common 0.4 to 0.5.0, preserving all three scenarios and dispatch constraints |
+| [Inline 3](https://github.com/antonsmolko/gost-spec/pull/124#discussion_r4728307309) | <a id="pr124-r3"></a>R3: List and create teach different all-errors summary idioms | users.presenter.ts, users-example.md | Fixed | Both use appErrors.getMessages with prefix [] and the same join; existing all-path semantics remain equivalent, complete listing matches |
+| [Summary finding 4](https://github.com/antonsmolko/gost-spec/pull/124#pullrequestreview-6099556438) | <a id="pr124-r4"></a>R4: Closing FC guidance excludes validation from the demonstrated API operation | functional-core.md | Fixed | Closing guidance locates response validation in the data/API operation and backend error normalization in the client; reducers consume result actions |
+
+Post-fix verification: root 129/129; strict 15/15. External modular consumer:
+Svelte/types zero errors, unit 32/32, integration/listing parity 18/18, build and
+browser 5/5. Summary helper replacement preserves behavior, so no new runtime
+behavior or mirror test was introduced. The previous RED pipeline/path/observer
+checks remain intact.
+
+Separately from runtime tests, simulated requirement replacement confirms exactly
+one stable requirement name per capability, all old scenarios retained (shell 4→5,
+FC 3→3), no stale common 0.4/svelte 0.3.0 label in the effective specs. Main specs
+remain unchanged until the authorized sync/archive. Complete PR diff and relevant
+unchanged documents/issue body were checked: release changelogs and readiness S8/S9
+retain historical shipped versions; they are not new compatibility promises.
+The issue's old pair is its original baseline, so acceptance/dependencies remain
+unchanged. No GitHub issue body edits were needed this round.
+
+Independent complete-result re-review passed for this round, including a separate
+simulated sync and preservation of prior closures; no further findings. This
+agent assessment is private input, not a public basis; the four published review
+links above remain the actionable sources.

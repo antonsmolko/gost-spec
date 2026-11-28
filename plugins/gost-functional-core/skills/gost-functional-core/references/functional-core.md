@@ -563,5 +563,7 @@ fresh errors array per state. Do not hide compatibility errors with `any`/casts.
 and nested dispatches that handlers await. Execution failures are reported via
 `onError`; a resolved promise does not establish business success. Check result
 actions/state. No automatic cancellation, ordering protection or rollback is
-implied. Response validation/error normalization belongs to the existing
-application boundary, outside feature reducers and this skill's API definition.
+implied. Response validation and error normalization belong to the application's
+data/API boundary: configure response validation in the operation definition
+(as in `src/app/api.ts` above) and backend error normalization in the client.
+Feature reducers consume result actions and never validate raw API responses.

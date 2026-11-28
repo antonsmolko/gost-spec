@@ -1,3 +1,4 @@
+import { appErrors } from '@gost-kit/common';
 import type { ListState } from '../../domain/fc/state.ts';
 export type UsersView = {
   query: string;
@@ -31,7 +32,13 @@ export const usersPresenter = ({
   const message = loading
     ? labels.loading
     : failed
-      ? input.errors.map((e) => e.message).join('; ')
+      ? appErrors
+          .getMessages({
+            errors: input.errors,
+            path: [],
+            match: 'prefix',
+          })
+          .join('; ')
       : empty
         ? labels.empty
         : '';
