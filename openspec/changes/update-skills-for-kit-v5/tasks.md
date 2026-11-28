@@ -9,4 +9,4 @@
 ## 2. Совместимость и доставка
 
 - [x] 2.1 Обновить shell notes и во внешней копии проверить published pair, context/dispatch/reset/errors в браузере; сохранить пустой baseline и legacy bytes.
-- [ ] 2.2 Согласовать snapshots/listings/formatting/таблицу, пройти root/strict/links, old/new skill evaluation и независимое review; представить один implementation PR без release/version/tag changes.
+- [x] 2.2 Согласовать snapshots/listings/formatting/таблицу, пройти root/strict/links, old/new skill evaluation и независимое review; представить один implementation PR без release/version/tag changes.

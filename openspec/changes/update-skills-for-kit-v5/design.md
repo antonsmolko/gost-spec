@@ -144,3 +144,6 @@ Root 129/129 and strict 15/15 were repeated after the fixes. No open findings.
 
 Created #123 with the published baseline, boundaries and testable acceptance
 criteria; progress is recorded in its comments. No related issue scope was changed.
+
+Implementation is presented in [PR #124](https://github.com/antonsmolko/gost-spec/pull/124);
+all 5 tasks are complete. Owner review, merge and release remain pending.
