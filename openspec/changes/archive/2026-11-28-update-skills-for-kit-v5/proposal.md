@@ -1,4 +1,4 @@
-# Совместимость skills с common 0.5 / shell 0.3.1
+# Совместимость skills с common 0.5 / svelte 0.3.1
 
 ## Why
 

@@ -62,7 +62,7 @@ follow-ups остаются gost-kit #53/#51; auth — gost-spec #122. Соде�
 
 ## Evidence
 
-Baseline root check: 129/129. Registry-installed common 0.5.0 / shell 0.3.1 in
+Baseline root check: 129/129. Registry-installed common 0.5.0 / svelte 0.3.1 in
 three disposable consumers, ordinary package root imports, no gost-kit source
 imports. Baseline FC API probe on common 0.5.0: 12/12. Baseline modular source
 compiled and passed existing unit tests on the new pair; its first parity run
@@ -97,7 +97,7 @@ Final external results on Node 26.11.1: FC API 24/24, extracted FC recipe
 factory-reducer tests 13/13; modular Svelte/types 0 errors, unit 32/32,
 integration+listing parity 18/18, build and browser 5/5. Empty shell baseline
 connection passes legacy browser 1/1; complete extracted probe passes 7/7,
-including common0.5/shell0.3.1 context/isolation/factory/reset/dispatch/error/types.
+including common0.5/svelte0.3.1 context/isolation/factory/reset/dispatch/error/types.
 Svelte autofixer reports no issues/suggestions for all changed components and
 extracted probe components. On Node 26.0.0: root 129/129, FC API 24/24, modular
 typecheck/unit 32/32/integration+parity 18/18. Second-Node browser is not claimed.
@@ -204,11 +204,13 @@ scenarios; modular 9 / 19; shell 10 / 20. Existing titles, Purpose sections and
 unmentioned requirements remain unchanged; no delta operation headers remain.
 
 The first strict main-spec check rejected a >500-character shell requirement
-statement. The move was reversed before continuing; version/dependency
-clauses were moved into its new-pair scenario in both delta and main spec,
-preserving all behavior. Strict main specs then passed 6/6 and the active change
-validated before the final move. A temporary merge helper's heading regex also
-failed before any writes and was corrected; no failed run is claimed green.
+statement. The move was reversed before continuing. An initial restructuring
+shifted the recipe mandate into the new-pair scenario; published PR #125 review
+correctly identified this as a narrower obligation. The final 494-character
+statement restores every unconditional mandate; see PR125-R1 below. The initial
+restructuring passed strict main specs 6/6 and active-change validation before
+the final move; that validation did not establish semantic equivalence. A
+temporary merge helper's heading regex failed before any writes and was corrected.
 
 The complete change, including .openspec.yaml, moved to
 2026-11-28-update-skills-for-kit-v5. Handoff and readiness S12 point to the archive
@@ -216,12 +218,11 @@ and record implementation delivery separately from this archive PR. Plugin and
 fixture bytes, package versions, catalogs, tags and publication are unchanged.
 Archive merge and release require their own owner approval.
 
-
 ### Archive review response
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| Private input, not a public basis; [#123 scope](https://github.com/antonsmolko/gost-spec/issues/123) and original delivered delta | No automatic upgrade became conditional on the published-pair probe | shell delta and main spec | Fixed | The unconditional MUST NOT sentence stays in the requirement statement; only version/dependency/peer/engine details move to the scenario; both copies match |
+| Private input, not a public basis; [#123 scope](https://github.com/antonsmolko/gost-spec/issues/123) and original delivered delta | No automatic upgrade became conditional on the published-pair probe | shell delta and main spec | Fixed | The unconditional MUST NOT sentence stays in the requirement statement; the recipe mandate was subsequently restored unconditionally under PR125-R1; both copies match |
 
 Final independent complete-result review passed after that correction; no open
 findings. Root check 129/129, strict validation 14/14 (including all six main
@@ -229,3 +230,28 @@ specs), Markdown audit 189 files / 322 local links / 43 fragments / zero errors.
 The change is absent from the CLI active list. Git detects all seven archive
 files as renames. Runtime consumers were not rerun for this documentation-only
 archive; their delivered implementation evidence remains above.
+
+## PR 125 published review response
+
+Read the full [summary review](https://github.com/antonsmolko/gost-spec/pull/125#pullrequestreview-6099758098),
+all four inline threads (one page, hasNextPage=false), PR comments (none), and
+all four issue #123 progress comments. Prior PR #124 closures and the private
+review's upgrade-prohibition closure remain valid. The separate recipe-mandate
+narrowing is fixed here; it is not declined or deferred.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline 1](https://github.com/antonsmolko/gost-spec/pull/125#discussion_r4728498600) | <a id="pr125-r1"></a>R1: Recipe SHALL became conditional and the ledger overstated equivalence | shell delta/main spec, design | Fixed | Compact 494-character statement keeps pair/dependency/peer/engine disclosure, actual artifact checks, failure restrictions and no-auto-upgrade unconditional; both copies match; previous restructuring is described accurately |
+| [Inline 2](https://github.com/antonsmolko/gost-spec/pull/125#discussion_r4728498603) | <a id="pr125-r2"></a>R2: Kit package version confused with shell plugin version | handoff, readiness S12, archived proposal/design labels | Fixed | Kit compatibility says common 0.5.0 / svelte 0.3.1; historical released shell plugin 0.3.1 records remain intact |
+| [Inline 3](https://github.com/antonsmolko/gost-spec/pull/125#discussion_r4728498606) | <a id="pr125-r3"></a>R3: Pending archive PR unidentified | handoff, readiness S12 | Fixed | Both pending statuses link PR #125 and distinguish it from delivered implementation PR #124 |
+| [Inline 4](https://github.com/antonsmolko/gost-spec/pull/125#discussion_r4728498616) | <a id="pr125-r4"></a>R4: Duplicate blank line | design | Fixed | One blank line before Archive review response |
+
+No issue criteria or dependencies changed; no GitHub issue body edits were
+needed. Plugin payload, fixtures, package versions and release state are unchanged.
+
+Post-fix checks: root 129/129, strict 14/14, exact delta/main matching for all
+three capabilities and unchanged requirement/scenario counts. Markdown audit:
+189 files / 322 local links / 43 fragments / zero errors; whitespace clean.
+Independent complete-result review confirmed all four fixes, including the final
+blank-line correction; no open findings. That agent assessment is private input,
+not a public basis; actionable sources are the four published threads above.

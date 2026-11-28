@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Explicit dependency compatibility
-Skill SHALL проверять фактические версии, публичные API, engines и peer dependencies выбранных артефактов и документировать проверенную опубликованную связку. При недоступных артефактах или неподтверждённой совместимости он MUST сообщать ограничение и MUST NOT заявлять успешное подключение либо заменять библиотеку собственной реализацией. Обновление skill MUST NOT означать автоматический upgrade существующего приложения.
+Skill SHALL проверять версии и public API фактических артефактов, engines и peer dependencies. Recipe SHALL указывать проверенную registry пару common 0.5.0 / svelte 0.3.1, dependency common ^0.5.0 и фактические peer/engine ranges. При недоступных артефактах или неподтверждённой совместимости skill MUST сообщать ограничение и MUST NOT заявлять успешное подключение либо заменять библиотеку своей реализацией. Обновление skill MUST NOT означать автоматический upgrade существующего приложения.
 
 #### Scenario: Unavailable package
 - **WHEN** требуемый пакет отсутствует в доступном источнике установки
