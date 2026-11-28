@@ -21,4 +21,6 @@ and explicit release-approval requirements apply.
 ## Impact
 
 Four plugin manifest pairs/changelogs, three README availability notes, release
-guide, handoff/readiness and evidence. No runtime migration or tag publication.
+guide, handoff/readiness and evidence. Update the pinned presenter-version
+expectation in tests/integration/plugin-distribution.test.ts to match its manifest.
+No runtime migration or tag publication.

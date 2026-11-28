@@ -156,3 +156,25 @@ native source ab4ead5; plugin trees remain byte-identical to the installed maps.
 A GitHub MCP transport error prevented the first draft-creation attempt; gh
 confirmed no PR existed and created #127. That network failure did not alter
 native results or grant any release approval.
+
+## PR 127 published review response
+
+Read both published review submissions (empty summaries), all two inline threads
+and their complete comment pages (hasNextPage=false), PR comments (none), and
+issue #126 criteria and progress comment. Prior independent-review conclusions
+remain closed; this round adds two documentation clarifications.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline 1](https://github.com/antonsmolko/gost-spec/pull/127#discussion_r4728645989) | <a id="pr127-r1"></a>R1: Impact omits the pinned-version test expectation | proposal.md | Fixed | Impact explicitly includes tests/integration/plugin-distribution.test.ts and its manifest-aligned presenter expectation |
+| [Inline 2](https://github.com/antonsmolko/gost-spec/pull/127#discussion_r4728646059) | <a id="pr127-r2"></a>R2: Agent review checkpoint lacks private-input qualifier | handoff, readiness S13 | Fixed | Both checkpoints say private input, not a public basis; public scope remains linked issue #126 and evidence remains this ledger |
+
+Only wording changed; plugin payload, native maps, candidate versions, test code,
+task counters and release gates remain unchanged. No new independent review is
+required for this wording-only round under AGENTS.md rule 6. Full PR diff and
+relevant unchanged release documents/issue criteria were checked separately from
+runtime tests; no issue body edits or dependency changes were needed.
+
+Post-fix verification: root 129/129, strict OpenSpec 15/15, Markdown audit
+192 files / 325 local links / 43 fragments / zero errors; whitespace clean.
+All plugin trees still match native-tested source ab4ead5 byte-for-byte.
