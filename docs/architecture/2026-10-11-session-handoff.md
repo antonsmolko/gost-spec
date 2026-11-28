@@ -28,7 +28,7 @@ scope #126, [финальный evidence](../../openspec/changes/archive/2026-11
 Все четыре тега проверены в обоих харнесах; 4/4 задач. Итоговый
 [отчёт PR #128](https://github.com/antonsmolko/gost-spec/pull/128) доставлен в main
 `da48dbce119455f738fb253f526db5438aa810a6`, canonical pointers проверены; #126 закрыта.
-Change перенесён в архив в этой ветке; archive PR готовится к review/merge.
+Change перенесён в архив в этой ветке; [archive PR #129](https://github.com/antonsmolko/gost-spec/pull/129) на ревью.
 [Установка/обновление в asc-admin](../plugin-releases.md) уже доступны; runtime
 приложения автоматически не обновляется.
 Завершённая работа — [#62](https://github.com/antonsmolko/gost-spec/issues/62):

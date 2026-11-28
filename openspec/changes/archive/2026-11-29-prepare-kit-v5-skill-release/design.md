@@ -336,3 +336,17 @@ review ledgers, tag objects, map digests and immutable historical source URLs ar
 retained. Archive delivery through its PR still awaits owner review/merge.
 Plugin/fixture/package/catalog/main-spec trees and published tags are unchanged;
 no native profile operation, runtime migration or new publication occurs.
+
+### Archive verification and review
+
+[Archive PR #129](https://github.com/antonsmolko/gost-spec/pull/129) presents the
+completed archive, pending owner review/merge. Independent complete-result
+agent review passed with no findings (private input, not a public basis;
+public scope is #126/PR #129). It checked the full diff, artifact transfer,
+CLI evidence, live delivery/closure, incoming links, retained ledgers and
+protected content; prior review closures remain intact.
+
+Root 129/129, strict 14/14 and full Markdown audit 192 files / 330 local links /
+49 fragments / zero errors pass. Active-list removal, four-artifact set and Git
+rename detection are confirmed. Whitespace is clean. No runtime/native rerun
+was needed for this archive; existing published delivery evidence is retained.
