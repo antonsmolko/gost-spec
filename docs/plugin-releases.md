@@ -26,6 +26,21 @@ complete installed file maps.
 See the [release evidence](../openspec/changes/archive/2026-11-17-prepare-typed-dispatch-release/design.md#published-typed-dispatch-release).
 Installation does not invoke a model, upgrade runtime packages or change asc-admin.
 
+## Prepared kit v5 candidate — not published
+
+[Release preparation #126](https://github.com/antonsmolko/gost-spec/issues/126)
+selects the reviewed @gost-kit/common@0.5.0 / @gost-kit/svelte@0.3.1 recipes.
+Candidate versions are functional-core 0.4.0, svelte-shell 0.5.0, feature 0.3.0
+and view-presenter 0.1.2. The corresponding four version tags do not exist yet;
+use the current published instructions below until final-tag verification succeeds.
+[Preparation plan and evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md).
+
+Preparation/native branch checks establish candidate delivery only. After an
+approved merge, the maintainer presents the exact verified main SHA and four
+absent tag names for separate publication approval. Each approved tag must then
+be checked in both harnesses; only after that does this guide switch its current
+release commands. Existing tags and application dependencies remain unchanged.
+
 ## Install the current release
 
 For a fresh registration, the feature tag selects all four plugin versions:
