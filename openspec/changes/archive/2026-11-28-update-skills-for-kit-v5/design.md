@@ -149,8 +149,9 @@ Root 129/129 and strict 15/15 were repeated after the fixes. No open findings.
 Created #123 with the published baseline, boundaries and testable acceptance
 criteria; progress is recorded in its comments. No related issue scope was changed.
 
-Implementation is presented in [PR #124](https://github.com/antonsmolko/gost-spec/pull/124);
-all 5 tasks are complete. Owner review, merge and release remain pending.
+Implementation was delivered through [PR #124](https://github.com/antonsmolko/gost-spec/pull/124)
+as main `ec6a448272cebfc09b078d8858faa93c5b14ac28`; all 5 tasks are complete,
+#123 is closed. Plugin release remains separate.
 
 ## PR 124 published review response
 
@@ -174,8 +175,8 @@ checks remain intact.
 
 Separately from runtime tests, simulated requirement replacement confirms exactly
 one stable requirement name per capability, all old scenarios retained (shell 4→5,
-FC 3→3), no stale common 0.4/svelte 0.3.0 label in the effective specs. Main specs
-remain unchanged until the authorized sync/archive. Complete PR diff and relevant
+FC 3→3), no stale common 0.4/svelte 0.3.0 label in the effective specs. At that review checkpoint, main specs
+remained unchanged until the separately authorized sync/archive. Complete PR diff and relevant
 unchanged documents/issue body were checked: release changelogs and readiness S8/S9
 retain historical shipped versions; they are not new compatibility promises.
 The issue's old pair is its original baseline, so acceptance/dependencies remain
@@ -185,3 +186,46 @@ Independent complete-result re-review passed for this round, including a separat
 simulated sync and preservation of prior closures; no further findings. This
 agent assessment is private input, not a public basis; the four published review
 links above remain the actionable sources.
+
+## Archive and specification sync — 2026-11-28
+
+The owner selected synchronization and archive. Public scope is
+[issue #123](https://github.com/antonsmolko/gost-spec/issues/123) and delivered
+[PR #124](https://github.com/antonsmolko/gost-spec/pull/124); the owner choice is
+private input, not a public basis. CLI confirmed spec-driven, all artifacts done
+and 5/5 tasks. No store, archive context, operation guidance or specs rules were
+configured; the existing repo-local planning root was used.
+
+Synced all three CLI-selected deltas: FC adds pipeline/observer guidance and
+updates typed dispatch compatibility; modular feature adds path-aware validation
+and presentation; shell updates Explicit dependency compatibility. Exact changed
+requirement blocks match the archived deltas. Totals: FC 10 requirements / 28
+scenarios; modular 9 / 19; shell 10 / 20. Existing titles, Purpose sections and
+unmentioned requirements remain unchanged; no delta operation headers remain.
+
+The first strict main-spec check rejected a >500-character shell requirement
+statement. The move was reversed before continuing; version/dependency
+clauses were moved into its new-pair scenario in both delta and main spec,
+preserving all behavior. Strict main specs then passed 6/6 and the active change
+validated before the final move. A temporary merge helper's heading regex also
+failed before any writes and was corrected; no failed run is claimed green.
+
+The complete change, including .openspec.yaml, moved to
+2026-11-28-update-skills-for-kit-v5. Handoff and readiness S12 point to the archive
+and record implementation delivery separately from this archive PR. Plugin and
+fixture bytes, package versions, catalogs, tags and publication are unchanged.
+Archive merge and release require their own owner approval.
+
+
+### Archive review response
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| Private input, not a public basis; [#123 scope](https://github.com/antonsmolko/gost-spec/issues/123) and original delivered delta | No automatic upgrade became conditional on the published-pair probe | shell delta and main spec | Fixed | The unconditional MUST NOT sentence stays in the requirement statement; only version/dependency/peer/engine details move to the scenario; both copies match |
+
+Final independent complete-result review passed after that correction; no open
+findings. Root check 129/129, strict validation 14/14 (including all six main
+specs), Markdown audit 189 files / 322 local links / 43 fragments / zero errors.
+The change is absent from the CLI active list. Git detects all seven archive
+files as renames. Runtime consumers were not rerun for this documentation-only
+archive; their delivered implementation evidence remains above.

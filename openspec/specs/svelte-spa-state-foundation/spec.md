@@ -37,7 +37,7 @@ Skill MUST сначала проверять наличие fc/shell. При с�
 - **THEN** не создаются дублирующие store, shell или корневые обработчики
 
 ### Requirement: Explicit dependency compatibility
-Skill SHALL проверять фактические версии, публичные API, engines и peer dependencies выбранных артефактов и документировать проверенную опубликованную связку. При недоступных артефактах или неподтверждённой совместимости он MUST сообщать ограничение и MUST NOT заявлять успешное подключение либо заменять библиотеку собственной реализацией.
+Skill SHALL проверять фактические версии, публичные API, engines и peer dependencies выбранных артефактов и документировать проверенную опубликованную связку. При недоступных артефактах или неподтверждённой совместимости он MUST сообщать ограничение и MUST NOT заявлять успешное подключение либо заменять библиотеку собственной реализацией. Обновление skill MUST NOT означать автоматический upgrade существующего приложения.
 
 #### Scenario: Unavailable package
 - **WHEN** требуемый пакет отсутствует в доступном источнике установки
@@ -54,10 +54,16 @@ Skill SHALL проверять фактические версии, публич
 - **AND** не обновляет среду потребителя молча
 
 #### Scenario: Verify the published typed dispatch pair
-- **WHEN** the recipe targets common 0.4.0 and svelte 0.3.0
+- **WHEN** the recipe targets common 0.5.0 and svelte 0.3.1
 - **THEN** external npm consumers verify typed namespace/action dispatch with separate payloads, reactive UI and awaited result dispatch
 - **AND** invalid-path reporting distinguishes its original path from execution errors carrying normalized actions
 - **AND** factory/reset/context behavior and existing application behavior remain verified
+
+#### Scenario: Connect the updated published pair
+- **WHEN** recipe и disposable browser probe выполняются на common 0.5.0 / svelte 0.3.1
+- **THEN** recipe указывает эту проверенную registry пару, dependency common ^0.5.0 и фактический peer/engine диапазон
+- **AND** один context/store, dispatch, factory/reset и error boundaries проходят прежние проверки
+- **AND** baseline fixture остаётся пустым, а результаты подключения/probe существуют только во внешней копии
 
 ### Requirement: Observable verification
 Результат подключения SHALL проверяться на независимом существующем SPA через цепочку UI → action → reducer → реактивное обновление UI и применимые проверки потребителя. Проверки MUST подтверждать сохранение существующего поведения и границу отсутствия миграции.
