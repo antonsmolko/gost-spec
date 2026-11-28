@@ -350,3 +350,25 @@ Root 129/129, strict 14/14 and full Markdown audit 192 files / 330 local links /
 49 fragments / zero errors pass. Active-list removal, four-artifact set and Git
 rename detection are confirmed. Whitespace is clean. No runtime/native rerun
 was needed for this archive; existing published delivery evidence is retained.
+
+## PR 129 published review response
+
+Read the full [PR-level review](https://github.com/antonsmolko/gost-spec/pull/129#issuecomment-7246245807).
+Review submissions and inline threads are empty, with no additional pages.
+The reviewer confirms all five PR #128 closures and archive-integrity/link
+checks; those dispositions remain unchanged. One wording finding is fixed.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [PR comment](https://github.com/antonsmolko/gost-spec/pull/129#issuecomment-7246245807) | <a id="pr129-r1"></a>R1: S12 release note still reads as deferred | readiness S12 | Fixed | The dependency column points to completed release #126 / S13; published versions and the closed issue agree with S13 |
+
+Handoff/S13 identify PR #129 as awaiting owner re-review. Only wording changed;
+artifact completion, release evidence, payload, main specs and tags are intact.
+No issue criteria/dependency/body edits were needed. This wording-only round
+uses AGENTS.md rule 6's independent-review exception. The complete final diff
+and relevant unchanged release guidance/issue criteria were checked separately
+from runtime tests.
+
+Post-fix checks: root 129/129, strict OpenSpec 14/14; tracked Markdown audit
+192 files / 330 local links / 49 fragments / zero errors, whitespace clean.
+Protected content and main specs still match delivered base da48dbc.
