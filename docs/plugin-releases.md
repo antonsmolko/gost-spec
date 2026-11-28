@@ -1,52 +1,39 @@
 # GOST plugin releases
 
-The current typed dispatch release selects verified main commit
-`2dee4ab890de24aaea71c85aca966c3f77dbf0c1`. Three immutable tags identify the
-same repository snapshot with four independently versioned plugins:
+The current kit v5 release selects verified main commit
+`203a68f3ebe0e1cabc10626addf16503a0c70310`. Four immutable tags identify the same
+repository snapshot with four independently versioned plugins:
 
 | Plugin | Version | Current snapshot selection |
 | --- | --- | --- |
-| gost-functional-core | 0.3.0 | gost-functional-core-v0.3.0 |
-| gost-svelte-shell | 0.4.0 | gost-svelte-shell-v0.4.0 |
-| gost-feature | 0.2.0 | gost-feature-v0.2.0 |
-| gost-view-presenter | 0.1.1 | Included in any of the three tags above |
+| gost-functional-core | 0.4.0 | gost-functional-core-v0.4.0 |
+| gost-svelte-shell | 0.5.0 | gost-svelte-shell-v0.5.0 |
+| gost-feature | 0.3.0 | gost-feature-v0.3.0 |
+| gost-view-presenter | 0.1.2 | gost-view-presenter-v0.1.2 |
 
-These recipes are checked on @gost-kit/common@0.4.0 / @gost-kit/svelte@0.3.0.
-Presenter content is unchanged; its older v0.1.1 tag still selects the earlier
-snapshot, so use one of the three current tags for this composition. Five
-normative npm packages remain independently versioned and unpublished. Plugin
-versions above are independent of gost-kit package versions.
+These recipes are checked on @gost-kit/common@0.5.0 / @gost-kit/svelte@0.3.1.
+Five normative npm packages remain independently versioned and unpublished.
+Plugin versions are independent of gost-kit package versions.
 
-Both catalogs use local plugin folders from the selected repository snapshot.
-Choose one current tag and use it consistently in both harnesses; register one
-marketplace named gost. Each of the three final tags was checked in a separate
-fresh profile of Codex and Claude: installs/repeats of all four plugins
-(twice each), inventory/discovery/details, actual selected ref/clone HEAD and
-complete installed file maps.
-See the [release evidence](../openspec/changes/archive/2026-11-17-prepare-typed-dispatch-release/design.md#published-typed-dispatch-release).
+Both catalogs select local plugin folders from the chosen repository snapshot.
+Choose any one current tag consistently in both harnesses and register one
+marketplace named gost. Each final tag was checked in separate fresh Codex and
+Claude profiles: installs/repeats of all four plugins, versions/discovery/details,
+actual selected ref/clone HEAD and complete installed file maps. All eight
+profiles passed, with 32 complete maps / 264 files matching the approved source.
+See the [published release evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
 Installation does not invoke a model, upgrade runtime packages or change asc-admin.
 
-## Prepared kit v5 candidate — not published
-
-[Release preparation #126](https://github.com/antonsmolko/gost-spec/issues/126)
-selects the reviewed @gost-kit/common@0.5.0 / @gost-kit/svelte@0.3.1 recipes.
-Candidate versions are functional-core 0.4.0, svelte-shell 0.5.0, feature 0.3.0
-and view-presenter 0.1.2. The corresponding four version tags do not exist yet;
-use the current published instructions below until final-tag verification succeeds.
-[Preparation plan and evidence](../openspec/changes/prepare-kit-v5-skill-release/design.md).
-
-Preparation/native branch checks establish candidate delivery only. After an
-approved merge, the maintainer presents the exact verified main SHA and four
-absent tag names for separate publication approval. Each approved tag must then
-be checked in both harnesses; only after that does this guide switch its current
-release commands. Existing tags and application dependencies remain unchanged.
+The immutable release snapshot contains preparation-time runbook/checkpoint text.
+The published tags and this verified report establish availability; the snapshot
+is not rewritten after publication.
 
 ## Install the current release
 
 For a fresh registration, the feature tag selects all four plugin versions:
 
 ```sh
-codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.2.0
+codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.3.0
 for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
   codex plugin add "$plugin_name@gost"
 done
@@ -54,7 +41,7 @@ codex plugin list --json
 ```
 
 ```sh
-claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.2.0'
+claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.3.0'
 for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
   claude plugin install "$plugin_name@gost"
 done
@@ -65,6 +52,16 @@ For an existing registration, first follow [Change an existing registration](#ch
 Start a new session and verify actual versions and one enabled skill per plugin.
 Installation does not upgrade application runtime dependencies. Check an
 application's actual Node/Svelte/gost-kit versions before applying a skill.
+
+## Previous typed dispatch snapshot
+
+Tags gost-functional-core-v0.3.0, gost-svelte-shell-v0.4.0 and
+gost-feature-v0.2.0 remain immutable on `2dee4ab890de24aaea71c85aca966c3f77dbf0c1`.
+They contain functional-core 0.3.0 / svelte-shell 0.4.0 / feature 0.2.0 /
+presenter 0.1.1, checked on common 0.4.0 / svelte 0.3.0. Presenter's older v0.1.1
+tag selects the still earlier feature snapshot; select one of these three tags
+for the complete typed dispatch snapshot.
+[Historical release evidence](../openspec/changes/archive/2026-11-17-prepare-typed-dispatch-release/design.md#published-typed-dispatch-release).
 
 ## Previous feature snapshot
 
@@ -136,7 +133,7 @@ codex plugin remove gost-functional-core@gost
 codex plugin remove gost-svelte-shell@gost
 codex plugin remove gost-view-presenter@gost
 codex plugin marketplace remove gost
-codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.2.0
+codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.3.0
 for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
   codex plugin add "$plugin_name@gost"
 done
@@ -149,7 +146,7 @@ claude plugin uninstall gost-functional-core@gost
 claude plugin uninstall gost-svelte-shell@gost
 claude plugin uninstall gost-view-presenter@gost
 claude plugin marketplace remove gost
-claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.2.0'
+claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.3.0'
 for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
   claude plugin install "$plugin_name@gost"
 done

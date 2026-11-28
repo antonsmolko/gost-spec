@@ -23,4 +23,5 @@ and explicit release-approval requirements apply.
 Four plugin manifest pairs/changelogs, three README availability notes, release
 guide, handoff/readiness and evidence. Update the pinned presenter-version
 expectation in tests/integration/plugin-distribution.test.ts to match its manifest.
-No runtime migration or tag publication.
+Final delivery reporting also updates the root README and current installation
+commands after separately approved tag publication. No runtime migration.

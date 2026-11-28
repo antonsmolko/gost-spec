@@ -2,7 +2,9 @@
 
 Public scope: [#126](https://github.com/antonsmolko/gost-spec/issues/126).
 Base main 517989f8d054069a6a13121f2a45a3a4fa7666d1 delivers #123 and archive #125.
-The owner authorized preparation; merge and publication remain separate approvals.
+Preparation was delivered through PR #127 as main 203a68f; the owner separately
+approved publication of that exact SHA and four tags. Publication results are
+recorded below; final report merge remains pending.
 This short plan and preparation implementation share one reviewable PR.
 
 ## Existing supported distribution
@@ -14,7 +16,7 @@ and the existing repository release runbook. The concrete requirement is deliver
 of reviewed instructions; no custom installer or repository runtime tooling is needed.
 Local CLI help confirms native ref selectors; use the installed CLI command contract.
 
-| Plugin | Released | Candidate | Planned tag, unavailable until separately approved publication |
+| Plugin | Previously released | Release version | Approved tag, publication evidence below |
 | --- | --- | --- | --- |
 | gost-functional-core | 0.3.0 | 0.4.0 | gost-functional-core-v0.4.0 |
 | gost-svelte-shell | 0.4.0 | 0.5.0 | gost-svelte-shell-v0.5.0 |
@@ -122,19 +124,20 @@ the deliberate 0.1.2 manifest bump. That expectation was updated to 0.1.2 withou
 weakening the gate; the full reruns passed. No runtime implementation changed.
 Skills/references, fixtures, catalogs and normative packages match base main
 517989f byte-for-byte. Existing published tags retain their objects; all four
-planned tag names remain absent. Incoming archive links and S12 now identify
+planned tag names were absent at preparation. Incoming archive links and S12 identify
 #125's delivered main, separately from this pending release preparation.
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| [#126](https://github.com/antonsmolko/gost-spec/issues/126) | Deliver reviewed kit-v5 compatibility and presenter clarifications | Four plugins, release docs/checkpoints | Preparation implemented; publication pending | Public candidate source, native receipts and complete maps above; independent versions and neutral tag conditions |
+| [#126](https://github.com/antonsmolko/gost-spec/issues/126) | Deliver reviewed kit-v5 compatibility and presenter clarifications | Four plugins, release docs/checkpoints | Preparation verified; publication recorded below | Public candidate source, native receipts and complete maps above; independent versions and neutral tag conditions |
 
 ### GitHub issue edits
 
 Created #126 with preparation/delivery criteria, independent candidates and
 separate merge/publication approval. No other issue body criteria or closure
-changed; #123 stays completed. Publication tasks 3/4 remain pending exact final
-main approval, absent-tag publication, all final-tag checks and report delivery.
+changed; #123 stays completed. At that preparation checkpoint, tasks 3/4 awaited exact final-main approval,
+publication, per-tag checks and report delivery. Task 3 is now complete; task 4
+awaits final report delivery.
 
 ## Preparation review and final checkpoint
 
@@ -149,8 +152,8 @@ still match the delivered implementation. Full Markdown audit: 192 tracked files
 325 local links, 43 fragments, zero errors; whitespace clean. Both root runs pass
 129/129, strict 15/15. All 18 existing remote tag ref lines match the before map.
 
-Tasks 1/2 are complete; 3/4 remain pending separate final-main approval,
-publication, per-tag native verification and report delivery. PR #127 is the
+At the prepublication review, tasks 1/2 were complete and 3/4 awaited separate
+final-main approval, publication, per-tag verification and report delivery. PR #127 is the
 reviewable preparation outcome. Only documentation/checkpoints changed after
 native source ab4ead5; plugin trees remain byte-identical to the installed maps.
 A GitHub MCP transport error prevented the first draft-creation attempt; gh
@@ -178,3 +181,86 @@ runtime tests; no issue body edits or dependency changes were needed.
 Post-fix verification: root 129/129, strict OpenSpec 15/15, Markdown audit
 192 files / 325 local links / 43 fragments / zero errors; whitespace clean.
 All plugin trees still match native-tested source ab4ead5 byte-for-byte.
+
+## Published kit v5 release
+
+Preparation [PR #127](https://github.com/antonsmolko/gost-spec/pull/127) merged as
+`203a68f3ebe0e1cabc10626addf16503a0c70310`, byte-identical to reviewed head
+96d5e5a and with plugin payload identical to native-tested ab4ead5. Post-merge
+root 129/129, strict 15/15 and links 192/325/43/0 passed. The owner separately
+approved publishing that exact main and the four named versions (private input,
+not a public basis; public actionable scope is [#126](https://github.com/antonsmolko/gost-spec/issues/126)).
+
+All four names were absent immediately before publication. Four annotated tags
+were created locally and pushed atomically, without force. Remote tag objects
+and their peeled commits were checked; every new tag selects the approved main.
+All 18 old remote ref lines remain unchanged; eight new object/peeled ref lines
+were added. No normative npm release or GitHub Release objects were created.
+
+| Published tag | Remote annotated object | Peeled commit |
+| --- | --- | --- |
+| gost-feature-v0.3.0 | 0e010f3dec217840b164e075516aa142c64ffc6e | 203a68f3ebe0e1cabc10626addf16503a0c70310 |
+| gost-functional-core-v0.4.0 | 610a5516c868c345c84d82cbd87801c3cb8f894f | 203a68f3ebe0e1cabc10626addf16503a0c70310 |
+| gost-svelte-shell-v0.5.0 | 13d65c9cd35bd12f53bce573d5f72ccb2d826f89 | 203a68f3ebe0e1cabc10626addf16503a0c70310 |
+| gost-view-presenter-v0.1.2 | be3ded33a1c348acc64ed5ff93c3b1934f700b74 | 203a68f3ebe0e1cabc10626addf16503a0c70310 |
+
+### Final native tag verification
+
+Each tag used its own fresh CODEX_HOME and CLAUDE_CONFIG_DIR and empty cwd:
+eight profiles in total. Codex 0.172.0 / Claude Code 2.1.308 installed and repeated
+all four plugins in every profile. Every actual native command exited zero on
+first attempt. Actual marketplace configuration ref equals the selected tag;
+clone origin is the public GitHub URL, tag peel and clone HEAD equal the approved
+main. Enabled inventories show exactly the four expected versions. Claude details
+show one skill per plugin; fresh Codex app-server discovery reports four unique
+enabled GOST plugin skills with no errors.
+
+Commands are the preparation sequence above with each branch/ref argument
+replaced by one of the four published tags, in a distinct profile for that tag.
+No profile was reused across tag selections; all eight install/repeat/inventory
+sets and four Codex discovery responses were inspected. This is final-tag
+native delivery, not model invocation, consumer runtime, update/rollback or
+personal-profile installation evidence.
+
+| Tag selected in both hosts | Codex | Claude | Complete maps / files |
+| --- | --- | --- | --- |
+| gost-feature-v0.3.0 | Passed | Passed | 8 / 66 |
+| gost-functional-core-v0.4.0 | Passed | Passed | 8 / 66 |
+| gost-svelte-shell-v0.5.0 | Passed | Passed | 8 / 66 |
+| gost-view-presenter-v0.1.2 | Passed | Passed | 8 / 66 |
+
+All 32 complete maps / 264 files match git-show at the approved release commit.
+The map formula is the same sorted path/file-SHA256 encoding used above; hashes
+match the preparation payload despite the later documentation-only commits.
+
+| Plugin | Version | Files per installed copy | Map SHA256 in all eight profiles |
+| --- | --- | --- | --- |
+| gost-functional-core | 0.4.0 | 8 | ef9f8c6d92efe7cdaeff3d32ed02c752f48ee3e8e570b9c174f5ef5f7026fc49 |
+| gost-svelte-shell | 0.5.0 | 8 | 42baa14018efa69ce528e2690ba67f72323bee8237e242e33135c816feed4419 |
+| gost-feature | 0.3.0 | 9 | 8988300e840d53200e33f2be88b6650b42b2cf9efd4d9171e353e631176a1261 |
+| gost-view-presenter | 0.1.2 | 8 | 9f3730c7c2a140443cfa22a6767182633378a555296144fcfdf90fa7c6eb8f3b |
+
+Personal protected before/after maps match for 1419 entries in the final-check
+window. SHA256 of both map files:
+`1eabdbe4feb1ca3a2dee6971a5bb0f918f2a0806e4119e1df4def2d0ee71de63`.
+HOME and personal configs/plugins stayed intact; profile state is isolated,
+while ambient system/personal skill metadata may still be discoverable.
+
+The first disposable discovery assertion selected system skills as well as GOST
+plugins because the tag-named directory itself contained `gost-`. Native discovery
+had succeeded with the four correct enabled plugin IDs and zero errors. The
+helper selector was corrected to require pluginId ending @gost and the profile's
+GOST plugin cache path; all four checks then passed. First-attempt assertion logs
+are retained. No plugin config was rewritten, no native failure was concealed,
+and no production behavior or release tag changed for that helper correction.
+
+### Report checkpoint
+
+Task 3 is complete. Task 4 remains pending delivery of this separately reviewed
+report and final canonical-pointer checks; #126 stays open. Root README, release
+commands, handoff and readiness describe the verified current release; historical
+#112 remains explicitly available. Frozen tag snapshots keep their preparation-
+time checkpoint text; published tags and this verified report establish actual
+availability without rewriting immutable snapshots. Plugin trees, manifests,
+catalogs, versions, fixtures, normative packages and all release tags are unchanged
+by this report branch. Existing native/runtime evidence remains scoped as above.

@@ -14,12 +14,12 @@ open/closed в GitHub. Учёт общий для двух сессий: изм�
 | S5 | [gost-spec #89](https://github.com/antonsmolko/gost-spec/issues/89) | Отложена | После проверки навигации в asc-admin #72 и решения о выносе общего контракта; middleware не предписана |
 | S6 | [gost-spec #88](https://github.com/antonsmolko/gost-spec/issues/88) | Реализация доставлена [PR #104](https://github.com/antonsmolko/gost-spec/pull/104), main `f45ef7a`; 7/7, issue закрыта. Archive/sync доставлен [PR #105](https://github.com/antonsmolko/gost-spec/pull/105), main `2ebe704`; canonical links закреплены на SHA доставки | [Архив](../../openspec/changes/archive/2026-11-15-add-modular-feature-skill/proposal.md), [основная спецификация](../../openspec/specs/modular-feature-development/spec.md): 8 требований / 16 сценариев; gost-feature 0.1.0 опубликован в #106 |
 | S7 | [gost-spec #106](https://github.com/antonsmolko/gost-spec/issues/106), prerequisite [#102](https://github.com/antonsmolko/gost-spec/issues/102) | PR #107/#108 вмержены; четыре тега опубликованы на `f1c6f93`, все проверены в обоих hosts; итоговый отчёт PR #110 доставлен в main `3b200af`, #106 закрыта | feature 0.1.0 / FC 0.2.1 / shell 0.3.1 / presenter 0.1.1; [evidence](../../openspec/changes/archive/2026-11-16-prepare-feature-plugin-release/design.md#published-feature-release) |
-| S8 | [gost-spec #109](https://github.com/antonsmolko/gost-spec/issues/109) | Доставлена PR #111/main `3a4ec55`; issue закрыта, archive/sync доставлен PR #113/main `4cfe0ee` | Новый dispatch из gost-kit #44; npm common@0.4.0 / svelte@0.3.0; [текущая поставка](#выпуск-112) |
-| S9 | [gost-spec #112](https://github.com/antonsmolko/gost-spec/issues/112) | [Текущий статус выпуска](#выпуск-112) | FC 0.3.0 / shell 0.4.0 / feature 0.2.0 на common 0.4.0 / svelte 0.3.0 |
+| S8 | [gost-spec #109](https://github.com/antonsmolko/gost-spec/issues/109) | Доставлена PR #111/main `3a4ec55`; issue закрыта, archive/sync доставлен PR #113/main `4cfe0ee` | Новый dispatch из gost-kit #44; npm common@0.4.0 / svelte@0.3.0; [поставка #112](#выпуск-112) |
+| S9 | [gost-spec #112](https://github.com/antonsmolko/gost-spec/issues/112) | [Опубликованная поставка #112](#выпуск-112) | FC 0.3.0 / shell 0.4.0 / feature 0.2.0 на common 0.4.0 / svelte 0.3.0 |
 | S10 | [gost-spec #117](https://github.com/antonsmolko/gost-spec/issues/117) | Доставлена [PR #118](https://github.com/antonsmolko/gost-spec/pull/118), main `15c783a`; issue закрыта | Примеры тестов по полям результата в gost-view-presenter и gost-feature |
 | S11 | [gost-spec #62](https://github.com/antonsmolko/gost-spec/issues/62) | План [PR #119](https://github.com/antonsmolko/gost-spec/pull/119) доставлен main `771c739`; реализация 5/5, [PR #120](https://github.com/antonsmolko/gost-spec/pull/120) доставлен main `e400dbc`, #62 закрыта; [archive PR #121](https://github.com/antonsmolko/gost-spec/pull/121) доставлен main `55a1a20`; archive SHA/якоря проверены, canonical pointers обновлены | [scripts и tests/helpers](../../openspec/changes/archive/2026-11-22-refactor-repository-scripts/design.md); размещение тестов #63 отдельно |
 | S12 | [gost-spec #123](https://github.com/antonsmolko/gost-spec/issues/123) | Реализация 5/5 доставлена [PR #124](https://github.com/antonsmolko/gost-spec/pull/124), main `ec6a448`; #123 закрыта; sync/archive доставлен [PR #125](https://github.com/antonsmolko/gost-spec/pull/125), main `517989f`; delivery проверена | [common 0.5.0 / svelte 0.3.1](../../openspec/changes/archive/2026-11-28-update-skills-for-kit-v5/design.md): responsePipeline, appErrors, onFailure; выпуск отдельно |
-| S13 | [gost-spec #126](https://github.com/antonsmolko/gost-spec/issues/126) | Подготовка 2/4; native проверки пройдены; независимое agent review (private input, not a public basis) пройдено; [PR #127](https://github.com/antonsmolko/gost-spec/pull/127) на повторном ревью | [Кандидаты и evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md): FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2; теги не опубликованы |
+| S13 | [gost-spec #126](https://github.com/antonsmolko/gost-spec/issues/126) | 3/4: подготовка [PR #127](https://github.com/antonsmolko/gost-spec/pull/127) доставлена main `203a68f`; четыре тега опубликованы, каждый проверен в обоих hosts; итоговый отчёт готовится к review/merge, issue открыта | [Опубликованный выпуск и evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release): FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2; [установка](../plugin-releases.md) |
 | K1 | [gost-kit #35](https://github.com/antonsmolko/gost-kit/issues/35) | Реализована и закрыта 2026-11-08; [PR #36](https://github.com/antonsmolko/gost-kit/pull/36) вмержен | API-операция с mapper и доменным типом onSuccess; API включён в common@0.3.0; consumer compatibility проверяется в #96 |
 | K2 | [gost-kit #32](https://github.com/antonsmolko/gost-kit/issues/32) | Реализована и закрыта; reset доступен в npm common@0.3.0/svelte@0.2.0, consumer checks — #96 | Общий reset({ excluded }), без правил навигации |
 | A1 | [asc-admin #72](https://github.com/antonsmolko/asc-admin/issues/72) | В очереди; задача перенесена из gost-kit #33 | Сначала навигация в приложении, затем решение о библиотечном выносе; #89 отложена |
@@ -41,7 +41,7 @@ presenter 0.1.1. Четыре тега опубликованы и провер�
 [Установку и обновление](../plugin-releases.md) можно выполнять в сессии asc-admin.
 Этот snapshot проверен на common@0.3.0 / svelte@0.2.0; обновление runtime приложения
 не входит в установку plugins. Новый dispatch опубликован в common@0.4.0 /
-svelte@0.3.0; связанная совместимость описана в #109, а текущая поставка —
+svelte@0.3.0; связанная совместимость описана в #109, историческая поставка этой связки —
 в разделе [«Выпуск #112»](#выпуск-112).
 Прежние #88/#96/#97 завершены; #89 и persisted state отложены, навигация — asc-admin #72.
 
@@ -56,11 +56,11 @@ FC/shell/feature skills и fixtures обновлены на npm common@0.4.0 / s
 реализация доставлена PR #111/main `3a4ec55`. Presenter и пять нормативных
 npm packages сохранены; snapshot #106 и его теги не изменены.
 [План и evidence](../../openspec/changes/archive/2026-11-16-update-skills-for-typed-dispatch/design.md).
-Состав и текущий статус поставки — в разделе [«Выпуск #112»](#выпуск-112).
+Состав и статус поставки #112 — в разделе [«Выпуск #112»](#выпуск-112).
 
 Archive/sync #106/#109 доставлен PR #113/main `4cfe0ee`: оба change перенесены в архив, три основные спецификации синхронизированы. FC: 9 требований / 25 сценариев; shell: 10 / 19; feature: 8 / 17. Дерево доставки, archive anchors и post-merge проверки подтверждены; current canonical URLs обновлены.
 
-На этапе подготовки #112 сохранены назначенные minor versions; изменены только changelog headings и release guidance/checkpoints. Архивный prerequisite PR #113 и подготовка #114 доставлены; текущая публикация описана ниже.
+На этапе подготовки #112 сохранены назначенные minor versions; изменены только changelog headings и release guidance/checkpoints. Архивный prerequisite PR #113 и подготовка #114 доставлены; публикация #112 описана ниже.
 
 ## Выпуск #112
 
@@ -76,3 +76,20 @@ basis; публичный scope — [#112](https://github.com/antonsmolko/gost-s
 Release change архивирован через [PR #116](https://github.com/antonsmolko/gost-spec/pull/116)
 в main `2067c2e`. Все четыре задачи завершены.
 Применение к asc-admin выполняется в его сессии.
+
+## Выпуск #126
+
+Подготовка PR #127 доставлена в main `203a68f3ebe0e1cabc10626addf16503a0c70310`.
+Владелец отдельно разрешил публикацию этого точного SHA и четырёх тегов
+(private input, not a public basis; публичный scope — [#126](https://github.com/antonsmolko/gost-spec/issues/126),
+[evidence](../../openspec/changes/prepare-kit-v5-skill-release/design.md#published-kit-v5-release)).
+Теги FC 0.4.0 / shell 0.5.0 / feature 0.3.0 / presenter 0.1.2 опубликованы;
+для каждого тега все четыре plugins установлены и повторно установлены в отдельных
+Codex/Claude профилях. Все восемь профилей, выбранные refs/HEAD, discovery/details
+и 32 полные карты / 264 файла проверены. Старые теги и personal fingerprints
+сохранены. Финальный отчёт ожидает отдельного review/merge; #126 пока открыта.
+
+Сессия asc-admin может [обновить marketplace](../plugin-releases.md#change-an-existing-registration)
+на gost-feature-v0.3.0: он выбирает все четыре новые версии. Установка skills
+не меняет runtime dependencies, авторизацию или код приложения. Проверки
+native доставки не заменяют runtime evidence из #123/#117.
