@@ -32,9 +32,19 @@ import policies #132, оформление #133, версии и выпуск #1
    DispatchActionEffect берутся из common. Обе зависимости обязательны;
    частичного конструктора или фиктивного navigation не придумываем.
    Пользовательские handlers добавляются через effecting. Локальный FC helper
-   createAppEffector переименовываем, например в createApplicationEffector,
+   createAppEffector переименовываем в createApplicationEffector,
    чтобы не смешивать его с экспортом библиотеки. Альтернатива — сохранить
    ручные API/navigation handlers — оставила бы расходящиеся контракты.
+
+   Во FC consumer источник navigation — фабрика src/app/navigation.ts:
+   настоящий createNavigationAdapter с routes { home: { path: '/' } } и
+   инжектируемыми router/location. Integration tests передают memory router
+   (записывает push/replace) и location с origin https://app.example.invalid;
+   проверяют NavigateEffect на home через общую композицию. Это test doubles
+   портов, а не no-op navigation: URL и target проверяет библиотечный adapter.
+   Новый бизнес-сценарий или UI-маршрутизатор FC fixture не нужен. API-only
+   вариант отдельно использует createApiEffector; обязательные api/navigation
+   относятся к полному createAppEffector, а не ко всем FC приложениям.
 
 2. **Навигация принадлежит приложению.** В users fixture локальный effect.to
    заменяется target/mode/replace. Приложение инжектирует routes, router и location
@@ -52,9 +62,12 @@ import policies #132, оформление #133, версии и выпуск #1
    приложение; API-данные не становятся доверенными URL автоматически.
    Router mode — по умолчанию, replace — false; неизвестная цель и отклонённый
    Promise маршрутизатора достигают общего store reporter. Document mode
-   допускает только HTTP(S) и точное совпадение нормализованного полного URL:
+   резолвит абсолютный либо относительный target против location.origin;
+   допускает только итоговый HTTP(S) URL при точном совпадении с
+   нормализованным полным URL allowlist:
    query/hash значимы, пустой/отсутствующий allowlist запрещает даже same-origin.
-   Проверяем assign/replace, относительные URL, invalid target, снимок политики
+   Проверяем assign/replace, относительный /api/auth/login и эквивалентный
+   абсолютный URL, invalid target, снимок политики
    при создании adapter. Malformed URL в конфигурации может бросить при создании;
    не обещаем, что любой non-HTTP entry отвергается уже конструктором — выполнение
    такого target запрещено. HTTP redirect chain не проверяется адаптером.
@@ -102,6 +115,9 @@ Rollback — revert implementation PR. Sync/archive требует отдель�
 [PR #137](https://github.com/antonsmolko/gost-spec/pull/137), 0/4;
 [#134](https://github.com/antonsmolko/gost-spec/issues/134) — актуальные две строки
 очереди. Критерии сохранены, реализация #131 и выпуск не объявлены завершёнными.
+В review round 1 checkpoint #131 уточнён: первое private review относится к
+исходному плану, шесть последующих публичных замечаний исправлены; критерии
+и зависимости #131/#134 не менялись, body #134 повторно сверено без правок.
 
 ## Planning verification
 
@@ -113,3 +129,33 @@ fixtures и pinned upstream exports/example. Конфликтов с дейст�
 Проверки planning diff: npm run check — 129/129; openspec validate --all --strict —
 16/16; восемь затронутых Markdown, 80 локальных ссылок/якорей — без ошибок;
 git diff --check — чисто. Это проверка текущего дерева, не evidence реализации #131.
+
+## Review round 1
+
+Прочитаны все шесть inline threads (одна страница, hasNextPage=false), все шесть
+summary reviews и [PR-level итог](https://github.com/antonsmolko/gost-spec/pull/137#issuecomment-7458969878)
+на head 8ba0b9c. Ранее reviewer-confirmed closures отсутствуют. Исходное private
+planning review выше описывает предыдущую ревизию и не отменяет эти находки.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [R1](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817173495) | Не определён источник FC navigation | design, tasks 1.1 | Fixed | Decision 1: src/app/navigation.ts, настоящий adapter home→/, инжектируемые router/location; integration проверяет вызов router. API-only вариант отдельно |
+| [R2](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817173569) | Relative document target не указан явно | modular delta, design, tasks 2.1 | Fixed | Resolution absolute/relative против origin до проверки HTTP(S)/exact allowlist; /api/auth/login и эквивалентный absolute target включены в checks |
+| [R3](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817185381) | Не закреплено имя локального helper | design, tasks 1.1 | Fixed | Выбрано createApplicationEffector; критерий #131 о различении library/application names не меняется |
+| [R4](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817174253) | Дублирование нормативных гарантий | FC/shell deltas | Fixed | Удалены повтор state factories и список существующих shell guarantees; прежние требования main/#130 и regression tasks остаются в силе |
+| [R5](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817174471) | Потерян указатель planning delivery #130 | handoff, readiness S14 | Fixed | Восстановлены PR #135 / main 4969cbe рядом с implementation delivery PR #136 / 21ba89a |
+| [R6](https://github.com/antonsmolko/gost-spec/pull/137#discussion_r4817174569) | Заголовок требования называет артефакт | shell delta | Fixed | Application effector extension and error reporting guidance; новое ADDED имя ещё не синхронизировано в main |
+
+Scope и критерии #131/#134 сохранены; дополнительного outcome нет. Proposal
+не требует изменения: источники зависимостей уточняют уже заявленную композицию.
+Реализация по-прежнему 0/4, новые runtime checks пока только запланированы.
+
+Повторные проверки round 1: npm run check — 129/129; openspec validate --all
+--strict — 16/16; 80 локальных ссылок/якорей в восьми Markdown — без ошибок;
+git diff --check — чисто. Полный PR diff сверён, main specs и completed delta
+#130, source recipes и bodies/comments #131/#134 повторно проверены на конфликты.
+Независимая проверка полного результата review137_round1 — private input, not
+a public basis; публичные основания — шесть threads в таблице и критерии #131.
+Отдельный агент без авторской переписки подтвердил исправление всех шести
+замечаний, no actionable findings; сверил pinned source, specs/#130 и границы
+scope. Runtime #131 не проверялся: implementation остаётся 0/4.

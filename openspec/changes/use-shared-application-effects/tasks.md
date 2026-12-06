@@ -2,11 +2,11 @@
 
 ## 1. FC: общая композиция
 
-- [ ] 1.1 На внешнем npm consumer common 0.8.0 написать failing behavior checks shared/custom handlers и awaited DispatchActionEffect; обновить FC recipe/fixture, переименовать локальный helper, проверить AppEffect generics, обязательные api/navigation и отрицательные action/payload type cases. Проверить GREEN, API-only flow и pure reducer tests через state factories.
+- [ ] 1.1 На внешнем npm consumer common 0.8.0 написать failing behavior checks shared/custom handlers и awaited DispatchActionEffect; обновить FC recipe/fixture, переименовать локальный helper в createApplicationEffector. Для полной композиции подключить src/app/navigation.ts с настоящим createNavigationAdapter, home→/ и инжектируемыми memory router/location; проверить вызов router через NavigateEffect, AppEffect generics, обязательные api/navigation и отрицательные action/payload type cases. Проверить GREEN, отдельный API-only вариант createApiEffector и pure reducer tests через state factories.
 
 ## 2. Feature: navigation
 
-- [ ] 2.1 Сначала зафиксировать RED проверки опубликованного target/mode/replace и навигационных границ; обновить users recipe/fixture и per-instance router bridge. На npm common 0.8.0 / svelte 0.3.4 проверить create→list с awaited публичной инициализацией, custom handlers, push/replace, assign/replace, exact URL/query/hash, empty allowlist, non-HTTP/malformed targets, unknown route, rejected Promise, configuration snapshot и вызов bridge до привязки; проверить unit/integration/browser, type negatives и parity полных file-path blocks.
+- [ ] 2.1 Сначала зафиксировать RED проверки опубликованного target/mode/replace и навигационных границ; обновить users recipe/fixture и per-instance router bridge. На npm common 0.8.0 / svelte 0.3.4 проверить create→list с awaited публичной инициализацией, custom handlers, push/replace, assign/replace, относительный /api/auth/login и эквивалентный абсолютный target после resolution против origin, exact URL/query/hash, empty allowlist, non-HTTP/malformed targets, unknown route, rejected Promise, configuration snapshot и вызов bridge до привязки; проверить unit/integration/browser, type negatives и parity полных file-path blocks.
 
 ## 3. Shell: расширение и reporter
 

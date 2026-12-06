@@ -14,6 +14,7 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 
 Актуальная очередь и статусы — [таблица со статусами](2026-11-07-asc-admin-readiness.md).
 [#130](https://github.com/antonsmolko/gost-spec/issues/130) завершена:
+план [PR #135](https://github.com/antonsmolko/gost-spec/pull/135) доставлен main `4969cbe`,
 реализация 6/6 доставлена [PR #136](https://github.com/antonsmolko/gost-spec/pull/136)
 в main `21ba89a`; issue закрыта. Recipes/fixtures используют common 0.8.0 /
 svelte 0.3.4; source skills ещё не выпущены, sync/archive отдельно.

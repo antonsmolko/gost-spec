@@ -12,7 +12,7 @@ Skill SHALL demonstrate published typed navigation between independent scenarios
 
 #### Scenario: Admit a document target
 - **WHEN** a document navigation is requested
-- **THEN** only an HTTP(S) target matching the exact normalized configured URL is admitted, with query and hash significant
+- **THEN** an absolute or relative target is resolved against location.origin and admitted only if the resulting HTTP(S) URL exactly matches a normalized configured URL, with query and hash significant
 - **AND** an empty or omitted allowlist denies even same-origin targets; assign and replace are checked separately without claiming HTTP redirect-chain validation
 
 #### Scenario: Report navigation boundary failures

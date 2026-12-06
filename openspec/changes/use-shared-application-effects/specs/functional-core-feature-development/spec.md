@@ -13,4 +13,3 @@ Skill SHALL provide checked file-path examples combining published API, forwarde
 #### Scenario: Await a forwarded action
 - **WHEN** an effect forwards an action with a typed payload
 - **THEN** the example verifies dispatch and awaited completion, rejects invalid paths or payloads at type checking, and reports execution failures through the existing store boundary
-- **AND** reducer tests use ready-made state factories to inspect returned state and effect descriptions without performing I/O

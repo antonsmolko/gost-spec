@@ -2,13 +2,13 @@
 
 ## ADDED Requirements
 
-### Requirement: Application effector extension and error reporting recipe
+### Requirement: Application effector extension and error reporting guidance
 Shell skill SHALL show how the existing single store can adopt published application effects and custom handlers with a common error reporter. The extension MUST preserve the empty foundation and use the published logger object without promising automatic sanitization or recovery.
 
 #### Scenario: Extend the existing foundation
 - **WHEN** an application adds API and navigation effects
 - **THEN** a checked file-path example supplies both required dependencies and composes custom handlers on the existing store
-- **AND** an empty connection still requires neither business effects nor routing, preserving factory initialization, typed dispatch, context, reset and callback capture guarantees
+- **AND** an empty connection still requires neither business effects nor routing
 
 #### Scenario: Observe an execution failure
 - **WHEN** an effect execution throws an Error with a cause
