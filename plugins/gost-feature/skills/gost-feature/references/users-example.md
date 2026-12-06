@@ -348,7 +348,6 @@ describe('createReducer', () => {
       const [effect] = effects;
       assert.ok(effect.type === 'ApiEffect');
       assert.equal(effect.operation.method, 'post');
-      assert.ok('body' in effect);
       assert.deepEqual(effect.body, { name: 'Ada' });
       assert.ok(effect.onSuccess && effect.onError);
     });

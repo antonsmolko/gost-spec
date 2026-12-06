@@ -73,7 +73,8 @@ separate operations and result-action roles, async mapping and error boundaries.
 It does not substitute for applying the skill or for reducer unit tests.
 
 The API probe also runs checks/validation.mjs against src/checks/validation.ts:
-responsePipeline validation/mapping and validation-only, mapper-only responsePipeline.map,
+responsePipeline validation/mapping and validation-only, mapper-only
+responsePipeline.map and DTO passthrough without response,
 preserved AppError paths, synchronous onFailure boundaries, observer/mapErrors
 throws, and exact/prefix/form/index appErrors matching. All are separate from
 feature reducer tests. Validation returns details; mapper exceptions use fallback.

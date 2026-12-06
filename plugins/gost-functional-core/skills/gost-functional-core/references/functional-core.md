@@ -222,6 +222,7 @@ Direct `api.request` returns DTOs and does not run operation validation.
 The existing application client can receive `onFailure` through `ApiClientOptions`:
 
 ```ts
+// src/app/observe-api-failure.ts
 // Application-owned synchronous observer; pass to the existing client options.
 import type { ApiClientOptions } from '@gost-kit/common';
 export const observeApiFailure: NonNullable<ApiClientOptions['onFailure']> = (
@@ -289,6 +290,24 @@ import type { RootEffect, RootState } from '../../../app/contracts.js';
 import type { UserAction } from './action.js';
 import type { UserState } from './state.js';
 
+export const createLoadUserEffect = ({ email }: { email: string }) =>
+  createApiEffect(loadUser, {
+    body: { email },
+    defaultError: {
+      code: 'USER_LOAD_FAILED',
+      message: 'Could not load user',
+      path: [],
+    },
+    onSuccess: (response) => ({
+      action: 'users/SuccessReceiveAction',
+      payload: { response },
+    }),
+    onError: (errors) => ({
+      action: 'users/ErrorReceiveAction',
+      payload: { errors },
+    }),
+  }) satisfies RootEffect;
+
 export const userReducer = define.reducer<
   UserState,
   UserAction,
@@ -301,22 +320,7 @@ export const userReducer = define.reducer<
       status: 'loading',
       errors: [],
     },
-    effects: createApiEffect(loadUser, {
-      body: { email: state.email },
-      defaultError: {
-        code: 'USER_LOAD_FAILED',
-        message: 'Could not load user',
-        path: [],
-      },
-      onSuccess: (response) => ({
-        action: 'users/SuccessReceiveAction',
-        payload: { response },
-      }),
-      onError: (errors) => ({
-        action: 'users/ErrorReceiveAction',
-        payload: { errors },
-      }),
-    }),
+    effects: createLoadUserEffect({ email: state.email }),
   }),
   SuccessReceiveAction: ({ state, action }) => ({
     state: {
@@ -344,12 +348,34 @@ import { describe, test } from 'node:test';
 import { reducing, scope } from '@gost-kit/common';
 import type { RootAction, RootEffect, RootState } from '../../../app/contracts.js';
 import { rootState } from '../../../app/state.js';
-import { userReducer } from './reducer.js';
+import { userReducer, createLoadUserEffect } from './reducer.js';
 import { createUserState } from './state.js';
 
 type UserRoutedAction = Extract<RootAction, { scope: 'users' }>;
 const reducer = reducing<RootState, UserRoutedAction, RootEffect>({
   users: scope('user', userReducer),
+});
+
+describe('createLoadUserEffect callbacks before root-effect widening', () => {
+  const effect = createLoadUserEffect({ email: 'user@example.invalid' });
+
+  test('success returns the users result action and its domain response', () => {
+    const response = Object.freeze({ id: 'one', name: 'Ada' });
+    assert.ok(effect.onSuccess);
+    assert.deepEqual(effect.onSuccess(response), {
+      action: 'users/SuccessReceiveAction',
+      payload: { response },
+    });
+  });
+
+  test('failure returns the users error action and unchanged API errors', () => {
+    const errors = [{ code: 'OFFLINE', message: 'offline', path: [] }];
+    assert.ok(effect.onError);
+    assert.deepEqual(effect.onError(errors, { kind: 'network', errors: [] }), {
+      action: 'users/ErrorReceiveAction',
+      payload: { errors },
+    });
+  });
 });
 
 describe('userReducer', () => {
@@ -371,7 +397,6 @@ describe('userReducer', () => {
       assert.ok(effect.type === 'ApiEffect');
       assert.equal(effect.operation.method, 'post');
       assert.equal(effect.operation.url, '/user');
-      assert.ok('body' in effect);
       assert.deepEqual(effect.body, { email: 'user@example.invalid' });
       assert.deepEqual(effect.defaultError, {
         code: 'USER_LOAD_FAILED',
@@ -467,9 +492,13 @@ After a concrete factory result is widened to `ApiEffect<Paths, RootAction>`,
 its stored success callback accepts `never`: the root contract intentionally
 forgets each mapper's data type. Reading `effect.operation.method/url` checks
 route metadata but does not restore that callback type. Reducer unit tests inspect
-the descriptor and supply result actions directly. Test callback typing on the
-concrete `createApiEffect` result before widening; test execution separately
-through the real application handler. Do not recover erased types with a cast.
+the descriptor and supply result actions directly. The pure `createLoadUserEffect`
+helper above retains the concrete factory result with `satisfies RootEffect`, so
+its tests assert both returned dispatch objects without executing I/O. It
+describes an existing application effect; it
+does not define a feature effect type or handler. Test request/dispatch execution
+separately through the real application handler. Do not recover erased types
+with a cast.
 
 Handler tables describe only their owned local action union. When an existing
 root union grows, keep its root handler table typed to root actions, rather than

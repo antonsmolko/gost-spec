@@ -200,8 +200,9 @@ svelte). Root exports/declarations проверены; никаких workspace 
 
 ### Consumer и application evidence
 
-- FC: check/build и probe:api — 34/34. Отдельно извлечены все 11 полных
-  TS source blocks recipe; types/build и factory reducer tests — 13/13.
+- FC: check/build и probe:api — 34/34. Отдельно извлечены все 12 полных
+  TS source blocks recipe, включая observer с явным путём; после review-правки
+  types/build и factory/reducer tests — 15/15.
 - Users: check — 0 errors/warnings; unit 32/32, integration/import/parity 28/28,
   build и Chromium 5/5. В listing добавлены оба request/config files; негативные
   type cases проверяются компилятором без подавления ошибок casts/any.
@@ -305,3 +306,38 @@ Root package и личные зависимости не менялись.
 Реализация представлена в [PR #136](https://github.com/antonsmolko/gost-spec/pull/136),
 6/6. Handoff/readiness и checkpoints #130/#134 указывают этот PR; criteria
 сохранены. Merge реализации, sync/archive и выпуск не выполнялись.
+
+
+### Review PR #136
+
+Источники раунда: четыре [inline threads](https://github.com/antonsmolko/gost-spec/pull/136/files)
+(одна страница, hasNextPage=false), все summary reviews (четыре, без body),
+[PR-level review](https://github.com/antonsmolko/gost-spec/pull/136#issuecomment-7455494238),
+все PR comments (один), comments #130 (нет). Подтверждённые reviewer checks и
+предыдущие закрытия I1–I4 сохранены; scope, tasks, spec deltas и gates не меняются.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline R1](https://github.com/antonsmolko/gost-spec/pull/136#discussion_r4816198673) | <a id="pr136-1"></a>R1: recipe не показывает исполняемую проверку concrete callback result | FC recipe reducer.ts/reducer.test.ts | Fixed | Чистая createLoadUserEffect используется самим reducer и сохраняет concrete type через satisfies RootEffect; два tests проверяют точные success/error dispatch objects. Сначала TS2305 RED; затем 15/15; оба callback mutants дают по одному runtime failure |
+| [Inline R2](https://github.com/antonsmolko/gost-spec/pull/136#discussion_r4816208570) | <a id="pr136-2"></a>R2: «все 11» при 12 TS fences | Design consumer evidence, observer path в FC recipe | Fixed | Старый extractor выбирал 11 именованных modules и пропускал непоименованный observer. Ему добавлен src/app/observe-api-failure.ts; теперь все 12/12 реально извлечены и скомпилированы; текущий evidence исправлен |
+| [Inline R3](https://github.com/antonsmolko/gost-spec/pull/136#discussion_r4816208698) | <a id="pr136-3"></a>R3: validation README не перечисляет DTO passthrough | FC fixture README | Fixed | Добавлен четвёртый режим без response, соответствующий makeDto/validation.mjs; runtime modes сохранены |
+| [Inline R4](https://github.com/antonsmolko/gost-spec/pull/136#discussion_r4816210527) | <a id="pr136-4"></a>R4: избыточный body-in guard | Modular reducer test, users listing, FC recipe | Fixed | Удалён guard, сохранён deepEqual body; обе type checks и parity проходят без обходов типов |
+| [PR-level C1](https://github.com/antonsmolko/gost-spec/pull/136#issuecomment-7455494238) | <a id="pr136-5"></a>C1: shell README пропускает callback capture в описании probe | Shell plugin README | Fixed | Перечень явно включает capture всех четырёх callbacks для существующего и будущего store |
+| [Опубликованное review](https://github.com/antonsmolko/gost-spec/pull/136#issuecomment-7455494238); independent review: private input, not a public basis | <a id="pr136-6"></a>R6: S14 называл review будущим; строка R6 отделялась от ledger table | Readiness S14; ledger layout | Fixed | Статус отражает повторный review без approval; убран разрыв таблицы, marked видит все 6 строк |
+
+Новая factory — создание уже существующего ApiEffect, без нового effect type,
+handler, store, I/O или изменения business transition. Pure callbacks проверяются
+на concrete output до widening; запрос и dispatch по-прежнему проверяются отдельно.
+Issue criteria/dependencies и progress 6/6 сохранены; обновляется только review
+checkpoint/head в #130. Версии/каталоги/теги не меняются.
+
+
+Проверки review-раунда: root check 129/129, all strict 15/15, FC recipe 12/12
+source modules и 15/15 tests; modular types 0 errors/warnings, unit32/32 и
+integration/import/parity28/28. Local-link audit: 18 Markdown, 127 links,
+23 anchors, 0 ошибок. Полный final diff и неизменённые specs/tasks/issue criteria
+проверены отдельно от тестов. Независимый reviewer повторил types/tests и обе
+callback mutations, подтвердил исправление всех пяти публичных замечаний;
+дополнительные status/layout уточнения также внесены. Root/browser он в этом
+раунде не повторял; новая callback фабрика не меняет запрос/dispatch/runtime UI.
+Повторного применения skill к приложению или версии/публикации не выполнялось.
