@@ -10,7 +10,7 @@
 ## 2. Совместимость и итоговые gates
 
 - [x] 2.1 Обновить shell compatibility notes/recipe и проверить во внешней копии пустого baseline подключение новой пары: capture всех четырёх callbacks, один context/store, typed dispatch, factory/reset/exclusions/errors и legacy UI; предъявить types/build/browser evidence без изменений baseline source.
-- [ ] 2.2 Согласовать дельты и текущие compatibility/checkpoints, выполнить независимые skill application/change/repeat evaluations, полный npm run check, strict validation, аудит ссылок/удалённых API/полного diff и независимое review; представить один implementation PR без смены версий или публикации.
+- [x] 2.2 Согласовать дельты и текущие compatibility/checkpoints, выполнить независимые skill application/change/repeat evaluations, полный npm run check, strict validation, аудит ссылок/удалённых API/полного diff и независимое review; представить один implementation PR без смены версий или публикации.
 
 ## Workflow follow-up
 

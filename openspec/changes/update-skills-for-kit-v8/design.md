@@ -300,3 +300,8 @@ FC consumer дополнительно проверен только с common, 
 из offline registry cache как явная dependency. Это orchestration error, а не
 API regression; итоговые check/probe/probe:api выполняются на common-only tree.
 Root package и личные зависимости не менялись.
+
+
+Реализация представлена в [PR #136](https://github.com/antonsmolko/gost-spec/pull/136),
+6/6. Handoff/readiness и checkpoints #130/#134 указывают этот PR; criteria
+сохранены. Merge реализации, sync/archive и выпуск не выполнялись.
