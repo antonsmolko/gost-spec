@@ -92,6 +92,7 @@ Rollback — revert implementation PR. Sync/archive требует отдель�
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
 | [Issue #131](https://github.com/antonsmolko/gost-spec/issues/131) | Опубликованные effects ещё не отражены цельным примером | Три recipes и consumer fixtures | Planned | Decisions 1–4; implementation tasks остаются открытыми |
+| Независимое review review131_plan — private input, not a public basis; публичные критерии: [#131](https://github.com/antonsmolko/gost-spec/issues/131) и [#134](https://github.com/antonsmolko/gost-spec/issues/134) | Проверка полного planning результата | Change, handoff/readiness | No findings | Отдельный агент без авторской переписки сверил contracts с pinned public source и npm declarations; runtime не заявлен |
 
 ## GitHub issue edits
 
