@@ -88,9 +88,39 @@ synthesized by fake fetch. Header values incompatible with the schema leave
 the header required; define.config itself accepts strings. Hook examples do not
 supply deferred private bodies or secret masking.
 
-Application composition checks: `npm run probe:effects`. The application helper
+Application composition checks require the artifact installation step as well.
+In a disposable copy, run this complete sequence; `npm install` alone does not
+install common in this evaluation fixture:
+
+```sh
+npm install --ignore-scripts --save-exact @gost-kit/common@0.8.0
+npm ls @gost-kit/common --depth=0
+npm run check
+npm run probe:effects
+npm run probe:api
+```
+
+Confirm that the listed common version is exactly 0.8.0 before accepting the
+results. The fixture intentionally leaves artifact selection to the evaluator
+so missing/incompatible-artifact scenarios remain explicit; it is not a consumer
+template with a preselected runtime dependency or lockfile. Other versions need
+separate verification. The command above records an exact dependency and lockfile
+in the disposable consumer, without changing this source fixture.
+
+The application helper
 is named createApplicationEffector. src/app/navigation.ts builds the published
 adapter with home→/; Dependencies supplies router/location and fetch. Feature
 probes use memory ports. The API-only checks still exercise createApiEffector.
 src/checks/effects.types.ts checks full composition dependencies, target and
 forwarded action/payload constraints. Recipes include the same complete modules.
+
+The separate **15 reducer recipe tests** come from the committed
+[Public API recipe](../../plugins/gost-functional-core/skills/gost-functional-core/references/functional-core.md#reducertestts),
+not from this deliberately feature-empty fixture or a sum of the API/effects probes.
+In another disposable ESM consumer, reconstruct its twelve complete TypeScript
+modules: use the `// src/...` path comments and place state.ts, action.ts,
+reducer.ts and reducer.test.ts under `src/features/user/fc/`. With the same
+NodeNext compiler options as this fixture and the documented dependencies,
+run `npx tsc` then `node --test dist/features/user/fc/reducer.test.js`.
+This compiles the committed recipe and executes its callback/factory and pure
+state/action reducer cases; it does not depend on private generated feature code.

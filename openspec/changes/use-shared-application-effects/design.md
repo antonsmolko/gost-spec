@@ -125,6 +125,10 @@ Apply: Bodies #131/#134 обновлены implementation checkpoint и ссыл
 план PR #137 доставлен main a949007, реализация 4/4 на review. Критерии/зависимости
 сохранены; публикация, archive/sync и применение к asc-admin не заявляются.
 
+PR #138 review: в checkpoint #131 уточнён источник 15 reducer tests (полный
+закоммиченный API recipe, отдельный consumer), критерии/зависимости сохранены.
+Body #134 проверено без изменений: нового outcome или release approval нет.
+
 ## Planning verification
 
 Исторический снимок до apply; актуальная реализация описана в Implementation evidence.
@@ -139,6 +143,9 @@ fixtures и pinned upstream exports/example. Конфликтов с дейст�
 git diff --check — чисто. Это проверка текущего дерева, не evidence реализации #131.
 
 ## Review round 1
+
+Исторический снимок planning review до apply (PR #137); указанные здесь 0/4
+относятся к тому этапу. Актуальный статус — [Implementation checkpoint](#implementation-checkpoint) ниже.
 
 Прочитаны все шесть inline threads (одна страница, hasNextPage=false), все шесть
 summary reviews и [PR-level итог](https://github.com/antonsmolko/gost-spec/pull/137#issuecomment-7458969878)
@@ -176,7 +183,13 @@ feature/gost-spec-131-application-effects-implementation, версии не ме
 - Task 1.1: внешний common 0.8.0 consumer, checks/effects.mjs RED 0/3:
   прежние handlers игнорировали NavigateEffect/DispatchActionEffect и rejection.
   После общей композиции GREEN 3/3, type negatives проходят; API-only probes
-  34/34, прежние factory/reducer recipe tests 15/15. Семь полных модулей нового
+  34/34; отдельно API recipe `src/features/user/fc/reducer.test.ts` — 15/15.
+  Это код из закоммиченного
+  [Public API recipe](../../../plugins/gost-functional-core/skills/gost-functional-core/references/functional-core.md#reducertestts),
+  восстановленный вместе с остальными 11 модулями в отдельном ESM consumer;
+  команды: `npx tsc`, `node --test dist/features/user/fc/reducer.test.js`.
+  Это не API/effects probes фикстуры и не private-generated staff suite.
+  Семь полных модулей нового
   application-effects recipe совпадают с компилируемым fixture.
 - Task 2.1 RED: CreatedAction unit case ожидает target:list; прежний reducer
   возвращает to:list. Проверено на реально установленном common 0.8.0 после
@@ -239,10 +252,35 @@ findings. Root check 129/129; strict 16/16; quick_validate трёх skills пр�
 загрузить validator. Main packages, manifests, каталоги и changelogs сравнены с a949007 —
 без изменений; теги не создавались. Native release/installation — #134.
 
-Финальная документная проверка: 14 изменённых Markdown, 96 локальных ссылок и
+Документная проверка bf500aa: 14 изменённых Markdown, 96 локальных ссылок и
 якорей — без ошибок; полный diff и relevant unchanged specs/recipes/issue criteria
 сверены отдельно от runtime checks. Legacy to встречается только в явно
 отрицательном type case. Root CI исходного implementation commit прошёл на
 Node 26.0.0 и 26.11.1; финальный checkpoint commit проверяется своим CI.
 Финальный follow-up того же независимого reviewer также сверил Task 4 reports,
 4/4 checkpoints и ограничения: no actionable findings, 96 ссылок/якорей без ошибок.
+
+## PR 138 review round 1
+
+07.12.2026: прочитаны оба inline threads (hasNextPage=false), оба summary
+reviews и [PR-level итог](https://github.com/antonsmolko/gost-spec/pull/138#issuecomment-7465243062)
+для bf500aa; issue #131/#134 и пустые comments повторно сверены. Reviewer-confirmed
+closures прошлого planning review сохраняются; новых runtime-находок нет.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [R1](https://github.com/antonsmolko/gost-spec/pull/138#discussion_r4818931477) | Не указан источник 15 reducer tests | design, fixture README, PR body, #131 | Fixed | Указаны committed Public API recipe, src/features/user/fc/reducer.test.ts и команда node --test dist/features/user/fc/reducer.test.js; 12 модулей заново извлечены из Markdown, tsc и 15/15 пройдены. Это не сумма API/effects probes и не private-generated staff suite |
+| [R2](https://github.com/antonsmolko/gost-spec/pull/138#discussion_r4818931555) | probe:effects без ручного prerequisite шага невоспроизводим | FC fixture README | Fixed — documented alternative | Непосредственно рядом с probe:effects дан полный install --save-exact common@0.8.0 → npm ls → check/probes; нужна именно 0.8.0. Сохранён deliberate artifact-selection baseline, dependency/lock записываются в disposable consumer, не source fixture |
+| [R3](https://github.com/antonsmolko/gost-spec/pull/138#issuecomment-7465243062) | Review round 1 без исторической маркировки показывает 0/4 | design | Fixed | Раздел явно помечен как planning snapshot до apply, со ссылкой на актуальный Implementation checkpoint |
+
+Это wording/link-only уточнения существующих источников, prerequisite workflow
+и истории. Runtime, dependency policy и spec contracts не меняются; отдельное
+независимое review правок не требуется по AGENTS.md Review handling 6.
+
+Проверки раунда: новый consumer из committed API recipe — tsc и reducer suite
+15/15; свежая копия FC fixture по полной README-команде — common 0.8.0,
+check, effects 3/3, API 34/34, локальный consumer lock создан. npm использовал
+реальный offline registry cache, без workspace imports. Полный root check —
+129/129, all strict — 16/16; 14 Markdown, 99 local links/anchors, 0 ошибок;
+git diff --check чисто. Полный PR diff сверён, unchanged recipes/specs и bodies
+#131/#134 проверены на конфликты; прежние runtime результаты не переопределены.
