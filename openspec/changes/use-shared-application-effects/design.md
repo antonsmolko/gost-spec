@@ -96,8 +96,12 @@ Rollback — revert implementation PR. Sync/archive требует отдель�
 
 ## GitHub issue edits
 
-Критерии #131 не меняются. Checkpoints #131/#134 обновляются ссылкой на planning
-PR и доставку #130; завершение реализации и выпуск не заявляются.
+06.12.2026 обновлены публичные bodies: [#130](https://github.com/antonsmolko/gost-spec/issues/130)
+получила delivery checkpoint main `21ba89a` и следующий шаг;
+[#131](https://github.com/antonsmolko/gost-spec/issues/131) — planning checkpoint
+[PR #137](https://github.com/antonsmolko/gost-spec/pull/137), 0/4;
+[#134](https://github.com/antonsmolko/gost-spec/issues/134) — актуальные две строки
+очереди. Критерии сохранены, реализация #131 и выпуск не объявлены завершёнными.
 
 ## Planning verification
 
