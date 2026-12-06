@@ -159,3 +159,34 @@ a public basis; публичные основания — шесть threads в 
 Отдельный агент без авторской переписки подтвердил исправление всех шести
 замечаний, no actionable findings; сверил pinned source, specs/#130 и границы
 scope. Runtime #131 не проверялся: implementation остаётся 0/4.
+
+## Implementation evidence
+
+План доставлен PR #137 в main a949007. Реализация ведётся отдельно на
+feature/gost-spec-131-application-effects-implementation, версии не меняются.
+
+- Task 1.1: внешний common 0.8.0 consumer, checks/effects.mjs RED 0/3:
+  прежние handlers игнорировали NavigateEffect/DispatchActionEffect и rejection.
+  После общей композиции GREEN 3/3, type negatives проходят; API-only probes
+  34/34, прежние factory/reducer recipe tests 15/15. Семь полных модулей нового
+  application-effects recipe совпадают с компилируемым fixture.
+- Task 2.1 RED: CreatedAction unit case ожидает target:list; прежний reducer
+  возвращает to:list. Проверено на реально установленном common 0.8.0 после
+  npm ci --offline внешнего consumer; ошибка прежнего disposable node_modules
+  с отсутствующим responsePipeline не считается behavioral evidence.
+- Task 2.1 GREEN: type/svelte-check без ошибок/предупреждений; unit 32/32,
+  integration 35/35, build и Chromium 5/5. 63 file-path blocks users recipe
+  совпадают с checked consumer; negative parity/import checks сохранены.
+  Новые boundary cases покрывают relative/absolute/exact URL, empty allowlist,
+  scheme/malformed/unknown target, snapshots, bridge binding и awaited entry,
+  custom AlertEffect/forwarding и доставку failures в store reporter.
+- Task 3.1: reporter RED ожидал вызов logger.error, получил 0; GREEN сохраняет
+  исходный Error/cause/context. Четыре полных модуля shell extension извлечены
+  дословно во внешний consumer: check/build и Chromium 2/2 (включая legacy).
+  Прежний foundation/context/reset/callback capture probe — check и 8/8 browser.
+- npm tarball bytes сверены с installed artifacts: common 0.8.0, 328 файлов
+  в FC/feature; svelte 0.3.4, 8 файлов в shell. Integrity совпадает с #130.
+- Distribution metadata: существующий accepts-local-snapshot test RED на двух
+  новых references; список обязательных references расширен ровно этими файлами.
+  Validation rules и схемы каталогов не меняются; новые файлы также обязательны
+  для self-contained поставки. Это доставка тех же recipes в scope #131.

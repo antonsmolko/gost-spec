@@ -1,11 +1,11 @@
 import type { Paths } from '../shared/api/schema.ts';
-import type { ApiEffect, ScopedActions } from '@gost-kit/common';
+import type { AppEffect, ScopedActions } from '@gost-kit/common';
 import type { ListState, ListAction } from '../features/users/list/index.ts';
 import type {
   CreateState,
   CreateAction,
 } from '../features/users/create/index.ts';
-import type { NavigateEffect, Page } from '../shared/navigation/contracts.ts';
+import type { Page } from '../shared/navigation/contracts.ts';
 
 export type RootState = {
   'users-list': ListState;
@@ -23,4 +23,4 @@ export type RootAction = ScopedActions<{
   app: AppAction;
 }>;
 export type RootEffect =
-  ApiEffect<Paths, RootAction> | NavigateEffect;
+  AppEffect<Paths, RootAction, Page> | { type: 'AlertEffect'; message: string };

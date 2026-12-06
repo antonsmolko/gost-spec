@@ -1,6 +1,6 @@
 import { createDispatch, define, reducing } from '@gost-kit/common';
 import type { AppAction, AppEffect, AppState, Dependencies } from './app/contracts.js';
-import { createAppEffector } from './app/effector.js';
+import { createApplicationEffector } from './app/effector.js';
 import { rootState } from './app/state.js';
 
 const handlers = define.reducer<AppState, AppAction, AppEffect>()({
@@ -17,7 +17,7 @@ export const createApplication = (dependencies: Dependencies) => {
   let state = rootState();
   const alerts: string[] = [];
   const errors: unknown[] = [];
-  const effector = createAppEffector(dependencies, alerts);
+  const effector = createApplicationEffector(dependencies, alerts);
   const dispatch = createDispatch({
     readState: () => state,
     writeState: (next: AppState) => {

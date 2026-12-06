@@ -66,7 +66,7 @@ export const createReducer = define.reducer<
     },
     effects: {
       type: 'NavigateEffect',
-      to: 'list',
+      target: 'list',
     },
   }),
   FailedAction: ({ state, action }) => ({

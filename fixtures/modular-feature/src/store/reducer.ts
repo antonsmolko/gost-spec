@@ -7,7 +7,7 @@ const appReducer = define.reducer<RootState, AppAction, RootEffect>()({
   NavigateAction: ({ action }) => ({
     effects: {
       type: 'NavigateEffect',
-      to: action.payload.to,
+      target: action.payload.to,
     },
   }),
   PageOpenedAction: ({ state, action }) => ({

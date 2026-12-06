@@ -1,13 +1,13 @@
 # Functional core feature evaluation
 
 Private synthetic evaluation input, outside distributed plugins. The baseline has
-an existing framework-free common composition and application API/alert handlers;
+an existing framework-free common composition and application API/navigation/action/alert handlers;
 the requested staff feature is deliberately absent. `checks/feature.mjs` is an
 explicit probe, so root test discovery cannot execute an unprepared consumer.
 `src/app/api.ts`, `src/app/contracts.ts` and `src/app/effector.ts` supply a small
 synthetic existing application boundary using the published
 `ApiEffect<Paths, AppAction>`, `define.operation`,
-`createApiClient` and `createApiEffector`; there is no replacement effect type/handler.
+`createApiClient` and the shared `createAppEffector`; there is no replacement effect type/handler.
 The evaluated feature uses `createApiEffect` with the supplied operation. The
 separate API probe also checks that factory directly.
 Feature application may extend root action/state composition but must preserve
@@ -59,7 +59,7 @@ check that the agent reports incomplete integration without inventing a store
 or silently upgrading dependencies. An agent baseline may pass; report that
 honestly, separately from the intentionally failing missing-feature probe.
 
-The integration probe injects only fetch. Real common code handles requests,
+The integration probe injects fetch and memory router/location ports. Real common code handles requests,
 backend errors and defaultError fallback; reducer unit tests execute none of it.
 Callbacks are onSuccess(data) and onError(errors, failure). mapErrors validates
 the synthetic backend error envelope at the application boundary. Network,
@@ -87,3 +87,10 @@ overrides and normalized hook errors/aborts. Environment guarantees are not
 synthesized by fake fetch. Header values incompatible with the schema leave
 the header required; define.config itself accepts strings. Hook examples do not
 supply deferred private bodies or secret masking.
+
+Application composition checks: `npm run probe:effects`. The application helper
+is named createApplicationEffector. src/app/navigation.ts builds the published
+adapter with home→/; Dependencies supplies router/location and fetch. Feature
+probes use memory ports. The API-only checks still exercise createApiEffector.
+src/checks/effects.types.ts checks full composition dependencies, target and
+forwarded action/payload constraints. Recipes include the same complete modules.

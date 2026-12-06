@@ -7,6 +7,9 @@ is the verified baseline; inspect the consumer's installed exports/types and
 environment before adapting code. Other versions require their own checks.
 Do not silently upgrade a consumer to match this example.
 
+For the full API/action/navigation composition and custom handlers, see
+[Application effects](application-effects.md). The API-only example below remains valid.
+
 ## Ownership and prerequisites
 
 A feature's FC consists of `state.ts`, `action.ts`, `reducer.ts` and

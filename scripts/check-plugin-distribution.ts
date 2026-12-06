@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 
 const distributions = [
-  { name: "gost-svelte-shell", references: ["foundation.md"] },
-  { name: "gost-functional-core", references: ["functional-core.md"] },
+  { name: "gost-svelte-shell", references: ["foundation.md", "application-effects.md"] },
+  { name: "gost-functional-core", references: ["functional-core.md", "application-effects.md"] },
   { name: "gost-view-presenter", references: ["view-presenter.md"] },
   { name: "gost-feature", references: ["modular-feature.md", "users-example.md"] },
 ] as const;
