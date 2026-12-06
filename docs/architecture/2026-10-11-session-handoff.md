@@ -13,6 +13,10 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 ## Откуда продолжать
 
 Актуальная очередь и статусы — [таблица со статусами](2026-11-07-asc-admin-readiness.md).
+Текущая работа — [#130](https://github.com/antonsmolko/gost-spec/issues/130):
+[короткий OpenSpec-план](../../openspec/changes/update-skills-for-kit-v8/proposal.md)
+перехода recipes/fixtures на common 0.8.0 / svelte 0.3.4; реализация 0/6.
+Общие effects #131, import policies #132, оформление #133 и выпуск #134 — отдельно.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
 доставлены [PR #118](https://github.com/antonsmolko/gost-spec/pull/118) в main `15c783a`; issue закрыта.
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):
@@ -28,7 +32,8 @@ scope #126, [финальный evidence](../../openspec/changes/archive/2026-11
 Все четыре тега проверены в обоих харнесах; 4/4 задач. Итоговый
 [отчёт PR #128](https://github.com/antonsmolko/gost-spec/pull/128) доставлен в main
 `da48dbce119455f738fb253f526db5438aa810a6`, canonical pointers проверены; #126 закрыта.
-Change перенесён в архив в этой ветке; [archive PR #129](https://github.com/antonsmolko/gost-spec/pull/129) на повторном ревью.
+Archive/sync доставлен через [PR #129](https://github.com/antonsmolko/gost-spec/pull/129),
+main `373e606e1aa91d79178e2fcba7c8f01a843d4ec9`; слияние подтверждено в GitHub 06.12.2026.
 [Установка/обновление в asc-admin](../plugin-releases.md) уже доступны; runtime
 приложения автоматически не обновляется.
 Завершённая работа — [#62](https://github.com/antonsmolko/gost-spec/issues/62):
