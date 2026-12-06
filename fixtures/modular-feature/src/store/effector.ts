@@ -11,7 +11,7 @@ import { enterList } from '../features/users/list/index.ts';
 import { enterCreate } from '../features/users/create/index.ts';
 import type { Paths } from '../shared/api/schema.ts';
 import type { NavigateEffect } from '../shared/navigation/contracts.ts';
-import type { RootAction, RootEffect, RootApiOperation } from './contracts.ts';
+import type { RootAction, RootEffect } from './contracts.ts';
 
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
@@ -34,7 +34,7 @@ export const createRootEffector = (
     mapErrors,
     onFailure,
   });
-  const apiHandlers = createApiEffector<Paths, RootAction, RootApiOperation>(api);
+  const apiHandlers = createApiEffector<Paths, RootAction>(api);
   // Synthetic application adapter. This is not a router/reset timing recipe.
   const navigation = define.effector<RootAction, NavigateEffect>({
     NavigateEffect: async ({ effect, dispatch }) => {

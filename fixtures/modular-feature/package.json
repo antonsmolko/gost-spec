@@ -14,8 +14,8 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@gost-kit/common": "0.5.0",
-    "@gost-kit/svelte": "0.3.1",
+    "@gost-kit/common": "0.8.0",
+    "@gost-kit/svelte": "0.3.4",
     "svelte": "5.57.2"
   },
   "devDependencies": {

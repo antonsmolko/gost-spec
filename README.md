@@ -39,6 +39,8 @@ core, presenters and pages. Its [recipe](plugins/gost-feature/skills/gost-featur
 links every rule to a complete synthetic users/list/create example.
 The current released snapshot includes feature 0.3.0, FC 0.4.0, shell 0.5.0
 and presenter 0.1.2, with checked common 0.5.0 / svelte 0.3.1 recipes.
+Current source recipes target common 0.8.0 / svelte 0.3.4;
+these changes are unreleased and do not alter the existing tags.
 See the [release guide](docs/plugin-releases.md) for installation and updates.
 
 Skill sources are separate from the five document workspaces. The

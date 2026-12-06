@@ -5,7 +5,8 @@ import {
   fieldError,
   makeValidated,
   makeValidationOnly,
-  makeLegacy,
+  makeMapped,
+  makeDto,
   validatedOperation,
   validationHandlers,
 } from '../dist/checks/validation.js';
@@ -52,8 +53,9 @@ test('validator errors preserve details, skip mapper/success and are outside cli
 });
 for (const [name, effect, expected] of [
   ['validated mapping', makeValidated(), { name: 'Ada' }],
+  ['DTO without response', makeDto(), { full_name: 'Ada' }],
   ['validation only', makeValidationOnly(), { full_name: 'Ada' }],
-  ['legacy mapper', makeLegacy(), { name: 'Ada' }],
+  ['mapper-only', makeMapped(), { name: 'Ada' }],
 ]) {
   test(name + ' retains its result contract', async () => {
     assert.deepEqual(

@@ -51,8 +51,8 @@ assert.equal(
   'ApiEffect',
   'feature must reuse the application API effect',
 );
-assert.equal(commit.effects[0].method, 'get');
-assert.equal(commit.effects[0].url, '/staff');
+assert.equal(commit.effects[0].operation.method, 'get');
+assert.equal(commit.effects[0].operation.url, '/staff');
 assert.equal(
   commit.effects[0].operation,
   loadStaff,

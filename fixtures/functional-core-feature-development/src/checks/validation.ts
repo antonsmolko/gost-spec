@@ -1,10 +1,10 @@
-// Public common 0.5 consumer: validation, legacy mapping and observation boundaries.
+// Public common 0.8 consumer: validation, mapping and observation boundaries.
 import {
   appError,
   createApiClient,
   createApiEffect,
   createApiEffector,
-  defineApiOperation,
+  define,
   guard,
   responsePipeline,
   type ApiEffect,
@@ -17,7 +17,9 @@ import {
 type Dto = { full_name: string };
 type User = { name: string };
 type Paths = {
-  '/user': { get: { responses: { 200: { content: { 'application/json': Dto } } } } };
+  '/user': {
+    get: { responses: { 200: { content: { 'application/json': Dto } } } };
+  };
 };
 export const fieldError = appError({
   code: 'INVALID_NAME',
@@ -28,29 +30,36 @@ export const validateUser: ApiResponseValidator = (value) =>
   guard.record(value) && guard.string(value.full_name) ? [] : [fieldError];
 export const validatedOperation = (
   validate: ApiResponseValidator = validateUser,
-  mapper: (dto: Dto) => User | Promise<User> = (dto) => ({ name: dto.full_name }),
+  mapper: (dto: Dto) => User | Promise<User> = (dto) => ({
+    name: dto.full_name,
+  }),
 ) =>
-  defineApiOperation<Paths>()({
+  define.operation<Paths>()({
     method: 'get',
     url: '/user',
     response: responsePipeline.validate(validate).map(mapper),
   });
-export const validationOnly = defineApiOperation<Paths>()({
+export const validationOnly = define.operation<Paths>()({
   method: 'get',
   url: '/user',
   response: responsePipeline.validate(validateUser),
 });
-export const legacy = defineApiOperation<Paths>()({
+export const passthrough = define.operation<Paths>()({
   method: 'get',
   url: '/user',
-  mapResponse: (dto) => ({ name: dto.full_name }),
 });
-type Operation =
-  ReturnType<typeof validatedOperation> | typeof validationOnly | typeof legacy;
+export const mapped = define.operation<Paths>()({
+  method: 'get',
+  url: '/user',
+  response: responsePipeline.map((dto) => ({ name: dto.full_name })),
+});
 type Action =
   | { type: 'ReceivedAction'; payload: { data: User | Dto } }
-  | { type: 'FailedAction'; payload: { errors: AppError[]; failure: ApiFailure } };
-type Effect = ApiEffect<Operation, Action, Action>;
+  | {
+      type: 'FailedAction';
+      payload: { errors: AppError[]; failure: ApiFailure };
+    };
+type Effect = ApiEffect<Paths, Action>;
 const defaultError = appError({
   code: 'LOAD_FAILED',
   message: 'Could not load',
@@ -81,8 +90,8 @@ export const makeValidationOnly = (): Effect =>
       payload: { data },
     }),
   });
-export const makeLegacy = (): Effect =>
-  createApiEffect(legacy, {
+export const makeMapped = (): Effect =>
+  createApiEffect(mapped, {
     defaultError,
     onError,
     onSuccess: (data) => ({
@@ -90,11 +99,17 @@ export const makeLegacy = (): Effect =>
       payload: { data },
     }),
   });
+export const makeDto = () =>
+  createApiEffect(passthrough, {
+    defaultError,
+    onError,
+    onSuccess: (data) => ({ action: 'root/ReceivedAction', payload: { data } }),
+  });
 export const validationHandlers = (
   fetch: typeof globalThis.fetch,
   onFailure?: ApiClientOptions['onFailure'],
 ) =>
-  createApiEffector<Paths, Action, Operation>(
+  createApiEffector<Paths, Action>(
     createApiClient<Paths>({
       baseUrl: 'https://api.example.invalid',
       fetch,
@@ -118,12 +133,10 @@ const types = () => {
   });
   // @ts-expect-error validator contract is synchronous AppError[]
   responsePipeline.validate(async () => []);
-  // @ts-expect-error choose response or mapResponse, not both
-  defineApiOperation<Paths>()({
+  createApiEffect(validationOnly, {
+    defaultError,
+    // @ts-expect-error route metadata belongs to the operation, not options
     method: 'get',
-    url: '/user',
-    response: responsePipeline.validate(validateUser),
-    mapResponse: (dto: Dto) => dto,
   });
 };
 void types;

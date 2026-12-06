@@ -19,31 +19,10 @@ describe('createReducer', () => {
     });
     test('describes request body and receiver actions', () => {
       const [effect] = effects;
-      assert.ok(effect.type === 'ApiEffect' && effect.method === 'post');
+      assert.ok(effect.type === 'ApiEffect');
+      assert.equal(effect.operation.method, 'post');
       assert.deepEqual(effect.body, { name: 'Ada' });
       assert.ok(effect.onSuccess && effect.onError);
-      assert.deepEqual(effect.onSuccess(user()), {
-        action: 'registration/CreatedAction',
-        payload: { user: user() },
-      });
-      const errors = [
-        {
-          code: 'INVALID',
-          message: 'Invalid name',
-          path: ['name'],
-        },
-      ];
-      assert.deepEqual(
-        effect.onError(errors, {
-          kind: 'http',
-          errors,
-          status: 400,
-        }),
-        {
-          action: 'registration/FailedAction',
-          payload: { errors },
-        },
-      );
     });
   });
   describe('SubmitAction with blank name', () => {

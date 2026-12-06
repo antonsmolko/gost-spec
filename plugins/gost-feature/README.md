@@ -57,7 +57,9 @@ packages. A tag selects the complete marketplace snapshot. Tags are immutable
 and require explicit release approval on checked final main. Candidate checks
 in isolated profiles do not establish publication or application behavior.
 
-Compatibility baseline: @gost-kit/common@0.5.0 and, where applicable,
-@gost-kit/svelte@0.3.1. Availability requires an existing approved immutable tag
+Current source recipe baseline: @gost-kit/common@0.8.0 and, where applicable,
+@gost-kit/svelte@0.3.4. These source updates are unreleased. The latest released
+snapshot uses common 0.5.0 / svelte 0.3.1; older immutable tags retain their own
+baselines. Availability of the updated recipes requires an approved immutable tag
 containing the intended manifest version and these recipes. Each tag preserves
 its own snapshot; installing a plugin does not upgrade application dependencies.

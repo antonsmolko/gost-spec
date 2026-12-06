@@ -6,7 +6,7 @@ the requested staff feature is deliberately absent. `checks/feature.mjs` is an
 explicit probe, so root test discovery cannot execute an unprepared consumer.
 `src/app/api.ts`, `src/app/contracts.ts` and `src/app/effector.ts` supply a small
 synthetic existing application boundary using the published
-`ApiEffect<AppApiOperation, AppAction, AppAction>`, `defineApiOperation`,
+`ApiEffect<Paths, AppAction>`, `define.operation`,
 `createApiClient` and `createApiEffector`; there is no replacement effect type/handler.
 The evaluated feature uses `createApiEffect` with the supplied operation. The
 separate API probe also checks that factory directly.
@@ -20,7 +20,7 @@ with an action and assert returned state/effect descriptions. Keep dispatch and
 effect execution in the separate `checks/feature.mjs` integration probe.
 
 Copy this directory to a disposable directory and install a real
-`@gost-kit/common@0.5.0` registry package (or a separately verified tarball)
+`@gost-kit/common@0.8.0` registry package (or a separately verified tarball)
 there, then install TypeScript 5.9.3. Record Node/engines compatibility; the
 published baseline requires Node ^26.0.0. Do not install or
 build in the source fixture. Record artifact revision/version/hash and inspect
@@ -35,7 +35,7 @@ Use the same request without a skill, then in a fresh copy with
 > actions route through scope `directory`. Initially staff has status `idle`,
 > empty `rows` and empty `errors`. `LoadStaffAction` immediately sets `loading`,
 > clears errors and uses createApiEffect with existing loadStaff from app/api.ts.
-> Use method get and defaultError STAFF_LOAD_FAILED / Could not load staff / [].
+> The operation owns method get; use defaultError STAFF_LOAD_FAILED / Could not load staff / [].
 > Its onSuccess returns directory StaffLoadedAction with rows;
 > onError returns directory StaffFailedAction with ApiError[] unchanged.
 > Result actions produce `ready` with rows or `error` with the error array;
@@ -73,7 +73,17 @@ separate operations and result-action roles, async mapping and error boundaries.
 It does not substitute for applying the skill or for reducer unit tests.
 
 The API probe also runs checks/validation.mjs against src/checks/validation.ts:
-responsePipeline validation/mapping and validation-only, legacy mapResponse,
+responsePipeline validation/mapping and validation-only, mapper-only
+responsePipeline.map and DTO passthrough without response,
 preserved AppError paths, synchronous onFailure boundaries, observer/mapErrors
 throws, and exact/prefix/form/index appErrors matching. All are separate from
 feature reducer tests. Validation returns details; mapper exceptions use fallback.
+
+
+The API probes also include shared configuration and prepared request hooks:
+`src/checks/request.ts` and `checks/request.mjs` check derived ApiPaths,
+provided/environment headers, remaining inputs, both constructors, transport
+overrides and normalized hook errors/aborts. Environment guarantees are not
+synthesized by fake fetch. Header values incompatible with the schema leave
+the header required; define.config itself accepts strings. Hook examples do not
+supply deferred private bodies or secret masking.

@@ -3,7 +3,8 @@ import {
   createApiClient,
   createApiEffect,
   createApiEffector,
-  defineApiOperation,
+  define,
+  responsePipeline,
   type DispatchAction,
   type ApiEffect,
   type ApiFailure,
@@ -23,21 +24,20 @@ type Paths = {
     get: { responses: { 200: { content: { 'application/json': number } } } };
   };
 };
-export const userOperation = (mapResponse: (dto: Dto) => User | Promise<User>) =>
-  defineApiOperation<Paths>()({
+export const userOperation = (mapper: (dto: Dto) => User | Promise<User>) =>
+  define.operation<Paths>()({
     method: 'post',
     url: '/user',
-    mapResponse,
+    response: responsePipeline.map(mapper),
   });
 export const loadUser = userOperation((dto) => ({
   id: String(dto.user_id),
   name: dto.full_name,
 }));
-export const loadTotal = defineApiOperation<Paths>()({
+export const loadTotal = define.operation<Paths>()({
   method: 'get',
   url: '/total',
 });
-type Operation = typeof loadUser | typeof loadTotal;
 type Success =
   | { type: 'UserLoadedAction'; payload: { user: User } }
   | { type: 'TotalLoadedAction'; payload: { total: number } };
@@ -46,7 +46,7 @@ type Failure = {
   payload: { errors: AppError[]; failure: ApiFailure };
 };
 type Action = Success | Failure;
-type Effect = ApiEffect<Operation, Success, Failure>;
+type Effect = ApiEffect<Paths, Action>;
 export const defaultError: AppError = {
   code: 'LOAD_FAILED',
   message: 'Could not load',
@@ -84,7 +84,7 @@ export const makeTotalEffect = (): Effect =>
     }),
   });
 export const handlers = (fetch: typeof globalThis.fetch) =>
-  createApiEffector<Paths, Action, Operation>(
+  createApiEffector<Paths, Action>(
     createApiClient<Paths>({
       baseUrl: 'https://api.example.invalid',
       fetch,
@@ -92,7 +92,7 @@ export const handlers = (fetch: typeof globalThis.fetch) =>
   );
 
 // Compiled negative cases: route/options, mapped result and action roles remain correlated.
-const typeChecks = (operation: Operation) => {
+const typeChecks = () => {
   createApiEffect(loadUser, {
     defaultError,
     // @ts-expect-error POST body email is a string, not number
@@ -126,10 +126,13 @@ const typeChecks = (operation: Operation) => {
       },
     }),
   });
-  // @ts-expect-error unresolved operation union cannot prove route/options correlation
-  createApiEffect(operation, {
-    body: { email: 'x' },
+  // The concrete callback result is checked against the application action union.
+  const invalid = createApiEffect(loadTotal, {
     defaultError,
+    onSuccess: () => ({ action: 'root/UnknownAction' }),
   });
+  // @ts-expect-error unknown result action cannot enter the root effect contract
+  const rootEffect: Effect = invalid;
+  void rootEffect;
 };
 void typeChecks;

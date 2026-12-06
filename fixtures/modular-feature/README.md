@@ -5,7 +5,7 @@ packages and plugins. Copy this directory to a disposable directory before
 installing dependencies or running checks; do not use a gost-kit workspace source.
 All user data and the injected demo transport are synthetic.
 
-Use Node 26.11.1 (packages require ^26.0.0), common 0.5.0, shell 0.3.1 and
+Use Node 26.11.1 (packages require ^26.0.0), common 0.8.0, shell 0.3.4 and
 Svelte 5.57.2, pinned by this fixture's lockfile. Inspect actual installed metadata,
 public exports and registry integrity when evaluating another artifact.
 
@@ -58,7 +58,14 @@ The copied `users-example.md` (or the file selected by `GOST_FEATURE_EXAMPLE`)
 is the parity input in this disposable consumer. No repository-relative path
 is required. Fixtures are not part of the installed plugin.
 
-On common 0.5.0 the shared data validator checks unknown response shapes before
+On common 0.8.0 the shared data validator checks unknown response shapes before
 mapping. Integration checks preserve error paths and distinguish client onFailure
 from later pipeline errors. The create presenter exposes exact name/form messages
 and an all-error summary; wire full_name paths are never silently renamed.
+
+
+`checks/request.types.ts` and `checks/request.test.ts` are application-owned
+request configuration examples: derived schema, provided/environment headers,
+remaining required inputs, both constructors and prepared-request hooks. They
+use fake transport; browser Origin guarantees and private auth bodies are outside
+these probes. The full source listing includes both files.

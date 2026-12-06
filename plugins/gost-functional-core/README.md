@@ -46,7 +46,7 @@ The skill checks actual installed artifacts and reports unavailable integration.
 It does not bootstrap a new store, migrate unrelated features, prescribe FSD or
 implement presenter/UI architecture. Compatible application bindings are a
 separate prerequisite. The current recipe is checked with registry-installed
-common@0.5.0 on Node 26; other artifacts/environment combinations need their own verification.
+common@0.8.0 on Node 26; other artifacts/environment combinations need their own verification.
 Feature reducers use existing application effects and callbacks; effect contracts
 and `AppEffector`/`RootEffector` remain application-level prerequisites.
 Reducer unit tests use existing state factories with scenario overrides to check
@@ -93,7 +93,9 @@ public release is assumed. A missing tag or failed install is incomplete even
 when an old cached plugin is still visible. Selecting a new snapshot does not
 silently upgrade another plugin.
 
-Compatibility baseline: @gost-kit/common@0.5.0 and, where applicable,
-@gost-kit/svelte@0.3.1. Availability requires an existing approved immutable tag
+Current source recipe baseline: @gost-kit/common@0.8.0 and, where applicable,
+@gost-kit/svelte@0.3.4. These source updates are unreleased. The latest released
+snapshot uses common 0.5.0 / svelte 0.3.1; older immutable tags retain their own
+baselines. Availability of the updated recipes requires an approved immutable tag
 containing the intended manifest version and these recipes. Each tag preserves
 its own snapshot; installing a plugin does not upgrade application dependencies.

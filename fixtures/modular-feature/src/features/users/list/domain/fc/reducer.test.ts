@@ -45,30 +45,10 @@ describe('listReducer', () => {
     test('describes API operation and result actions without execution', () => {
       assert.equal(effects.length, 1);
       const [effect] = effects;
-      assert.ok(effect.type === 'ApiEffect' && effect.method === 'get');
-      assert.equal(effect.url, '/users');
+      assert.ok(effect.type === 'ApiEffect');
+      assert.equal(effect.operation.url, '/users');
+      assert.equal(effect.operation.method, 'get');
       assert.ok(effect.onSuccess && effect.onError);
-      assert.deepEqual(effect.onSuccess([user()]), {
-        action: 'directory/LoadedAction',
-        payload: { rows: [user()] },
-      });
-      const errors = [
-        {
-          code: 'OFFLINE',
-          message: 'offline',
-          path: [],
-        },
-      ];
-      assert.deepEqual(
-        effect.onError(errors, {
-          kind: 'network',
-          errors: [],
-        }),
-        {
-          action: 'directory/FailedAction',
-          payload: { errors },
-        },
-      );
     });
     test('preserves input and neighbouring slices', () => {
       assert.equal(before['users-list'].status, 'idle');

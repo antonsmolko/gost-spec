@@ -15,7 +15,7 @@ before changing composition; it links each rule to a complete tested users examp
 Read project instructions, the requested behavior, existing feature modules and
 public entrypoints. Inspect the installed gost-kit artifacts/exports, root
 composition, application effects/handlers, store/context and test commands.
-The recipe checks common 0.5.0 / shell 0.3.1; verify actual consumer compatibility.
+The recipe checks common 0.8.0 / shell 0.3.4; verify actual consumer compatibility.
 Use `dispatch('namespace/Action', payload)` for intents, `action.payload` inside
 reducers and `{ action: 'namespace/Action', payload }` in API callbacks.
 Preserve compatible structure and unrelated features. Apply only the requested
