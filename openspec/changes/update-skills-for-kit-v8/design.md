@@ -133,3 +133,34 @@ Criteria [#130](https://github.com/antonsmolko/gost-spec/issues/130) сохра�
 #130: план подготовлен, реализация 0/6. Отдельные outcomes #131–#133 сохранены.
 Handoff/readiness также фиксируют уже подтверждённый merge #129; прежний статус
 «на повторном ревью» заменён фактом main 373e606.
+
+### Review PR #135
+
+Прочитаны все источники раунда: [summary review](https://github.com/antonsmolko/gost-spec/pull/135#pullrequestreview-6209373481),
+пять inline threads (одна страница, hasNextPage=false), все PR comments и comments
+issue #130 (оба списка пусты). Прежнее подтверждённое закрытие header finding
+сохранено. Новые замечания касаются ссылок и точности формулировок; контракт,
+дельты, шесть implementation tasks и scope не меняются.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Inline R1](https://github.com/antonsmolko/gost-spec/pull/135#discussion_r4815777027) | <a id="r1"></a>R1: S14 не указывает plan PR | readiness S14 | Fixed | Добавлена ссылка PR #135 и статус «на review», 0/6 сохранено |
+| [Inline R2](https://github.com/antonsmolko/gost-spec/pull/135#discussion_r4815777033) | <a id="r2"></a>R2: handoff не указывает plan PR | handoff «Текущая работа» | Fixed | Добавлена ссылка PR #135; relative proposal link корректен внутри feature snapshot и сохранён |
+| [Inline R3](https://github.com/antonsmolko/gost-spec/pull/135#discussion_r4815777038) | <a id="r3"></a>R3: дата merge и проверки не разделены | handoff #129 | Fixed | GitHub merged_at=2026-11-28T21:48:58Z; явно указаны merge 28.11.2026 (UTC) и проверка 06.12.2026 |
+| [Inline R4](https://github.com/antonsmolko/gost-spec/pull/135#discussion_r4815777042) | <a id="r4"></a>R4: та же неоднозначность даты | readiness «Выпуск #126» | Fixed | Те же точные UTC merge date и дата проверки; SHA 373e606 сохранён |
+| [Inline R5](https://github.com/antonsmolko/gost-spec/pull/135#discussion_r4815777048) | <a id="r5"></a>R5: proposal смешивает параметры операции и вход hook | proposal «What Changes» | Fixed | Явно указан сериализованный Request до выбранного fetch; опубликованный ApiClientOptions.onRequest принимает только { request: Request } |
+
+Точность даты сверена с [PR #129](https://github.com/antonsmolko/gost-spec/pull/129),
+вход hook — с [публичным ApiClientOptions](https://github.com/antonsmolko/gost-kit/blob/dc2251c5d54428d006fe1dfe13fccf97af3bd002/packages/common/src/api/types/api-client-options.ts).
+Независимое повторное review не требуется по AGENTS.md §6: исправлены только
+wording и ссылки; предыдущее независимое review контрактов сохранено.
+Criteria issues #130/#134 сохранены: они уже указывают PR #135 и 0/6;
+локальные checkpoints приведены в соответствие с ними. В checkpoint #130
+обновляется только указатель head после review-правок; #134 не меняется.
+
+Повторные проверки раунда: npm run check — 129/129; OpenSpec all strict —
+15/15; восемь Markdown — 79 local links / 17 anchors / 0 ошибок; все пять
+индивидуальных ledger anchors существуют. Полный final diff и неизменённые
+сценарии/задачи/issue bodies сверены отдельно: конфликтов нет, specs/tasks
+байт-в-байт сохранены относительно f65d416. Runtime evidence новой связки
+по-прежнему не заявляется.

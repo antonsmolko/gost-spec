@@ -10,8 +10,9 @@
 
 - FC/feature: define.operation, responsePipeline.map и schema/action-типы
   эффектов вместо root operation union; сохранение validation/error boundaries.
-- Проверяемые примеры client config, предоставленных/environment headers и
-  синхронного onRequest с типизированными параметрами операций.
+- Проверяемые примеры типизированных операций с client config и
+  предоставленными/environment headers; синхронный onRequest получает
+  сериализованный Request перед выбранным fetch.
 - Shell: новый compatibility baseline и захват четырёх callbacks StoreConfig;
   внешние проверки прежних context, dispatch, factory/reset и ошибок.
 - Согласованные recipes, fixtures, требования и таблица статусов.
