@@ -2,14 +2,14 @@
 
 ## Verified published baseline
 
-Checked with registry-installed `@gost-kit/common@0.5.0` and
-`@gost-kit/svelte@0.3.1`, using their public package roots. Both packages declare
-Node `^26.0.0`; the shell depends on common `^0.5.0` and peers on Svelte `^5.57.2`.
+Checked with registry-installed `@gost-kit/common@0.8.0` and
+`@gost-kit/svelte@0.3.4`, using their public package roots. Both packages declare
+Node `^26.0.0`; the shell depends on common `^0.8.0` and peers on Svelte `^5.57.2`.
 The checked consumer used Node `26.11.1`, Svelte `5.57.2`, TypeScript `5.9.3`,
 Vite `8.3.5` and `@sveltejs/vite-plugin-svelte@7.3.1`.
 
 ```sh
-npm install --save-exact @gost-kit/common@0.5.0 @gost-kit/svelte@0.3.1
+npm install --save-exact @gost-kit/common@0.8.0 @gost-kit/svelte@0.3.4
 ```
 
 Use the consumer's package manager. Confirm installed versions, public exports,
@@ -19,8 +19,8 @@ the mismatch instead of silently upgrading the environment. Supplied development
 tarballs remain valid inputs when their actual metadata and compatibility are
 checked; development version numbers alone do not identify published releases.
 
-[Published common](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0) and
-[published shell](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.1) identify
+[Published common](https://www.npmjs.com/package/@gost-kit/common/v/0.8.0) and
+[published shell](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.4) identify
 the baseline. Other versions require their own verification. Do not use
 workspace/source imports as evidence of external consumption.
 
@@ -200,8 +200,10 @@ If the factory throws during initial creation, creation throws and returns no
 store. During reset, factory/validation failures are reported as reset failures
 and leave the current state unchanged. Reset returns void and reports failures
 instead of throwing outward. Without a custom reporter the library logs them.
-The store captures its factory/reporter at creation; editing the original config
-does not replace them.
+The store reads `initState`, `reducer`, `effector` and `onError` once when it is
+created. Replacing any of these fields on the original config affects future
+stores only; the existing store retains all four captured functions for dispatch,
+reset and error reporting. They are callbacks, without a config `this` binding.
 
 Reset is an explicit application operation, separate from routing. It does not
 cancel pending effects or suppress late result actions, and promises no flicker
@@ -369,16 +371,53 @@ empty connection continues to use the factory module above.
   const report = (failure: StoreError<RootAction, RootEffect>): void => {
     lastFailure = failure.kind;
   };
-  const store = createStore({
+  const config = {
     initState: factory,
     reducer: rootReducer,
     effector: rootEffector,
     onError: report,
-  });
+  };
+  const store = createStore(config);
   const originalStore = store;
   const dispatch = store.dispatch;
   provideStore(store);
 
+  async function verifyCapture() {
+    const original = { ...config };
+    const beforeCalls = calls;
+    let nextFactories = 0;
+    let nextReducers = 0;
+    let nextEffects = 0;
+    let nextReports = 0;
+    config.initState = () => {
+      nextFactories += 1;
+      return { counter: { value: 100 }, completion: { completed: false } };
+    };
+    config.reducer = (state, action) => {
+      nextReducers += 1;
+      return rootReducer(state, action);
+    };
+    config.effector = async () => { nextEffects += 1; };
+    config.onError = () => { nextReports += 1; };
+    try {
+      await store.dispatch('counter/IncrementAction');
+      await store.dispatch('completion/RunProbeAction');
+      await store.dispatch('counter/FailAction');
+      const existing = store.state.counter.value === 1 &&
+        store.state.completion.completed && lastFailure === 'reducer';
+      store.reset();
+      const future = createStore(config);
+      await future.dispatch('completion/RunProbeAction');
+      await future.dispatch('counter/FailAction');
+      future.reset();
+      invariant = String(existing && store.state.counter.value === 0 &&
+        !store.state.completion.completed && calls === beforeCalls + 1 &&
+        future.state.counter.value === 100 && !future.state.completion.completed &&
+        nextFactories === 2 && nextReducers === 2 && nextEffects === 1 && nextReports === 1);
+    } finally {
+      Object.assign(config, original);
+    }
+  }
   function verifyReset(excluded: boolean) {
     const before = store.state;
     const beforeCalls = calls;
@@ -427,6 +466,7 @@ empty connection continues to use the factory module above.
   <button onclick={() => verifyReset(true)}>Verify partial reset</button>
   <button onclick={failedReset}>Fail reset</button>
   <button onclick={failedCreation}>Fail creation</button>
+  <button onclick={verifyCapture}>Verify capture</button>
 </section>
 ```
 
@@ -570,6 +610,15 @@ test('initial factory throws; failed reset retains state and reports separately 
     })
     .click();
   await expect(root.getByTestId('invariant')).toHaveText('true');
+});
+
+test('all four configuration callbacks are captured per store', async ({ page }) => {
+  await page.goto('/');
+  const root = page.getByTestId('root-a');
+  await root.getByRole('button', { name: 'Verify capture', exact: true }).click();
+  await expect(root.getByTestId('invariant')).toHaveText('true');
+  await expect(root.getByTestId('count')).toHaveText(['0', '0']);
+  await expect(page.getByTestId('root-b').getByTestId('calls')).toHaveText('1');
 });
 
 test('missing provider reports context failure without a fallback store', async ({

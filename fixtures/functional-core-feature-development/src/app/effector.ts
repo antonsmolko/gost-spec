@@ -6,7 +6,7 @@ import {
   guard,
   type AppError,
 } from '@gost-kit/common';
-import type { AppApiOperation, Paths } from './api.js';
+import type { Paths } from './api.js';
 import type { AppAction, AppEffect, Dependencies } from './contracts.js';
 
 // Pre-existing test-only application boundary. Feature implementation must reuse
@@ -26,7 +26,7 @@ export const createAppEffector = (dependencies: Dependencies, alerts: string[]) 
         ? body.errors.filter(isAppError)
         : [],
   });
-  const apiHandlers = createApiEffector<Paths, AppAction, AppApiOperation>(api);
+  const apiHandlers = createApiEffector<Paths, AppAction>(api);
   const appHandlers = define.effector<
     AppAction,
     Extract<AppEffect, { type: 'AlertEffect' }>

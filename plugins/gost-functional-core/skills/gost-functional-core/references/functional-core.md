@@ -1,8 +1,8 @@
 # Public API recipe
 
-Checked against registry-installed `@gost-kit/common@0.5.0` on Node `26.11.1`,
+Checked against registry-installed `@gost-kit/common@0.8.0` on Node `26.11.1`,
 TypeScript `5.9.3` and `@types/node@26.6.5`. The package requires Node `^26.0.0`.
-The [published package](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0)
+The [published package](https://www.npmjs.com/package/@gost-kit/common/v/0.8.0)
 is the verified baseline; inspect the consumer's installed exports/types and
 environment before adapting code. Other versions require their own checks.
 Do not silently upgrade a consumer to match this example.
@@ -18,7 +18,7 @@ application handler performs the request and dispatches those returned actions.
 
 The example assumes an existing app contract exposing `RootState`, `RootAction`,
 `RootEffect`, `ApiError` and the response entity `User`. Reuse the public
-`ApiEffect<RootApiOperation, RootAction, RootAction>`. Each operation binds the
+`ApiEffect<Paths, RootAction>`. Each operation binds the
 application's OpenAPI route/method to its response mapper.
 Here `ApiError` aliases public `AppError`, whose `path` is `readonly string[]`.
 The application owns the client, operation definitions, backend error mapping and `createApiEffector`.
@@ -31,7 +31,7 @@ For this synthetic POST `/user` example, the existing API operations and contrac
 // src/app/api.ts
 import {
   appError,
-  defineApiOperation,
+  define,
   guard,
   responsePipeline,
   type AppError,
@@ -85,29 +85,28 @@ const mapUser = (dto: UserDto): User => ({
   id: String(dto.user_id),
   name: dto.full_name,
 });
-export const loadUser = defineApiOperation<Paths>()({
+export const loadUser = define.operation<Paths>()({
   method: 'post',
   url: '/user',
   response: responsePipeline.validate(validateUser).map(mapUser),
 });
-export const loadStaff = defineApiOperation<Paths>()({
+export const loadStaff = define.operation<Paths>()({
   method: 'get',
   url: '/staff',
-  mapResponse: (rows) => rows.map(mapUser),
+  response: responsePipeline.map((rows) => rows.map(mapUser)),
 });
 // A validation-only operation keeps the schema DTO in onSuccess.
-export const validatedDto = defineApiOperation<Paths>()({
+export const validatedDto = define.operation<Paths>()({
   method: 'post',
   url: '/user',
   response: responsePipeline.validate(validateUser),
 });
-export type RootApiOperation = typeof loadUser | typeof loadStaff;
 ```
 
 ```ts
 // src/app/contracts.ts
 import type { ApiEffect, ScopedActions } from '@gost-kit/common';
-import type { RootApiOperation } from './api.js';
+import type { Paths } from './api.js';
 import type { UserAction } from '../features/user/fc/action.js';
 import type { UserState } from '../features/user/fc/state.js';
 
@@ -115,7 +114,7 @@ export type { AppError as ApiError } from '@gost-kit/common';
 export type User = { id: string; name: string };
 export type RootState = { user: UserState; preferences: { theme: string } };
 export type RootAction = ScopedActions<{ users: UserAction }>;
-export type RootEffect = ApiEffect<RootApiOperation, RootAction, RootAction>;
+export type RootEffect = ApiEffect<Paths, RootAction>;
 ```
 
 Use generated API types in a real app. This small handwritten schema makes the
@@ -156,7 +155,7 @@ import {
   type ApiClientOptions,
   type AppError,
 } from '@gost-kit/common';
-import type { Paths, RootApiOperation } from './api.js';
+import type { Paths } from './api.js';
 import type { RootAction, RootEffect } from './contracts.js';
 
 // This example backend returns { errors: [{ code, message, path }] }.
@@ -177,7 +176,7 @@ export const createRootEffector = (options: ApiClientOptions) => {
     ...options,
     mapErrors: options.mapErrors ?? mapErrors,
   });
-  const apiHandlers = createApiEffector<Paths, RootAction, RootApiOperation>(api);
+  const apiHandlers = createApiEffector<Paths, RootAction>(api);
   return effecting<RootAction, RootEffect, readonly [typeof apiHandlers]>(apiHandlers);
 };
 ```
@@ -207,15 +206,15 @@ not skip mapping. A direct `api.request` still returns the raw DTO.
 
 ## Validate and observe at the correct boundary
 
-For common 0.5.0, use `response` when detailed response validation errors must
+For common 0.8.0, use `response` when detailed response validation errors must
 reach result actions. `responsePipeline.validate(validator).map(mapper)` validates
 `unknown` before mapping. The validator returns `AppError[]` synchronously:
 `[]` accepts the DTO; nonempty errors skip mapping and success dispatch and reach
 `onError(errors, failure)` unchanged with `failure.kind === 'contract'`.
 The example validates shape, not an invented nonempty-name business rule.
 A validation-only pipeline omits `.map(...)` and preserves the schema DTO.
-Existing `mapResponse` remains supported (as shown by loadStaff); choose either
-`response` or `mapResponse` on each operation, never both. Async mapping is awaited.
+For mapper-only operations use `response: responsePipeline.map(mapper)`, as
+shown by loadStaff. Omit response for DTO passthrough. Async mapping is awaited.
 Pipeline throws/rejections use the existing empty-errors contract/defaultError
 path, so return detailed validation errors rather than throwing to preserve paths.
 Direct `api.request` returns DTOs and does not run operation validation.
@@ -370,8 +369,9 @@ describe('userReducer', () => {
       assert.equal(effects.length, 1);
       const [effect] = effects;
       assert.ok(effect.type === 'ApiEffect');
-      assert.equal(effect.method, 'post');
-      assert.equal(effect.url, '/user');
+      assert.equal(effect.operation.method, 'post');
+      assert.equal(effect.operation.url, '/user');
+      assert.ok('body' in effect);
       assert.deepEqual(effect.body, { email: 'user@example.invalid' });
       assert.deepEqual(effect.defaultError, {
         code: 'USER_LOAD_FAILED',
@@ -379,39 +379,10 @@ describe('userReducer', () => {
         path: [],
       });
     });
-    test('callbacks describe result actions without executing the request', () => {
+    test('describes callbacks without executing them', () => {
       const [effect] = effects;
-      assert.ok(
-        effect.type === 'ApiEffect' &&
-          effect.method === 'post' &&
-          effect.url === '/user',
-      );
-      assert.ok(effect.onSuccess && effect.onError);
-      const response = {
-        id: 'one',
-        name: 'Ada',
-      };
-      const errors = [
-        {
-          code: 'OFFLINE',
-          message: 'offline',
-          path: [],
-        },
-      ];
-      assert.deepEqual(effect.onSuccess(response), {
-        action: 'users/SuccessReceiveAction',
-        payload: { response },
-      });
-      assert.deepEqual(
-        effect.onError(errors, {
-          kind: 'network',
-          errors: [],
-        }),
-        {
-          action: 'users/ErrorReceiveAction',
-          payload: { errors },
-        },
-      );
+      assert.equal(typeof effect.onSuccess, 'function');
+      assert.equal(typeof effect.onError, 'function');
     });
     test('preserves the input and neighbouring state', () => {
       assert.equal(before.user.status, 'idle');
@@ -492,17 +463,21 @@ project's test runner (`describe.each` when available); the loop above uses the
 built-in Node runner. Check actual request/callback/dispatch flow separately at
 the application integration boundary.
 
-Before calling an API callback in a test, narrow its effect by `method` and
-`url`, as above. `type === 'ApiEffect'` alone does not select one response type
-when root operations contain several response types; their callback signatures
-form a union. Pass one concrete operation to `createApiEffect`; narrow a union
-before construction rather than hiding its route/parameter correlation with a cast.
+After a concrete factory result is widened to `ApiEffect<Paths, RootAction>`,
+its stored success callback accepts `never`: the root contract intentionally
+forgets each mapper's data type. Reading `effect.operation.method/url` checks
+route metadata but does not restore that callback type. Reducer unit tests inspect
+the descriptor and supply result actions directly. Test callback typing on the
+concrete `createApiEffect` result before widening; test execution separately
+through the real application handler. Do not recover erased types with a cast.
 
 Handler tables describe only their owned local action union. When an existing
 root union grows, keep its root handler table typed to root actions, rather than
 requiring it to handle every feature action. Reuse the existing complete root
 reducer in unit tests, or narrow a namespace-only test composition with
-`Extract<RootAction, { scope: 'users' }>` as above.
+`Extract<RootAction, { scope: 'users' }>` as above. Root scope is optional in
+ScopedActions: a required `{ scope: 'root' }` filter would lose those actions;
+retain them with the actual optional-scope contract or exclude feature scopes.
 
 ## Dispatch inputs and reducer inputs
 
@@ -526,8 +501,8 @@ The equivalent callback/object input is
 `DispatchAction<RootAction>`. `createApiEffect` infers callback dispatch objects;
 when supplying its generic success/error parameters explicitly, use the matching
 `DispatchAction<SuccessAction>` / `DispatchAction<ErrorAction>` types. The wider
-`ApiEffect<Operation, SuccessAction, ErrorAction>` contract still takes internal
-action unions. Do not substitute one generic contract for the other.
+`ApiEffect<Paths, RootAction>` contract takes the client schema and the internal
+application action union. Do not substitute one generic contract for the other.
 
 Dispatch normalizes the path to `{ scope: 'users', type: 'SuccessReceiveAction',
 payload: { response } }` before calling the reducer. Direct reducer unit tests
@@ -567,3 +542,164 @@ implied. Response validation and error normalization belong to the application's
 data/API boundary: configure response validation in the operation definition
 (as in `src/app/api.ts` above) and backend error normalization in the client.
 Feature reducers consume result actions and never validate raw API responses.
+
+
+## Shared client configuration and a prepared request
+
+Keep this at the application/API boundary. Use `ApiPaths<typeof config>` for
+both operations and the application's `ApiEffect` / `createApiEffector` inputs.
+Put configured headers in config; the second constructor argument excludes
+headers, unlike the original schema-based constructor.
+Matching config header names is case-insensitive; request header keys keep the
+schema spelling. An incompatible configured string does not make that required
+header optional. Other required headers, path parameters and body remain required.
+`environmentHeaders` declares a per-method environment guarantee: the client does
+not send those headers. Only declare Origin where the browser/transport provides
+it. The original constructor keeps the unmodified schema requirements.
+
+```ts
+// src/app/request-example.ts
+// Application-owned request configuration, independent of feature reducers.
+import {
+  createApiClient,
+  createApiEffect,
+  define,
+  type ApiClientOptions,
+  type ApiEffect,
+  type ApiPaths,
+} from '@gost-kit/common';
+
+export type Paths = {
+  '/reports/{id}': {
+    post: {
+      parameters: {
+        path: { id: string };
+        header: { Origin: string; 'X-CSRF': '1'; 'Idempotency-Key': string };
+      };
+      requestBody: { content: { 'application/json': { published: boolean } } };
+      responses: { 200: { content: { 'application/json': boolean } } };
+    };
+  };
+};
+export const config = define.config<Paths>()({
+  headers: { 'x-csrf': '1' },
+  environmentHeaders: { post: ['Origin'] },
+});
+export type AppPaths = ApiPaths<typeof config>;
+export const publish = define.operation<AppPaths>()({
+  method: 'post',
+  url: '/reports/{id}',
+});
+export const createConfigured = (
+  options: Omit<ApiClientOptions, 'baseUrl' | 'headers'>,
+) =>
+  createApiClient(config, {
+    baseUrl: 'https://api.example.invalid',
+    ...options,
+  });
+export const createPlain = (options: Omit<ApiClientOptions, 'baseUrl'>) =>
+  createApiClient<Paths>({
+    baseUrl: 'https://api.example.invalid',
+    ...options,
+  });
+export const input = {
+  params: { path: { id: 'one' }, header: { 'Idempotency-Key': 'attempt-1' } },
+  body: { published: true },
+};
+export type Action = {
+  type: 'PublishedAction';
+  payload: { published: boolean };
+};
+export const makePublish = () =>
+  createApiEffect(publish, {
+    ...input,
+    defaultError: {
+      code: 'PUBLISH_FAILED',
+      message: 'Could not publish',
+      path: [],
+    },
+    onSuccess: (published) => ({
+      action: 'root/PublishedAction',
+      payload: { published },
+    }),
+  });
+// The derived schema and action union are also the root handler/effect inputs.
+const example: ApiEffect<AppPaths, Action> = makePublish();
+void example;
+
+// Compiled constraints; these calls do not execute in runtime probes.
+const types = () => {
+  const api = createConfigured({});
+  createConfigured({
+    // @ts-expect-error configured headers belong to config, not client options
+    headers: { 'X-Extra': 'lost' },
+  });
+  void api.request('post', '/reports/{id}', input);
+  void api.request('post', '/reports/{id}', {
+    // @ts-expect-error the unrelated required header is not supplied by config
+    params: { path: { id: 'one' } },
+    body: input.body,
+  });
+  void api.request('post', '/reports/{id}', {
+    // @ts-expect-error path remains required
+    params: { header: input.params.header },
+    body: input.body,
+  });
+  // @ts-expect-error body remains required
+  void api.request('post', '/reports/{id}', { params: input.params });
+  // @ts-expect-error plain clients retain Origin and X-CSRF requirements
+  void createPlain({}).request('post', '/reports/{id}', input);
+  const incompatible = define.config<Paths>()({
+    headers: { 'X-CSRF': '2' },
+    environmentHeaders: { post: ['Origin'] },
+  });
+  // Configuration accepts the string; it does not make X-CSRF optional.
+  void createApiClient(incompatible, {
+    baseUrl: 'https://api.example.invalid',
+  }).request(
+    'post',
+    '/reports/{id}',
+    // @ts-expect-error an incompatible configured value does not satisfy the header
+    input,
+  );
+  createApiEffect(publish, {
+    // @ts-expect-error effects retain required request headers
+    params: { path: { id: 'one' } },
+    body: input.body,
+    defaultError: { code: 'FAILED', message: 'failed', path: [] },
+  });
+  createConfigured({
+    // @ts-expect-error request hooks must be synchronous
+    onRequest: async () => {},
+  });
+  createPlain({
+    // @ts-expect-error a hook cannot return a replacement Request
+    onRequest: () => new Request('https://api.example.invalid'),
+  });
+};
+void types;
+```
+
+Pass a synchronous hook to either constructor, for example:
+
+```ts
+// src/app/request-hook.ts
+import type { ApiClientOptions } from '@gost-kit/common';
+
+export const onRequest: NonNullable<ApiClientOptions['onRequest']> = ({ request }) => {
+  request.headers.set('X-Request-Id', crypto.randomUUID());
+};
+```
+
+`onRequest` sees the prepared serialized URL/body/signal and merged headers
+immediately before the selected fetch, including per-request fetch overrides.
+Mutate headers in place; return undefined, never a replacement Request or Promise.
+If it throws, fetch is skipped and existing normalization applies (ordinary Error
+→ network; an aborted signal takes precedence). `onFailure` observes the normalized
+failure once; effect callbacks and store execution reporting retain their separate
+boundaries. It is not a deferred body builder or automatic secret masking. A login
+migration requiring private one-time request data needs its own verified contract.
+
+Check this example with injected fetch: both constructors, transport override,
+prepared body/headers/signal, throw/abort and a configured operation through the
+real API handler. Keep these request checks separate from pure reducer tests.

@@ -168,10 +168,12 @@ The updated recipe keeps root composition and typed access in a separate store
 module, with one provider per application root. Its disposable probe covers
 shared descendants, effect result actions, explicit full/excluded reset, factory
 and reporter failures, isolated roots and missing provider.
-The published-package baseline is common 0.5.0 / Svelte binding 0.3.1 on Node 26;
+The published-package baseline is common 0.8.0 / Svelte binding 0.3.4 on Node 26;
 check the recipe and consumer environment before integration.
 
-Compatibility baseline: @gost-kit/common@0.5.0 and, where applicable,
-@gost-kit/svelte@0.3.1. Availability requires an existing approved immutable tag
+Current source recipe baseline: @gost-kit/common@0.8.0 and, where applicable,
+@gost-kit/svelte@0.3.4. These source updates are unreleased. The latest released
+snapshot uses common 0.5.0 / svelte 0.3.1; older immutable tags retain their own
+baselines. Availability of the updated recipes requires an approved immutable tag
 containing the intended manifest version and these recipes. Each tag preserves
 its own snapshot; installing a plugin does not upgrade application dependencies.

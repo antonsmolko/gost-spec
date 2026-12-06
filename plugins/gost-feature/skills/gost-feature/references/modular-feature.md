@@ -1,8 +1,8 @@
 # Modular feature recipe
 
 Checked on Node 26.11.1, TypeScript 5.9.3, Svelte 5.57.2,
-[@gost-kit/common 0.5.0](https://www.npmjs.com/package/@gost-kit/common/v/0.5.0)
-and [@gost-kit/svelte 0.3.1](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.1).
+[@gost-kit/common 0.8.0](https://www.npmjs.com/package/@gost-kit/common/v/0.8.0)
+and [@gost-kit/svelte 0.3.4](https://www.npmjs.com/package/@gost-kit/svelte/v/0.3.4).
 Both gost-kit packages require Node ^26.0.0; shell's peer is Svelte ^5.57.2.
 Read the consumer's actual public exports/types before adapting this example.
 No library workspace import or automatic upgrade is needed.
@@ -162,10 +162,10 @@ operations use the user wire shape. Validators receive unknown and return
 AppError[]; each collection item path begins with a string index. A nonempty
 array becomes a contract failure without mapping or success/navigation.
 `responsePipeline.validate(...).map(...)` runs in the application API effector.
-Validation-only preserves the DTO; mapper-only mapResponse remains supported.
+Validation-only preserves the DTO; mapper-only uses responsePipeline.map.
 Both alternatives are executable in checks/operation-modes.test.ts in the
 [complete source listing](users-example.md), alongside the production validated operations.
-Choose response or mapResponse, never both. Validators return details rather
+Omit response to pass through the DTO. Validators return details rather
 than throw: throws/mapper rejections use the existing defaultError fallback.
 
 The generic client's optional onFailure observes normalized request failures
@@ -184,3 +184,23 @@ empty message stays ''. Error order is preserved. Wire ['full_name'] is not
 silently rewritten to UI ['name']; those failures remain visible in the summary.
 Presenter tests group output rules and keep input immutable. Reducer tests use
 state factories and remain separate from request/observer/browser execution.
+
+
+## Shared client configuration and prepared requests
+
+The complete example includes `checks/request.types.ts` and
+`checks/request.test.ts`: file-backed alternatives for an application-owned
+HTTP contract. Use `define.config<Paths>()` and its `ApiPaths<typeof config>`
+with operations, ApiEffect and createApiEffector. Configured headers match schema
+keys case-insensitively; only compatible values make those headers optional.
+Environment headers are per-method guarantees, never injected by the client.
+Other required headers, path and body stay required; the original schema-based
+constructor keeps all original requirements.
+
+The synchronous onRequest receives the prepared Request, not operation inputs.
+Mutate headers in place before the selected fetch (including a per-request
+fetch override); async/replacement returns are invalid. Hook exceptions skip
+fetch and follow existing failure normalization/onFailure; abort keeps priority.
+The checks exercise these paths with fake transport, not real browser guarantees.
+The hook does not build a deferred private body or automatically mask secrets.
+Keep this configuration in the application's existing API layer, not reducers/UI.

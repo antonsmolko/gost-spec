@@ -101,10 +101,11 @@ Presenter, потребительские приложения, runtime gost-kit
 ## Migration Plan
 
 Один implementation PR после review плана; шесть задач — [tasks](tasks.md).
+План доставлен PR #135, реализация и evidence — в разделе ниже.
 Дельты сохраняют заголовки и все сценарии изменяемых main requirements; sync и
 archive после реализации выполняются отдельным авторизованным шагом.
-Сейчас пишутся только planning artifacts и checkpoints; runtime-проверки новой
-связки ещё не выполнены в рамках #130. Merge и публикация не разрешены.
+Planning PR менял только artifacts и checkpoints; его merge разрешён и выполнен.
+Merge реализации и публикация требуют отдельных разрешений.
 
 ## Review ledger
 
@@ -164,3 +165,138 @@ Criteria issues #130/#134 сохранены: они уже указывают P
 сценарии/задачи/issue bodies сверены отдельно: конфликтов нет, specs/tasks
 байт-в-байт сохранены относительно f65d416. Runtime evidence новой связки
 по-прежнему не заявляется.
+
+## Implementation evidence
+
+Начало реализации: план PR #135 вмержен в main 4969cbe после двух успешных CI
+jobs и пяти resolved review threads. Отдельная ветка #130, версии не меняются.
+
+### 1.1 — baseline / RED
+
+Во внешних копиях установлены npm common 0.8.0 и svelte 0.3.4 (Node 26.11.1).
+Старые FC checks получили TS2724 (defineApiOperation отсутствует), TS2314
+(ApiEffect требует два аргумента), TS2558 (effector принимает два); modular
+svelte-check — 17 errors / 0 warnings. Это ожидаемый RED до изменения примеров.
+Артефакты: common dependency openapi-fetch 0.17.0, svelte dependency common
+^0.8.0, peer svelte ^5.57.2, engines обоих ^26.0.0. Public root exports/types
+проверены в установленных пакетах; workspace gost-kit не используется consumer.
+
+Schema-wide ApiEffect хранит onSuccess с never-input: расширение до root effect
+стирает конкретный mapped тип. Поэтому reducer unit tests проверяют descriptor
+и непосредственно result actions; callbacks исполняются в app integration,
+а точный mapped тип — на concrete factory output. Nested operation.method/url
+не выдаётся за восстановление callback-типа и casts не добавляются.
+
+### Проверенная поставка npm
+
+Реальные registry tarballs получены через npm pack --ignore-scripts; все файлы
+сверены побайтно с установленными external consumer artifacts (328 common / 8
+svelte). Root exports/declarations проверены; никаких workspace imports.
+
+| Package | Registry integrity (sha512) |
+| --- | --- |
+| @gost-kit/common@0.8.0 | QtZhfbReHhQ6vvw+awfuH+JIUtzWLn4kIfjUL8aFOZZVmboWxgxDJ77e/lhd3b1gWhMEBpWLQQ8qqJ4fS7/Ikg== |
+| @gost-kit/svelte@0.3.4 | 1ELxQ2UZxeuO9gzURl+LiopnR9N3qLdEPBP76zvs4v2UgvqbDwfkk42aUn5VyG7zcyNpA+JlMSC8hlCwgAwy6Q== |
+
+### Consumer и application evidence
+
+- FC: check/build и probe:api — 34/34. Отдельно извлечены все 11 полных
+  TS source blocks recipe; types/build и factory reducer tests — 13/13.
+- Users: check — 0 errors/warnings; unit 32/32, integration/import/parity 28/28,
+  build и Chromium 5/5. В listing добавлены оба request/config files; негативные
+  type cases проверяются компилятором без подавления ошибок casts/any.
+- Empty shell: check/build и legacy Chromium 1/1. Probe: check/build и Chromium
+  8/8, включая capture initState/reducer/effector/onError для старого и будущего
+  stores. Исходная fixture остаётся пустой, legacy bytes неизменны. Svelte
+  autofixer обновлённого ProbeRoot — без issues/suggestions.
+- Первый совместный browser запуск empty/probe на одном 4187 был ошибкой
+  orchestration: port collision, probe увидел чужой сервер. Эти результаты
+  не evidence. Повторный последовательный probe дал 8/8 на собственном сервере;
+  итоговые independent evaluations использовали отдельные порты.
+
+### Независимые evaluations
+
+Агенты получили только raw user requests, skill и disposable npm consumers,
+без реализации решения или рабочей переписки автора. Исходники/личные profiles
+и приватные consumer материалы не использовались.
+
+- FC: создание staff scope directory/state staff; API/effector сохранены;
+  затем ClearStaffAction и повтор. Check/probe/API 34/34, reducer 4/4;
+  repeat src hashes совпали. Missing createApiEffect export → TS2724 и explicit
+  incomplete без нового store/upgrade. В baseline сначала реально упал
+  missing-feature probe. Root scope optional: уточнён совет по type filtering;
+  Extract с обязательным root исключил бы эти actions. Skill-less control в
+  этом раунде не выполнялся; сравнение эффективности с baseline не заявляется.
+- Shell: подключение empty store, повтор с идентичными src hashes, check/build,
+  legacy 1/1; отдельный probe 8/8 и negative missing artifact/provider. Все три
+  Svelte components прошли autofixer без замечаний. Missing-artifact copy вынесена
+  в sibling, чтобы ancestor node_modules не маскировал отсутствие пакетов.
+
+### GitHub checkpoints реализации
+
+Planning PR #135 доставлен в main 4969cbe. В #130 и #134 обновляется только
+checkpoint реализации; исходные criteria и независимые outcomes сохраняются.
+Main specs остаются прежним проверенным контрактом до отдельно разрешённого
+sync/archive, новая дельта будет синхронизирована после реализации.
+
+- Feature evaluation: baseline unit 32/32, integration 28/28, Chromium 5/5;
+  изменение QueryClearedAction + компонент (изолированный consumer) — unit 44/44,
+  integration 29/29, Chromium 6/6. Сначала 8 реальных reducer failures, затем
+  GREEN. Повтор запроса — no-op, все 62 source/check/config/listing/lock hashes
+  сохранены. Create и store/handlers не переписывались; Svelte autofixer чист.
+  Temporary baseline-bytes.json сначала нарушил parity; после удаления этого
+  evaluation artifact из набора source files gate прошёл. Это не shipped файл.
+
+Прогресс перед итоговым review — 5/6. Source recipes и три plugin README
+помечают новую совместимость как unreleased; старые release tags и их baseline
+common 0.5.0 / svelte 0.3.1 сохраняются. Новые plugin versions не назначены.
+
+### Independent implementation review
+
+Reviewer получил полный diff, четыре новых probe files, issue criteria,
+план/specs и external npm consumers без переписки автора. Проверил исходный
+полный результат, 59 listing blocks, npm tarballs и metadata, FC 34/34 и
+recipe 13/13, users unit 32/32 и integration/parity 28/28, пять consumers types.
+Лично не повторял browser/root suite; эти результаты автора/evaluation agents
+отделены выше. Ниже все четыре finding, без незаписанных deferred dispositions.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [ApiClientFactory](https://github.com/antonsmolko/gost-kit/blob/dc2251c5d54428d006fe1dfe13fccf97af3bd002/packages/common/src/api/types/api-client-factory.ts); independent review: private input, not a public basis | <a id="impl-1"></a>I1: configured helper разрешал options.headers, которые клиент перезаписывает | FC request.ts, modular request.types.ts, оба listings | Fixed | Omit также исключает headers; новый expect-error сначала дал TS2578 RED, после исправления types/API 34/34 и integration 28/28 GREEN |
+| [#130 request-hook criteria](https://github.com/antonsmolko/gost-spec/issues/130); independent review: private input, not a public basis | <a id="impl-2"></a>I2: caller header маскировал отправку config; signal был проверен только на initial false; plain JS error case не заполнял все headers | Два request probes и users listing | Fixed | Configured modular call не передаёт X-CSRF; caller.abort меняет signal захваченного Request в обоих probes; plain inputs исправлены. Mutants дали RED 2/2 (нет config header), 4/4 в каждом probe (независимый signal); после восстановления 9/9 + 9/9 GREEN |
+| [Release history](https://github.com/antonsmolko/gost-spec/blob/4969cbe9be09a3850a0903aa6980ab67e0cc9ced/docs/plugin-releases.md#previous-typed-dispatch-snapshot); independent review: private input, not a public basis | <a id="impl-3"></a>I3: README приписывал всем старым тегам один baseline | Три plugin README | Fixed | Указан только latest released snapshot; более ранние tags сохраняют собственные baselines |
+| [Apply and repeat contract](https://github.com/antonsmolko/gost-spec/blob/4969cbe9be09a3850a0903aa6980ab67e0cc9ced/openspec/specs/modular-feature-development/spec.md); independent review: private input, not a public basis | <a id="impl-4"></a>I4: недостаточно evidence создания нового scenario с нуля | Независимая feature evaluation, task 2.2 | Fixed | Независимый users/update создан с нуля: unit 44/integration32/browser6; затем clear draft и повтор: unit56/integration33/browser7; 75 hashes совпали, list/create по 12 files неизменны |
+
+Svelte autofixer и skill-creator quick_validate для трёх skills пройдены.
+Системному Python не хватало PyYAML; validator выполнен в отдельном disposable
+venv с PyYAML, зависимости репозитория и пользовательского Python не менялись.
+Сводный аудит: 18 изменённых Markdown, 127 local links / 23 anchors / 0 ошибок;
+поиск удалённых APIs в текущих skills/fixtures чистый. Исторические release
+notes и main specs не подменяют проверку новой дельты; они сохраняются до sync.
+
+
+### Final evidence и disposition
+
+Дополнительный independent feature apply выполнил users/update с нуля на
+совместимой synthetic foundation, без реализации из авторской переписки:
+7/7 reducer RED на no-op scaffold → создание GREEN; follow-up clear draft
+дал 8 RED среди 19 cases → GREEN. Итог и повтор: check 0/0, unit 56/56,
+integration/import/parity 33/33, build, Chromium 7/7. 75 hashes совпали после
+повтора и всего suite; прежние list/create (по 12 исходных файлов) не изменены.
+Исправления evaluation-кода (params.path, instrumentation Request body) остались
+в disposable consumer; исходные skills и fixture на этом основании не менялись.
+Это закрывает I4 без сужения main-spec application criterion.
+
+I1–I4 исправлены с evidence; никаких открытых или deferred findings нет.
+После fixes root npm run check — 129/129; all OpenSpec strict — 15/15;
+FC request 9/9 и modular request 9/9, общий API 34/34 и integration 28/28,
+FC recipe types проверены повторно. Full diff, unchanged contracts и issue
+criteria сверены отдельно от тестов. Новых исходящих файлов вне scope нет;
+manifest/catalog/npm workspace versions и release tags не менялись.
+
+FC consumer дополнительно проверен только с common, без Svelte binding.
+При очистке temporary dependencies npm удалил и extraneous common (package.json
+копировался из intentionally unprepared fixture); common0.8.0 установлен заново
+из offline registry cache как явная dependency. Это orchestration error, а не
+API regression; итоговые check/probe/probe:api выполняются на common-only tree.
+Root package и личные зависимости не менялись.

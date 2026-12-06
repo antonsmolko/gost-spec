@@ -40,8 +40,8 @@ are intentional; FC/data entrypoints and UI entrypoints are separate.
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@gost-kit/common": "0.5.0",
-    "@gost-kit/svelte": "0.3.1",
+    "@gost-kit/common": "0.8.0",
+    "@gost-kit/svelte": "0.3.4",
     "svelte": "5.57.2"
   },
   "devDependencies": {
@@ -298,11 +298,11 @@ export const enterCreate = (): DispatchAction<RootAction> => ({
 ### `src/features/users/create/data/api/create-user.ts`
 
 ```ts
-import { defineApiOperation, responsePipeline } from '@gost-kit/common';
+import { define, responsePipeline } from '@gost-kit/common';
 import type { Paths } from '../../../../../shared/api/schema.ts';
 import { mapUser, validateUser } from '../../../common/index.ts';
 
-export const createUser = defineApiOperation<Paths>()({
+export const createUser = define.operation<Paths>()({
   method: 'post',
   url: '/users',
   response: responsePipeline.validate(validateUser).map(mapUser),
@@ -346,31 +346,11 @@ describe('createReducer', () => {
     });
     test('describes request body and receiver actions', () => {
       const [effect] = effects;
-      assert.ok(effect.type === 'ApiEffect' && effect.method === 'post');
+      assert.ok(effect.type === 'ApiEffect');
+      assert.equal(effect.operation.method, 'post');
+      assert.ok('body' in effect);
       assert.deepEqual(effect.body, { name: 'Ada' });
       assert.ok(effect.onSuccess && effect.onError);
-      assert.deepEqual(effect.onSuccess(user()), {
-        action: 'registration/CreatedAction',
-        payload: { user: user() },
-      });
-      const errors = [
-        {
-          code: 'INVALID',
-          message: 'Invalid name',
-          path: ['name'],
-        },
-      ];
-      assert.deepEqual(
-        effect.onError(errors, {
-          kind: 'http',
-          errors,
-          status: 400,
-        }),
-        {
-          action: 'registration/FailedAction',
-          payload: { errors },
-        },
-      );
     });
   });
   describe('SubmitAction with blank name', () => {
@@ -724,11 +704,11 @@ export const enterList = (): DispatchAction<RootAction> => ({
 ### `src/features/users/list/data/api/list-users.ts`
 
 ```ts
-import { defineApiOperation, responsePipeline } from '@gost-kit/common';
+import { define, responsePipeline } from '@gost-kit/common';
 import type { Paths } from '../../../../../shared/api/schema.ts';
 import { mapUser, validateUsers, type UserDto } from '../../../common/index.ts';
 
-export const listUsers = defineApiOperation<Paths>()({
+export const listUsers = define.operation<Paths>()({
   method: 'get',
   url: '/users',
   response: responsePipeline
@@ -800,30 +780,10 @@ describe('listReducer', () => {
     test('describes API operation and result actions without execution', () => {
       assert.equal(effects.length, 1);
       const [effect] = effects;
-      assert.ok(effect.type === 'ApiEffect' && effect.method === 'get');
-      assert.equal(effect.url, '/users');
+      assert.ok(effect.type === 'ApiEffect');
+      assert.equal(effect.operation.url, '/users');
+      assert.equal(effect.operation.method, 'get');
       assert.ok(effect.onSuccess && effect.onError);
-      assert.deepEqual(effect.onSuccess([user()]), {
-        action: 'directory/LoadedAction',
-        payload: { rows: [user()] },
-      });
-      const errors = [
-        {
-          code: 'OFFLINE',
-          message: 'offline',
-          path: [],
-        },
-      ];
-      assert.deepEqual(
-        effect.onError(errors, {
-          kind: 'network',
-          errors: [],
-        }),
-        {
-          action: 'directory/FailedAction',
-          payload: { errors },
-        },
-      );
     });
     test('preserves input and neighbouring slices', () => {
       assert.equal(before['users-list'].status, 'idle');
@@ -1250,12 +1210,12 @@ export const [useStore, provideStore] = createContext<Store<RootState, RootActio
 ### `src/store/contracts.ts`
 
 ```ts
+import type { Paths } from '../shared/api/schema.ts';
 import type { ApiEffect, ScopedActions } from '@gost-kit/common';
-import type { ListState, ListAction, listUsers } from '../features/users/list/index.ts';
+import type { ListState, ListAction } from '../features/users/list/index.ts';
 import type {
   CreateState,
   CreateAction,
-  createUser,
 } from '../features/users/create/index.ts';
 import type { NavigateEffect, Page } from '../shared/navigation/contracts.ts';
 
@@ -1274,9 +1234,8 @@ export type RootAction = ScopedActions<{
   registration: CreateAction;
   app: AppAction;
 }>;
-export type RootApiOperation = typeof listUsers | typeof createUser;
 export type RootEffect =
-  ApiEffect<RootApiOperation, RootAction, RootAction> | NavigateEffect;
+  ApiEffect<Paths, RootAction> | NavigateEffect;
 ```
 
 ### `src/store/create-store.ts`
@@ -1320,7 +1279,7 @@ import { enterList } from '../features/users/list/index.ts';
 import { enterCreate } from '../features/users/create/index.ts';
 import type { Paths } from '../shared/api/schema.ts';
 import type { NavigateEffect } from '../shared/navigation/contracts.ts';
-import type { RootAction, RootEffect, RootApiOperation } from './contracts.ts';
+import type { RootAction, RootEffect } from './contracts.ts';
 
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
@@ -1343,7 +1302,7 @@ export const createRootEffector = (
     mapErrors,
     onFailure,
   });
-  const apiHandlers = createApiEffector<Paths, RootAction, RootApiOperation>(api);
+  const apiHandlers = createApiEffector<Paths, RootAction>(api);
   // Synthetic application adapter. This is not a router/reset timing recipe.
   const navigation = define.effector<RootAction, NavigateEffect>({
     NavigateEffect: async ({ effect, dispatch }) => {
@@ -2311,7 +2270,7 @@ import {
   createApiClient,
   createApiEffect,
   createApiEffector,
-  defineApiOperation,
+  define,
   responsePipeline,
   type ApiEffect,
   type AppError,
@@ -2324,21 +2283,21 @@ import {
 } from '../src/features/users/common/index.ts';
 import type { Paths } from '../src/shared/api/schema.ts';
 
-const dtoOnly = defineApiOperation<Paths>()({
+const dtoOnly = define.operation<Paths>()({
   method: 'get',
   url: '/users',
   response: responsePipeline.validate(validateUsers),
 });
-const mapperOnly = defineApiOperation<Paths>()({
+const passthrough = define.operation<Paths>()({ method: 'get', url: '/users' });
+const mapperOnly = define.operation<Paths>()({
   method: 'get',
   url: '/users',
-  mapResponse: (rows: UserDto[]) => rows.map(mapUser),
+  response: responsePipeline.map((rows: UserDto[]) => rows.map(mapUser)),
 });
-type Operation = typeof dtoOnly | typeof mapperOnly;
 type Action =
   | { type: 'ReceivedAction'; payload: { rows: UserDto[] | User[] } }
   | { type: 'FailedAction'; payload: { errors: AppError[] } };
-type Effect = ApiEffect<Operation, Action, Action>;
+type Effect = ApiEffect<Paths, Action>;
 const defaultError = {
   code: 'LOAD_FAILED',
   message: 'Could not load',
@@ -2349,42 +2308,55 @@ const errorAction = (errors: AppError[]) =>
     action: 'root/FailedAction',
     payload: { errors },
   }) as const;
-const modes: { name: string; effect: Effect; expected: UserDto[] | User[] }[] = [
-  {
-    name: 'validation-only keeps the DTO',
-    effect: createApiEffect(dtoOnly, {
-      defaultError,
-      onError: errorAction,
-      onSuccess: (rows) => ({
-        action: 'root/ReceivedAction',
-        payload: { rows },
+const modes: { name: string; effect: Effect; expected: UserDto[] | User[] }[] =
+  [
+    {
+      name: 'DTO passthrough without response',
+      effect: createApiEffect(passthrough, {
+        defaultError,
+        onError: errorAction,
+        onSuccess: (rows) => ({
+          action: 'root/ReceivedAction',
+          payload: { rows },
+        }),
       }),
-    }),
-    expected: [
-      {
-        user_id: '1',
-        full_name: 'Ada',
-      },
-    ],
-  },
-  {
-    name: 'legacy mapper-only returns domain entities',
-    effect: createApiEffect(mapperOnly, {
-      defaultError,
-      onError: errorAction,
-      onSuccess: (rows) => ({
-        action: 'root/ReceivedAction',
-        payload: { rows },
+      expected: [{ user_id: '1', full_name: 'Ada' }],
+    },
+    {
+      name: 'validation-only keeps the DTO',
+      effect: createApiEffect(dtoOnly, {
+        defaultError,
+        onError: errorAction,
+        onSuccess: (rows) => ({
+          action: 'root/ReceivedAction',
+          payload: { rows },
+        }),
       }),
-    }),
-    expected: [
-      {
-        id: '1',
-        name: 'Ada',
-      },
-    ],
-  },
-];
+      expected: [
+        {
+          user_id: '1',
+          full_name: 'Ada',
+        },
+      ],
+    },
+    {
+      name: 'mapper-only returns domain entities',
+      effect: createApiEffect(mapperOnly, {
+        defaultError,
+        onError: errorAction,
+        onSuccess: (rows) => ({
+          action: 'root/ReceivedAction',
+          payload: { rows },
+        }),
+      }),
+      expected: [
+        {
+          id: '1',
+          name: 'Ada',
+        },
+      ],
+    },
+  ];
 for (const { name, effect, expected } of modes) {
   test(name, async () => {
     const actions: unknown[] = [];
@@ -2398,7 +2370,7 @@ for (const { name, effect, expected } of modes) {
           },
         ]),
     });
-    await createApiEffector<Paths, Action, Operation>(api).ApiEffect({
+    await createApiEffector<Paths, Action>(api).ApiEffect({
       effect,
       dispatch: async (...args) => {
         actions.push(args[0]);
@@ -2412,4 +2384,255 @@ for (const { name, effect, expected } of modes) {
     ]);
   });
 }
+```
+
+
+### `checks/request.types.ts`
+
+```ts
+// Application-owned request configuration, independent of feature reducers.
+import {
+  createApiClient,
+  createApiEffect,
+  define,
+  type ApiClientOptions,
+  type ApiEffect,
+  type ApiPaths,
+} from '@gost-kit/common';
+
+export type Paths = {
+  '/reports/{id}': {
+    post: {
+      parameters: {
+        path: { id: string };
+        header: { Origin: string; 'X-CSRF': '1'; 'Idempotency-Key': string };
+      };
+      requestBody: { content: { 'application/json': { published: boolean } } };
+      responses: { 200: { content: { 'application/json': boolean } } };
+    };
+  };
+};
+export const config = define.config<Paths>()({
+  headers: { 'x-csrf': '1' },
+  environmentHeaders: { post: ['Origin'] },
+});
+export type AppPaths = ApiPaths<typeof config>;
+export const publish = define.operation<AppPaths>()({
+  method: 'post',
+  url: '/reports/{id}',
+});
+export const createConfigured = (
+  options: Omit<ApiClientOptions, 'baseUrl' | 'headers'>,
+) =>
+  createApiClient(config, {
+    baseUrl: 'https://api.example.invalid',
+    ...options,
+  });
+export const createPlain = (options: Omit<ApiClientOptions, 'baseUrl'>) =>
+  createApiClient<Paths>({
+    baseUrl: 'https://api.example.invalid',
+    ...options,
+  });
+export const input = {
+  params: { path: { id: 'one' }, header: { 'Idempotency-Key': 'attempt-1' } },
+  body: { published: true },
+};
+export type Action = {
+  type: 'PublishedAction';
+  payload: { published: boolean };
+};
+export const makePublish = () =>
+  createApiEffect(publish, {
+    ...input,
+    defaultError: {
+      code: 'PUBLISH_FAILED',
+      message: 'Could not publish',
+      path: [],
+    },
+    onSuccess: (published) => ({
+      action: 'root/PublishedAction',
+      payload: { published },
+    }),
+  });
+// The derived schema and action union are also the root handler/effect inputs.
+const example: ApiEffect<AppPaths, Action> = makePublish();
+void example;
+
+// Compiled constraints; these calls do not execute in runtime probes.
+const types = () => {
+  const api = createConfigured({});
+  createConfigured({
+    // @ts-expect-error configured headers belong to config, not client options
+    headers: { 'X-Extra': 'lost' },
+  });
+  void api.request('post', '/reports/{id}', input);
+  void api.request('post', '/reports/{id}', {
+    // @ts-expect-error the unrelated required header is not supplied by config
+    params: { path: { id: 'one' } },
+    body: input.body,
+  });
+  void api.request('post', '/reports/{id}', {
+    // @ts-expect-error path remains required
+    params: { header: input.params.header },
+    body: input.body,
+  });
+  // @ts-expect-error body remains required
+  void api.request('post', '/reports/{id}', { params: input.params });
+  // @ts-expect-error plain clients retain Origin and X-CSRF requirements
+  void createPlain({}).request('post', '/reports/{id}', input);
+  const incompatible = define.config<Paths>()({
+    headers: { 'X-CSRF': '2' },
+    environmentHeaders: { post: ['Origin'] },
+  });
+  // Configuration accepts the string; it does not make X-CSRF optional.
+  void createApiClient(incompatible, {
+    baseUrl: 'https://api.example.invalid',
+  }).request(
+    'post',
+    '/reports/{id}',
+    // @ts-expect-error an incompatible configured value does not satisfy the header
+    input,
+  );
+  createApiEffect(publish, {
+    // @ts-expect-error effects retain required request headers
+    params: { path: { id: 'one' } },
+    body: input.body,
+    defaultError: { code: 'FAILED', message: 'failed', path: [] },
+  });
+  createConfigured({
+    // @ts-expect-error request hooks must be synchronous
+    onRequest: async () => {},
+  });
+  createPlain({
+    // @ts-expect-error a hook cannot return a replacement Request
+    onRequest: () => new Request('https://api.example.invalid'),
+  });
+};
+void types;
+```
+
+
+### `checks/request.test.ts`
+
+```ts
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createApiEffector, type ApiFailure } from '@gost-kit/common';
+import {
+  createConfigured,
+  createPlain,
+  input,
+  makePublish,
+  type AppPaths,
+  type Action,
+} from './request.types.ts';
+
+for (const configured of [true, false]) {
+  for (const override of [false, true]) {
+    test(`prepared request: configured=${configured}, override=${override}`, async () => {
+      const events: string[] = [];
+      let observedRequest: Request | undefined;
+      const transport = async (request: Request) => {
+        events.push('fetch');
+        assert.equal(request, observedRequest);
+        assert.equal(request.headers.get('X-Request-Id'), 'request-1');
+        assert.equal(request.headers.get('X-CSRF'), '1');
+        assert.equal(
+          request.headers.get('Origin'),
+          configured ? null : 'https://app.example.invalid',
+        );
+        assert.equal(request.url, 'https://api.example.invalid/reports/one');
+        assert.deepEqual(await request.json(), input.body);
+        return Response.json(true);
+      };
+      const controller = new AbortController();
+      const options = {
+        fetch: override
+          ? async () => {
+              throw Error('wrong transport');
+            }
+          : transport,
+        onRequest: ({ request }: { request: Request }): undefined => {
+          events.push('hook');
+          observedRequest = request;
+          assert.equal(request.signal.aborted, false);
+          assert.equal(request.headers.get('Idempotency-Key'), 'attempt-1');
+          request.headers.set('X-Request-Id', 'request-1');
+        },
+      };
+      const requestOptions = {
+        signal: controller.signal,
+        ...(override ? { fetch: transport } : {}),
+      };
+      const result = configured
+        ? await createConfigured(options).request('post', '/reports/{id}', {
+            ...input,
+            ...requestOptions,
+          })
+        : await createPlain(options).request('post', '/reports/{id}', {
+            ...input,
+            ...requestOptions,
+            params: {
+              ...input.params,
+              header: {
+                ...input.params.header,
+                Origin: 'https://app.example.invalid',
+                'X-CSRF': '1',
+              },
+            },
+          });
+      assert.deepEqual(result, { type: 'ok', data: true });
+      assert.deepEqual(events, ['hook', 'fetch']);
+      controller.abort();
+      assert.equal(observedRequest?.signal.aborted, true);
+    });
+  }
+  for (const aborted of [false, true]) {
+    test(`hook error skips transport: configured=${configured}, aborted=${aborted}`, async () => {
+      let sent = 0;
+      const observed: ApiFailure[] = [];
+      const controller = new AbortController();
+      if (aborted) controller.abort();
+      const api = (configured ? createConfigured : createPlain)({
+        fetch: async () => {
+          sent++;
+          return Response.json(true);
+        },
+        onRequest: () => {
+          throw Error('hook');
+        },
+        onFailure: (failure) => observed.push(failure),
+      });
+      const result = await api.request('post', '/reports/{id}', {
+        ...input,
+        params: {
+          ...input.params,
+          header: {
+            ...input.params.header,
+            Origin: 'https://app.example.invalid',
+            'X-CSRF': '1',
+          },
+        },
+        signal: controller.signal,
+      });
+      assert.equal(sent, 0);
+      assert.ok(result.type === 'error');
+      assert.equal(result.error.kind, aborted ? 'aborted' : 'network');
+      assert.deepEqual(observed, [result.error]);
+    });
+  }
+}
+test('configured operation uses derived schema through the real API handler', async () => {
+  const actions: unknown[] = [];
+  const api = createConfigured({ fetch: async () => Response.json(true) });
+  await createApiEffector<AppPaths, Action>(api).ApiEffect({
+    effect: makePublish(),
+    dispatch: async (...args) => {
+      actions.push(args[0]);
+    },
+  });
+  assert.deepEqual(actions, [
+    { action: 'root/PublishedAction', payload: { published: true } },
+  ]);
+});
 ```
