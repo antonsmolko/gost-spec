@@ -14,7 +14,7 @@
 
 ## 4. Сквозная проверка
 
-- [ ] 4.1 Пройти независимые skill create/change/repeat и missing prerequisite evaluations, npm artifact/type/runtime проверки трёх consumers, полный npm run check, openspec validate --all --strict, ссылки/якоря и полный diff. Получить независимое review всех изменённых контрактов, закрыть findings в ledger, обновить #131/#134 и таблицу статусов; подтвердить неизменность версий/manifests/tags и отсутствие заявлений о выпуске или готовой router/reset middleware.
+- [x] 4.1 Пройти независимые skill create/change/repeat и missing prerequisite evaluations, npm artifact/type/runtime проверки трёх consumers, полный npm run check, openspec validate --all --strict, ссылки/якоря и полный diff. Получить независимое review всех изменённых контрактов, закрыть findings в ledger, обновить #131/#134 и таблицу статусов; подтвердить неизменность версий/manifests/tags и отсутствие заявлений о выпуске или готовой router/reset middleware.
 
 ## Workflow follow-up
 

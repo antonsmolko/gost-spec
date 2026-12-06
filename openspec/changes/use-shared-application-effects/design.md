@@ -102,6 +102,8 @@ Rollback — revert implementation PR. Sync/archive требует отдель�
 
 ## Review ledger
 
+Снимок планирования до apply; актуальная реализация и проверки приведены ниже.
+
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
 | [Issue #131](https://github.com/antonsmolko/gost-spec/issues/131) | Опубликованные effects ещё не отражены цельным примером | Три recipes и consumer fixtures | Planned | Decisions 1–4; implementation tasks остаются открытыми |
@@ -119,7 +121,13 @@ Rollback — revert implementation PR. Sync/archive требует отдель�
 исходному плану, шесть последующих публичных замечаний исправлены; критерии
 и зависимости #131/#134 не менялись, body #134 повторно сверено без правок.
 
+Apply: Bodies #131/#134 обновлены implementation checkpoint и ссылкой на PR #138:
+план PR #137 доставлен main a949007, реализация 4/4 на review. Критерии/зависимости
+сохранены; публикация, archive/sync и применение к asc-admin не заявляются.
+
 ## Planning verification
+
+Исторический снимок до apply; актуальная реализация описана в Implementation evidence.
 
 06.12.2026: прочитаны body/comments #131/#134 (комментариев нет), merged PR #136
 и закрытая #130. Сверены main specs, completed #130 delta, текущие три recipes,
@@ -190,3 +198,51 @@ feature/gost-spec-131-application-effects-implementation, версии не ме
   новых references; список обязательных references расширен ровно этими файлами.
   Validation rules и схемы каталогов не меняются; новые файлы также обязательны
   для self-contained поставки. Это доставка тех же recipes в scope #131.
+
+## Independent implementation verification
+
+Все agent reports ниже — private input, not a public basis; публичные actionable
+основания — [#131](https://github.com/antonsmolko/gost-spec/issues/131),
+[#134](https://github.com/antonsmolko/gost-spec/issues/134) и pinned upstream
+в Context. Private consumer files в плагины не копируются.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| Baseline eval131_baseline; public #131 | Старые skills не показывали shared application effects | FC/feature references | Addressed | Baseline в итоге исполним через public declarations; это не объявлено провалом агента. Новые references дают полный проверенный пример |
+| review131_implementation; public #131/#134 | Независимая проверка полного runtime/docs результата | Все изменённые contracts, fixtures, distribution metadata | No findings | Отдельный агент без авторской переписки повторил root 129/129, strict 16/16, FC 3/34, feature 32/35/5, shell 2/8, parity 7/63/4 |
+| eval131_shell; public #131 | Shell create/change/repeat и prerequisites | Shell skill/references | Passed | Fresh create check/build/browser 1; foundation 8; extension 2; повтор inspect/reuse с теми же hashes и без дубликатов; отсутствующие artifact/provider — INCOMPLETE без fallback |
+| eval131_updated; public #131 | FC/feature create/change/repeat и prerequisites | FC/feature skills/references | Passed | Fresh staff create и change: 4 unit + feature probe + API 34 + effects 3; независимый users/update: 36 unit / 36 integration / 5 browser; repeat hashes совпали, registrations по одному, соседи сохранены; 4 missing common/root copies — INCOMPLETE |
+
+Shell evaluation использовала отдельный порт 4189 при reuseExistingServer:false;
+авторские consumers — 4187/4195. Повтор — inspect/reuse и повторные проверки,
+не заявление о втором независимом LLM run. Дополнительный Svelte autofixer одного
+probe сообщил timeout при пустых issues; compiler/build/browser проверки пройдены.
+Подробные private logs находятся только в disposable consumers и не нужны для
+чтения/применения установленных skills.
+
+FC/feature forward evaluation использовала registry artifacts и отдельный порт
+4197. Дополнительный update проверен как FC/data/public-entry use case, без
+заявления о готовой update UI; browser подтверждает существующие list/create.
+Derived local listing для расширенного disposable consumer не подменяет исходный
+users recipe. Negative variants — inspections отдельным от автора evaluator;
+FC missing-root компилируется, но integration правильно помечена INCOMPLETE.
+Нет performance claim о превосходстве над baseline: baseline также исполним
+при дополнительном изучении public declarations. Ни один runtime contract не
+потребовал исключений или отложенных исправлений после evaluations.
+
+## Implementation checkpoint
+
+Реализация 4/4 — [PR #138](https://github.com/antonsmolko/gost-spec/pull/138).
+Независимый runtime/docs review и forward evaluations завершены без открытых
+findings. Root check 129/129; strict 16/16; quick_validate трёх skills проходит
+в отдельном Python environment с PyYAML; системный Python без него не смог
+загрузить validator. Main packages, manifests, каталоги и changelogs сравнены с a949007 —
+без изменений; теги не создавались. Native release/installation — #134.
+
+Финальная документная проверка: 14 изменённых Markdown, 96 локальных ссылок и
+якорей — без ошибок; полный diff и relevant unchanged specs/recipes/issue criteria
+сверены отдельно от runtime checks. Legacy to встречается только в явно
+отрицательном type case. Root CI исходного implementation commit прошёл на
+Node 26.0.0 и 26.11.1; финальный checkpoint commit проверяется своим CI.
+Финальный follow-up того же независимого reviewer также сверил Task 4 reports,
+4/4 checkpoints и ограничения: no actionable findings, 96 ссылок/якорей без ошибок.
