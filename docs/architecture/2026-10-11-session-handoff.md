@@ -18,12 +18,19 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 реализация 6/6 доставлена [PR #136](https://github.com/antonsmolko/gost-spec/pull/136)
 в main `21ba89a`; issue закрыта. Recipes/fixtures используют common 0.8.0 /
 svelte 0.3.4; source skills ещё не выпущены, sync/archive отдельно.
-Текущая работа — [#131](https://github.com/antonsmolko/gost-spec/issues/131):
+Завершена [#131](https://github.com/antonsmolko/gost-spec/issues/131):
 [короткий план общих application effects](../../openspec/changes/use-shared-application-effects/proposal.md),
 план [PR #137](https://github.com/antonsmolko/gost-spec/pull/137) доставлен main `a949007`.
 Реализация 4/4 общих AppEffect/navigation/reporter — [PR #138](https://github.com/antonsmolko/gost-spec/pull/138),
-на review. npm consumers, browser checks и независимые skill evaluations пройдены;
-[evidence #131](../../openspec/changes/use-shared-application-effects/design.md#implementation-evidence). Import policies #132, оформление #133 и выпуск #134 — отдельно.
+доставлена в main `f2969706740c8d8e967e89ffe1964032f65b351f`, issue закрыта.
+npm consumers, browser checks и независимые skill evaluations пройдены;
+[evidence #131](../../openspec/changes/use-shared-application-effects/design.md#implementation-evidence).
+Текущая работа — [#132](https://github.com/antonsmolko/gost-spec/issues/132):
+[план opt-in store boundaries](../../openspec/changes/document-store-import-boundaries/proposal.md),
+[PR #139](https://github.com/antonsmolko/gost-spec/pull/139) на review;
+реализация 0/4. Рецепт сохраняет матрицу проекта, использует config/config-svelte
+0.6.0 и boundaries 7.0.0; runtime baseline не меняется. Оформление #133,
+sync/archive #130/#131 и выпуск #134 — отдельно; публикация не разрешена этим планом.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
 доставлены [PR #118](https://github.com/antonsmolko/gost-spec/pull/118) в main `15c783a`; issue закрыта.
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):

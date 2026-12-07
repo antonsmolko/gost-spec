@@ -1,0 +1,196 @@
+# Opt-in store import boundaries
+
+## Context
+
+Основание — [#132](https://github.com/antonsmolko/gost-spec/issues/132).
+Prerequisite #131 доставлена через [PR #138](https://github.com/antonsmolko/gost-spec/pull/138)
+в main `f2969706740c8d8e967e89ffe1964032f65b351f`; issue закрыта.
+Source skills используют common 0.8.0 / svelte 0.3.4, но ещё не выпущены.
+Этот change не меняет их runtime baseline. Дельты #130/#131 ещё не синхронизированы
+с main specs: старые номера совместимости в main specs — известный checkpoint,
+не повод менять совместимость в #132.
+
+Официальная основа, проверенная 07.12.2026:
+
+- [GOST README: готовый пример helper](https://github.com/antonsmolko/gost-kit/blob/2b1023d7ca0294afee60a180376d2cf27da954a3/packages/eslint-config/README.md#store-import-boundaries-opt-in),
+  [implementation и узкие роли](https://github.com/antonsmolko/gost-kit/blob/2b1023d7ca0294afee60a180376d2cf27da954a3/packages/eslint-config/src/create-store-boundary-policies.ts),
+  [upstream consumer tests](https://github.com/antonsmolko/gost-kit/blob/2b1023d7ca0294afee60a180376d2cf27da954a3/packages/eslint-config/src/create-store-boundary-policies.test.ts).
+- [Boundaries 7.0.0: dependencies и last-match](https://github.com/javierbrea/eslint-plugin-boundaries/blob/master/packages/website/versioned_docs/version-7.0.0/rules/dependencies.md).
+  Это maintained upstream versioned documentation; конкретный GOST пример выше
+  задаёт совместимую policy syntax. Нельзя смешивать его с другими версиями API.
+- npm tarball `@gost-kit/eslint-config@0.6.0` получен; package.json содержит
+  peer `eslint-plugin-boundaries: 7.0.0`, ESLint `^10.14.0`, TS `^5.9.3`, Node
+  `^26.0.0`. В tarball config-svelte 0.6.0 подтверждены re-export helper и
+  StoreBoundaryOptions, dependency config 0.6.0 и peer Svelte `^5.57.2`;
+  исполнение внешнего consumer проверяется при apply.
+  Context7 lookup завершился fetch error; контракт сверяется по этим первичным
+  источникам, не по предполагаемому ответу Context7.
+
+## Goals / Non-Goals
+
+**Goal:** проверяемое дополнение к существующей матрице импортов, без второго
+store, публичных лазеек к factory/provider и переноса root contracts в shared.
+
+**Non-goals:** миграция приложения на FSD, обязательное внедрение ESLint,
+локальные копии library rules, собственный lint plugin, весь ESLint для gost-spec,
+новая версия runtime, guards/reset timing, маскировка логов и публикация skills.
+
+## Decisions
+
+### Подключение существующего helper
+
+Выбранный для review подход: документировать `createStoreBoundaryPolicies`
+поверх существующей матрицы. Это прямо соответствует #132 и не меняет lint policy
+потребителя за пределами store. Это предложение плана, не отдельное одобрение владельца.
+
+Альтернативы: полный `frontend/fsd` profile уже доступен в актуальных пакетах,
+но его внедрение меняет больше правил, чем требуется #132; копирование разрешений
+в проект создаёт вторую реализацию и отвергнуто. Доступность полных профилей
+не объявлять будущей: устаревшее ограничение issue уточняется в этом planning PR.
+
+Рецепт проверяется на точных config 0.6.0 / config-svelte 0.6.0 и boundaries 7.0.0.
+Внешний consumer хранит package/lock, точные ESLint/TS/Svelte/parser/resolver
+версии и runtime baseline; зависимости устанавливаются из npm, не workspace.
+Root gost-spec не получает ESLint dependency и новую lint-команду.
+При другой среде потребителя сначала проверяются его peer/engine и фактический
+public API; рецепт не запускает upgrade скрытой частью подключения shell.
+
+### Контракт входов и результатов
+
+Входы — существующий config/tsconfig, классифицированные модули, реальные пути
+store и потребителей, исходная матрица allow/deny. Они принадлежат проекту;
+synthetic paths служат примером, не являются доверенными defaults для любого SPA.
+Сначала проверяются resolver, include/ignore, классификация всего store,
+публичные entrypoints и пересечения role selectors. Отсутствие нужных данных
+даёт конкретный incomplete для opt-in проверки, без самовольной перестройки проекта.
+
+| Роль | Разрешение | Что остаётся запрещено |
+| --- | --- | --- |
+| Business component | Runtime public context entrypoint с useStore | Bootstrap, provider, factory, private modules |
+| Middleware | `import type` RootStore из public entrypoint | Runtime/mixed import и вызов Svelte context вне инициализации |
+| Reducer | `import type` root FC contracts | Runtime store, bootstrap, state factory |
+| Reducer test | Root FC types и runtime state factory | Bootstrap/provider, private modules |
+| Composition root | Только объявленные public/types/state/bootstrap entrypoints | Любой не объявленный private module |
+| Store implementation | Собственные внутренние модули | Автоматическое разрешение store → e2e |
+
+Middleware получает один существующий store аргументом context; локальный
+SessionStore/store facade, новый provider или отдельный feature store не нужны.
+Shared/UI-kit и обычные tests не получают store access через широкие glob-паттерны.
+`import type { RootStore }` проверяется отдельно от `import { type RootStore }`:
+для зафиксированного peer второй вариант считается value import. Проверки
+не обещают контролировать отдельные export names, function calls или identity
+экземпляра — библиотечная политика проверяет путь и import kind.
+
+Успех: ожидаемые imports проходят, запрещённые получают именно boundary diagnostic,
+а исходные non-store restrictions сохраняются. Missing role/target не выдаёт
+allowance. Ошибка загрузки config, unresolved import, ignored file или exception
+runner — ошибка проверки, а не успешное подтверждение запрета. Не добавлять
+try/catch, превращающий исключение в GREEN.
+
+### Сохранение matrix и precedence
+
+Одна настройка `boundaries/dependencies` содержит existing project policies,
+затем helper, затем только необходимые узкие stricter restrictions. Вторая
+flat-config запись того же rule заменяет options, а не дополняет их.
+Initial deny helper перекрывает все предыдущие store allowances. Поэтому
+перед подключением инвентаризируются и allow, и намеренные deny/freeze;
+нужные разрешения представляются roles/entrypoints, более строгий запрет
+проверяется после helper. Широкого финального allow и per-file disable нет.
+
+### Документация и внешний consumer
+
+Shell и feature получают собственный локальный reference `references/store-boundaries.md`
+и короткую ссылку из SKILL.md: каждый plugin обязан быть самодостаточным после
+установки без source соседнего plugin. Полные config blocks содержат путь файла;
+роль каждого entrypoint поясняется, публичный barrel не расширяется ради примера.
+Примеры синтетические; private/product files не копируются.
+
+Один новый `fixtures/store-boundaries/` — opt-in consumer с README и отдельными
+проверками на настоящем ESLint, а не snapshots возвращённых policy objects.
+Он повторяет maintained upstream setup и не становится обязательным root check
+с сетевой установкой пакетов. Существующие fixtures и поведения не меняются.
+Список файлов обоих plugins в distribution checker обновляется при apply;
+проверяются packaged trees и локальные references, не только workspace files.
+
+Behavior cases: все строки таблицы; alias и relative imports; type-only,
+inline-type и mixed; overlap component/reducer selectors; отсутствие роли/target;
+старое разрешение, потерянное без mapping; более строгий проектный deny;
+сохранённый non-store layer/public API deny; store → e2e; unknown/ignored/unresolved
+не засчитываются как ожидаемый boundary reject. Отдельно проверяются base export
+и Svelte re-export без двойной регистрации plugin.
+
+## Risks / Trade-offs
+
+- Слишком широкий source/target glob → негативные cases и review итоговой классификации.
+- Замена rule options теряет matrix → fixture проверяет прежние allow/deny после подключения.
+- Пример запрещает допустимый bootstrap или разрешает приватный → roles inventory,
+  явные entrypoints, позитивные и негативные проверки каждой роли.
+- Утверждение «линтер гарантирует один store» → явное ограничение по paths/import kind;
+  identity/context lifecycle остаются проверками существующего shell.
+- Дрейф docs и consumer → сверка полных config blocks и независимое review.
+
+## Migration Plan
+
+Этот PR содержит только план, 0/4 реализации. После одобрения — отдельный
+implementation PR по #132: RED expectations → recipe/consumer → GREEN.
+Реализация меняет только описанный opt-in результат. Rollback — revert этого
+implementation PR. Версии/теги/каталоги, sync/archive и применение к asc-admin
+не выполняются автоматически; выпуск остаётся в #134.
+
+## Review ledger
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Требуется opt-in рецепт доступа к одному store | Shell/feature, отдельный consumer | Planned, 0/4 | Contracts и tasks этого change; runtime evidence ещё нет |
+| Независимое review Lovelace — private input, not a public basis; публичные критерии: [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Проверка полного planning результата | Change, handoff/readiness, bodies #131/#132/#134 | No findings | Отдельный агент без авторской переписки сверил contracts с обоими npm tarballs, helper/source tests, main specs и активными дельтами #130/#131; strict 17/17 и 81 ссылка/якорь проверены независимо |
+
+## GitHub issue edits
+
+Planning update #132: baseline config 0.5.0/config-svelte 0.4.0 заменяется
+проверяемыми 0.6.0/0.6.0; peer boundaries 7.0.0 сохраняется. Убрано утверждение,
+что полный profile из gost-kit #85 ещё недоступен: его миграция вне scope.
+Критерии доступа, совместимости матрицы и opt-in характер сохраняются.
+#134 получает delivery #131/main f296970 и planning checkpoint #132;
+в #131 planning checkpoint явно исторический, implementation checkpoint отмечен
+доставленным, ссылки на mutable carrier заменяются проверенным delivery SHA.
+Критерии выпуска и отдельное release approval не меняются. Body/comments #131,
+#132 и #134 прочитаны; публичные ссылки плана добавляются после создания PR.
+
+После создания [PR #139](https://github.com/antonsmolko/gost-spec/pull/139)
+ссылки на него и canonical design добавлены в #132/#134. В review round 1
+их bodies/comments сверены повторно: критерии, зависимости и 0/4 прежние,
+новых GitHub issue edits не требуется.
+
+## Planning verification
+
+Baseline main f296970 и итоговое planning дерево: npm run check — 129/129;
+openspec validate --all --strict — 17/17; семь Markdown, 81 локальная ссылка/якорь,
+0 ошибок; git diff --check чисто. Это existing suite и проверка документов,
+не evidence ещё не созданного opt-in consumer. Полный diff проверен отдельно
+от runtime tests; unchanged docs/specs, активные дельты #130/#131 и issue bodies
+сверены на конфликты. Подтверждены delivery SHA и зависимости; старые main spec
+compatibility requirements ожидают отдельного sync, этот change их не переписывает.
+Оба npm tarballs получены через registry: config 53 файла, config-svelte 13 файлов;
+package metadata и declaration exports проверены без workspace imports.
+Независимый агент завершил review без actionable findings; root suite он повторно
+не запускал. После review добавлены только эта evidence и строка ledger.
+
+## PR 139 review round 1
+
+Прочитаны все inline comments с пагинацией (два треда), все summary reviews
+(один), PR-level comments (нет), текущие bodies/comments #132/#134 и полный
+PR diff. Источник итогов — [публичное review](https://github.com/antonsmolko/gost-spec/pull/139#pullrequestreview-6227797817).
+Предыдущее независимое planning review сохраняется; его вывод не заменяется
+новым утверждением о выполненной реализации.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [R1](https://github.com/antonsmolko/gost-spec/pull/139#discussion_r4830549535) | S16 не ведёт на открытый planning PR | readiness, #132/#134 checkpoint | Fixed | В строке S16 добавлена ссылка PR #139 и статус «на review»; 0/4 и baseline сохранены, live issues уже содержат ссылку |
+| [R2](https://github.com/antonsmolko/gost-spec/pull/139#discussion_r4830549555) | Текущая работа в handoff не ведёт на PR | handoff | Fixed | Рядом с proposal добавлена ссылка PR #139 и статус «на review»; scope и критерии прежние |
+| [Summary](https://github.com/antonsmolko/gost-spec/pull/139#pullrequestreview-6227797817) | Две навигационные находки, без blocking findings | Полный planning результат | Addressed by R1/R2 | Контракты и gates не менялись; повторное независимое review не требуется для link-only правок по AGENTS.md Review handling 6 |
+
+Проверки раунда: root check 129/129, strict 17/17; семь Markdown, 81 локальная
+ссылка/якорь, 0 ошибок; git diff --check. Отдельно проверены полный PR diff,
+релевантные неизменённые specs/recipes и issue bodies: конфликтов с 0/4,
+opt-in характером, зависимостями и отдельным выпуском нет. Изменены только
+ссылки/статус навигации и ledger; runtime-проверки consumer не заявляются.
