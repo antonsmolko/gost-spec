@@ -131,8 +131,9 @@ inline-type и mixed; overlap component/reducer selectors; отсутствие 
 
 ## Migration Plan
 
-Этот PR содержит только план, 0/4 реализации. После одобрения — отдельный
-implementation PR по #132: RED expectations → recipe/consumer → GREEN.
+План доставлен [PR #139](https://github.com/antonsmolko/gost-spec/pull/139)
+в main `47eb99e444e7a709b2eaa1983aa557074e7bd7f0`. Реализация выполняется
+отдельным PR по #132: RED expectations → recipe/consumer → GREEN.
 Реализация меняет только описанный opt-in результат. Rollback — revert этого
 implementation PR. Версии/теги/каталоги, sync/archive и применение к asc-admin
 не выполняются автоматически; выпуск остаётся в #134.
@@ -141,7 +142,7 @@ implementation PR. Версии/теги/каталоги, sync/archive и пр�
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Требуется opt-in рецепт доступа к одному store | Shell/feature, отдельный consumer | Planned, 0/4 | Contracts и tasks этого change; runtime evidence ещё нет |
+| [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Требуется opt-in рецепт доступа к одному store | Shell/feature, отдельный consumer | Implementation in progress, 3/4 | [Implementation evidence](#implementation-evidence); final review/evaluations отдельно |
 | Независимое review Lovelace — private input, not a public basis; публичные критерии: [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Проверка полного planning результата | Change, handoff/readiness, bodies #131/#132/#134 | No findings | Отдельный агент без авторской переписки сверил contracts с обоими npm tarballs, helper/source tests, main specs и активными дельтами #130/#131; strict 17/17 и 81 ссылка/якорь проверены независимо |
 
 ## GitHub issue edits
@@ -162,6 +163,8 @@ Planning update #132: baseline config 0.5.0/config-svelte 0.4.0 заменяет
 новых GitHub issue edits не требуется.
 
 ## Planning verification
+
+Исторический checkpoint planning PR #139 до apply; актуальная реализация ниже.
 
 Baseline main f296970 и итоговое planning дерево: npm run check — 129/129;
 openspec validate --all --strict — 17/17; семь Markdown, 81 локальная ссылка/якорь,
@@ -194,3 +197,31 @@ PR diff. Источник итогов — [публичное review](https://g
 релевантные неизменённые specs/recipes и issue bodies: конфликтов с 0/4,
 opt-in характером, зависимостями и отдельным выпуском нет. Изменены только
 ссылки/статус навигации и ledger; runtime-проверки consumer не заявляются.
+
+## Implementation evidence
+
+Работа ведётся от main `47eb99e` после merge PR #139, ветка
+`feature/gost-spec-132-store-boundaries-implementation`. Один результат —
+проверяемый opt-in рецепт, без миграции приложений или выпуска plugins.
+
+- Добавлен `fixtures/store-boundaries/` с package/lock, настоящим shell/context
+  как import targets и самостоятельной конфигурацией boundaries. Это lint consumer,
+  не новое приложение и не новая реализация стора. Пакеты установлены из npm.
+- Первый RED: 17 pass / 22 fail без helper, resolver и позитивные imports уже
+  работают. GREEN после библиотечного helper — 39/39. Для macOS временная папка
+  нормализуется realpath; unknown diagnostic никогда не засчитывается как
+  ожидаемый boundary reject. Ошибочная первоначальная resolver проба не считается RED.
+- Второй RED: 48 pass / 1 fail на намеренном project freeze; узкий финальный deny
+  сохраняет его после helper — 49/49. Проверены все роли, missing roles/targets,
+  overlap, alias/relative, inline-type/mixed, прежняя matrix и source → e2e.
+- С полными reference/config/tsconfig parity и artifact identity — 52/52 для
+  каждого из двух самостоятельных references; TypeScript consumer проходит.
+  Отдельная чистая внешняя копия после `npm ci --ignore-scripts` — tsc и 52/52;
+  повтор 52/52 не меняет SHA-256 21 source/config/lock/reference файла.
+- Distribution checker сначала RED на двух unexpected references, после
+  обновления file lists GREEN. Root check — 129/129, strict — 17/17.
+  Root dependencies, пять npm packages, manifests/catalogs/versions/changelogs
+  и существующие runtime fixtures сохранены; native install/release не заявляется.
+- Skills прямо сообщают отсутствие optional lint evidence при missing toolchain,
+  не объявляя исправный shell incomplete. Независимые apply/repeat/negative
+  evaluations и final whole-result review ещё предстоят; Task 4 не закрыта.
