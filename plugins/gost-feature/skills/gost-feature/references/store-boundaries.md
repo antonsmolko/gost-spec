@@ -118,7 +118,6 @@ export const projectPolicies = [
     from: { element: { types: 'feature' } },
     allow: { to: { element: { types: 'shared', fileInternalPath: 'index.ts' } } },
   },
-  ...strictStorePolicies,
 ];
 
 export const createBoundaryConfig = (root, { roleOverrides = {} } = {}) => {

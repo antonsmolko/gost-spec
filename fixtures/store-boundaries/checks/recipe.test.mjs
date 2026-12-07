@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
@@ -28,8 +28,10 @@ test('consumer uses exact published GOST artifacts, not workspace links', async 
     ['@gost-kit/eslint-config', '0.6.0'],
     ['@gost-kit/eslint-config-svelte', '0.6.0'],
   ]) {
-    const path = resolve(dirname(fileURLToPath(import.meta.resolve(name))), '../package.json');
+    // Direct npm dependencies: manifest location does not depend on export depth.
+    const path = join(root, 'node_modules', name, 'package.json');
     const metadata = JSON.parse(await readFile(path, 'utf8'));
+    assert.equal(metadata.name, name);
     assert.equal(metadata.version, version);
     const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
     const artifact = lock.packages[`node_modules/${name}`];

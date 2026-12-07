@@ -282,8 +282,49 @@ Root 129/129 и strict 17/17 выполнены автором; reviewer их п
 итоговые девять Markdown содержат 90 локальных ссылок/якорей, все проходят.
 OpenSpec apply сообщает all_done, 4/4; git diff --check чисто.
 
-Implementation checkpoint обновляет #132/#134: план #139 доставлен main47eb99e,
+Implementation checkpoint обновляет #132/#134: план #139 доставлен main `47eb99e`,
 реализация 4/4 на review в [PR #140](https://github.com/antonsmolko/gost-spec/pull/140).
 Criteria/dependencies неизменны,
 source skills не выпущены; версии, native installation и release approval
 остаются в #134. Issue #132 закрывается только после доставки implementation PR.
+
+## PR 140 review round 1
+
+Прочитаны все inline comments с пагинацией (три треда), все три summary reviews
+(body пустые), [PR-level итог независимой проверки](https://github.com/antonsmolko/gost-spec/pull/140#issuecomment-7495273658),
+актуальные bodies/comments #132/#134 (комментариев нет), полный PR diff и прежний
+ledger. Подтверждённые closures PR #139 и прежние runtime результаты сохраняются.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [R1](https://github.com/antonsmolko/gost-spec/pull/140#discussion_r4831599231) | Manifest lookup зависит от глубины export entry | fixture checks/recipe.test.mjs | Fixed | Прямые зависимости этого npm consumer читаются из node_modules/name/package.json; дополнительно проверяется metadata.name. Нового package resolver или runtime API нет; actual version/registry/lock checks сохранены |
+| [R2](https://github.com/antonsmolko/gost-spec/pull/140#discussion_r4831599624) | Strict policy входит в итоговый array дважды | fixture config, оба standalone references | Fixed | Удалён ранний spread из projectPolicies во всех трёх listings; единственный strict spread остаётся после helper. Все 49 behavioral cases и полная parity проходят |
+| [R3](https://github.com/antonsmolko/gost-spec/pull/140#discussion_r4831599902) | Пропущен пробел перед SHA, сжатые слова в issue checkpoint | design, #132/#134 bodies | Fixed | main `47eb99e` оформлен раздельно; в GitHub checkpoint исправлены также слитые обозначения counts/versions, без изменения критериев или статусов |
+| [Summary](https://github.com/antonsmolko/gost-spec/pull/140#issuecomment-7495273658) | Три неблокирующие находки и independently reproduced checks | Полный implementation результат | Addressed by R1–R3 | Публичный reviewer воспроизвёл root129/strict17, external52 на каждом reference и настоящий RED; все три замечания исправлены без изменения contracts/gates |
+
+Manifest lookup ограничен заявленным npm fixture с четырьмя direct dependencies,
+не предлагается как универсальный package manager abstraction. Правка конфигурации
+удаляет избыточную политику, не меняет порядок действующих ограничений; существующий
+freeze case и before/after-helper precedence cases остаются GREEN. Production runtime,
+spec requirements, версии и release gates прежние; новых задач/outcomes нет.
+
+### GitHub issue edits for review round 1
+
+В #132 исправлены `main47eb99e`, `repeat52`, `и21file`, `и10`, `GREEN52`,
+`неизменностью17файлов`, слитые root/strict/skill counters и runtime версии.
+В #134 аналогично исправлен `main47eb99e`. Только typography: criteria/dependencies,
+4/4, ссылки на delivery PR и отдельное release approval сохранены.
+
+Исторические RED counts не переопределяются: 17/22 относится к набору 39 cases,
+48/1 — к внедрению freeze, actor 26/23 — к 49 behavior cases. Публичный reviewer
+проверял весь suite 52 и получил 28/24, включая RED parity при отключении helper
+только в config. Это разные наборы/стадии, а не разные результаты одной команды.
+
+Проверки раунда: 52/52 на каждом reference, tsc, root 129/129, strict 17/17,
+девять Markdown / 90 локальных ссылок и якорей / 0 ошибок; diff-check чистый.
+Независимый агент Newton без авторской переписки проверил весь итоговый diff
+от main `47eb99e`, unchanged docs/specs и критерии issues; no actionable findings.
+Он повторил перечисленные проверки на существующей npm installation; свежую
+установку/tarballs, actor evaluations и исторические RED повторно не проверял.
+Review output — private input, not a public basis; публичные основания — R1–R3
+и PR-level summary выше. После review добавлена только эта evidence.
