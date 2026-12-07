@@ -156,6 +156,11 @@ Planning update #132: baseline config 0.5.0/config-svelte 0.4.0 заменяет
 Критерии выпуска и отдельное release approval не меняются. Body/comments #131,
 #132 и #134 прочитаны; публичные ссылки плана добавляются после создания PR.
 
+После создания [PR #139](https://github.com/antonsmolko/gost-spec/pull/139)
+ссылки на него и canonical design добавлены в #132/#134. В review round 1
+их bodies/comments сверены повторно: критерии, зависимости и 0/4 прежние,
+новых GitHub issue edits не требуется.
+
 ## Planning verification
 
 Baseline main f296970 и итоговое planning дерево: npm run check — 129/129;
@@ -169,3 +174,23 @@ compatibility requirements ожидают отдельного sync, этот ch
 package metadata и declaration exports проверены без workspace imports.
 Независимый агент завершил review без actionable findings; root suite он повторно
 не запускал. После review добавлены только эта evidence и строка ledger.
+
+## PR 139 review round 1
+
+Прочитаны все inline comments с пагинацией (два треда), все summary reviews
+(один), PR-level comments (нет), текущие bodies/comments #132/#134 и полный
+PR diff. Источник итогов — [публичное review](https://github.com/antonsmolko/gost-spec/pull/139#pullrequestreview-6227797817).
+Предыдущее независимое planning review сохраняется; его вывод не заменяется
+новым утверждением о выполненной реализации.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [R1](https://github.com/antonsmolko/gost-spec/pull/139#discussion_r4830549535) | S16 не ведёт на открытый planning PR | readiness, #132/#134 checkpoint | Fixed | В строке S16 добавлена ссылка PR #139 и статус «на review»; 0/4 и baseline сохранены, live issues уже содержат ссылку |
+| [R2](https://github.com/antonsmolko/gost-spec/pull/139#discussion_r4830549555) | Текущая работа в handoff не ведёт на PR | handoff | Fixed | Рядом с proposal добавлена ссылка PR #139 и статус «на review»; scope и критерии прежние |
+| [Summary](https://github.com/antonsmolko/gost-spec/pull/139#pullrequestreview-6227797817) | Две навигационные находки, без blocking findings | Полный planning результат | Addressed by R1/R2 | Контракты и gates не менялись; повторное независимое review не требуется для link-only правок по AGENTS.md Review handling 6 |
+
+Проверки раунда: root check 129/129, strict 17/17; семь Markdown, 81 локальная
+ссылка/якорь, 0 ошибок; git diff --check. Отдельно проверены полный PR diff,
+релевантные неизменённые specs/recipes и issue bodies: конфликтов с 0/4,
+opt-in характером, зависимостями и отдельным выпуском нет. Изменены только
+ссылки/статус навигации и ledger; runtime-проверки consumer не заявляются.

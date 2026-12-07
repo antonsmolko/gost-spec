@@ -27,6 +27,7 @@ npm consumers, browser checks и независимые skill evaluations про
 [evidence #131](../../openspec/changes/use-shared-application-effects/design.md#implementation-evidence).
 Текущая работа — [#132](https://github.com/antonsmolko/gost-spec/issues/132):
 [план opt-in store boundaries](../../openspec/changes/document-store-import-boundaries/proposal.md),
+[PR #139](https://github.com/antonsmolko/gost-spec/pull/139) на review;
 реализация 0/4. Рецепт сохраняет матрицу проекта, использует config/config-svelte
 0.6.0 и boundaries 7.0.0; runtime baseline не меняется. Оформление #133,
 sync/archive #130/#131 и выпуск #134 — отдельно; публикация не разрешена этим планом.
