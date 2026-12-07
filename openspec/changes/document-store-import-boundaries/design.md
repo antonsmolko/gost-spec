@@ -283,6 +283,7 @@ Root 129/129 и strict 17/17 выполнены автором; reviewer их п
 OpenSpec apply сообщает all_done, 4/4; git diff --check чисто.
 
 Implementation checkpoint обновляет #132/#134: план #139 доставлен main47eb99e,
-реализация 4/4 на review в отдельном PR. Criteria/dependencies неизменны,
+реализация 4/4 на review в [PR #140](https://github.com/antonsmolko/gost-spec/pull/140).
+Criteria/dependencies неизменны,
 source skills не выпущены; версии, native installation и release approval
 остаются в #134. Issue #132 закрывается только после доставки implementation PR.
