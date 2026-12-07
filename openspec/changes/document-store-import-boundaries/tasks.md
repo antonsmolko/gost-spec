@@ -14,7 +14,7 @@
 
 ## 4. Итоговое независимое review
 
-- [ ] 4.1 Пройти root `npm run check`, `openspec validate --all --strict`, внешний lint consumer и документную проверку всех полных blocks/ссылок. Независимый агент без авторской переписки проверяет полный diff, unchanged docs/specs, issue criteria/dependencies и limitations; dispositions заносятся в design ledger. Отдельно выполнить skill apply/repeat на синтетическом совместимом проекте и missing-toolchain case, записать реальные evidence/ограничения. Обновить handoff/readiness/#132/#134, не выдавая readiness за release approval.
+- [x] 4.1 Пройти root `npm run check`, `openspec validate --all --strict`, внешний lint consumer и документную проверку всех полных blocks/ссылок. Независимый агент без авторской переписки проверяет полный diff, unchanged docs/specs, issue criteria/dependencies и limitations; dispositions заносятся в design ledger. Отдельно выполнить skill apply/repeat на синтетическом совместимом проекте и missing-toolchain case, записать реальные evidence/ограничения. Обновить handoff/readiness/#132/#134, не выдавая readiness за release approval.
 
 ## Workflow follow-up
 

@@ -142,7 +142,7 @@ implementation PR. Версии/теги/каталоги, sync/archive и пр�
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Требуется opt-in рецепт доступа к одному store | Shell/feature, отдельный consumer | Implementation in progress, 3/4 | [Implementation evidence](#implementation-evidence); final review/evaluations отдельно |
+| [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Требуется opt-in рецепт доступа к одному store | Shell/feature, отдельный consumer | Implemented, 4/4; delivery review отдельно | [Implementation evidence](#implementation-evidence), [evaluations](#independent-skill-evaluations) и [final review](#implementation-review) |
 | Независимое review Lovelace — private input, not a public basis; публичные критерии: [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Проверка полного planning результата | Change, handoff/readiness, bodies #131/#132/#134 | No findings | Отдельный агент без авторской переписки сверил contracts с обоими npm tarballs, helper/source tests, main specs и активными дельтами #130/#131; strict 17/17 и 81 ссылка/якорь проверены независимо |
 
 ## GitHub issue edits
@@ -223,5 +223,66 @@ opt-in характером, зависимостями и отдельным в
   Root dependencies, пять npm packages, manifests/catalogs/versions/changelogs
   и существующие runtime fixtures сохранены; native install/release не заявляется.
 - Skills прямо сообщают отсутствие optional lint evidence при missing toolchain,
-  не объявляя исправный shell incomplete. Независимые apply/repeat/negative
-  evaluations и final whole-result review ещё предстоят; Task 4 не закрыта.
+  не объявляя исправный shell incomplete. Независимые evaluations и final
+  whole-result review завершены ниже; реализация 4/4, доставка через PR отдельно.
+
+## Independent skill evaluations
+
+Отдельный агент Ohm без авторской переписки выполнил применение shell/feature
+recipe на disposable synthetic consumer. Локальные отчёты
+`/tmp/gost-skill-eval-5lbccgqr/evidence/evaluation.json` и hash manifests —
+private input, not a public basis; публичный actionable scope —
+[#132](https://github.com/antonsmolko/gost-spec/issues/132), воспроизводимые
+checks находятся в committed fixture. Source inputs сохранены без изменений.
+
+- Node 26.11.1 / npm 11.20.0, чистое `npm ci --ignore-scripts`; actual common
+  0.8.0 / svelte 0.3.4 / config и config-svelte 0.6.0 / boundaries 7.0.0.
+- В CREATE target опубликованный helper отключён: behavior suite RED
+  26 pass / 23 fail. При восстановлении helper по skill сохраняются project
+  matrix и strict freeze, tsc и полный suite GREEN 52/52.
+- Повтор shell и применение feature: каждый 52/52, SHA-256 всех 21 файлов
+  source/config/lock/reference неизменны, 0 добавлений/удалений. Регистрация
+  plugin и dependencies rule остаются одиночными, store/provider не добавляются.
+- MISSING target не имеет ESLint/boundaries/config, установка и изменение
+  линтера явно запрещены. Результат — optional verification NOT RUN; весь
+  shell не объявлен incomplete. Существующий tsc проходит, 17 файлов вместе
+  с source/package/lock неизменны. Runtime closure target подготовлен из npm
+  cache до фиксации baseline после registry ECONNRESET, не установлен скрыто
+  при выполнении запрета пользователя.
+
+Это реальные отдельные actor runs на синтетических inputs; они не являются
+native marketplace installation, browser lifecycle или доказательством identity
+store во время исполнения. Сравнение LLM с/без skill до его написания не
+выполнялось и не заявляется. Quick_validate обоих SKILL.md проходит в отдельном
+venv с PyYAML 6.0.3; системный Python без yaml не запускал validator.
+
+## Implementation review
+
+Отдельный агент Heisenberg без авторской переписки проверил полный результат
+`47eb99e..24522b7` (29 файлов; lock по metadata), unchanged docs/specs,
+дельты #130/#131 и критерии #132/#134. No actionable findings; reviewer-confirmed
+closures planning PR #139 сохраняются. Review и evaluation outputs — private
+input, not a public basis; публичные критерии — [#132](https://github.com/antonsmolko/gost-spec/issues/132),
+проверяемый код и команды — `fixtures/store-boundaries/` и оба references.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| Независимое implementation review Heisenberg — private input, not a public basis; scope [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Проверка полного результата и контрактов | 29 файлов, неизменённые specs/docs, #132/#134 | No findings | Чистый external npm ci/tsc, 52/52 на каждом reference, 10/10 дополнительных независимых import/role probes; tarballs/installed bytes, peers/integrity и самостоятельные plugin trees сверены |
+| Независимая skill evaluation Ohm — private input, not a public basis; scope [#132](https://github.com/antonsmolko/gost-spec/issues/132) | Применение, повтор и отсутствие линтера | Shell/feature recipes, synthetic targets | Passed | CREATE RED 26/23 → GREEN52, оба repeat52 без изменения 21 файла; MISSING NOT RUN, 17 файлов неизменны; ограничения в разделе evaluations |
+
+Документная проверка во время review отдельно от runtime: девять Markdown, 88 локальных
+ссылок/якорей, 0 ошибок; полный diff и relevant unchanged representations
+проверены на конфликт с критериями/зависимостями и отдельным выпуском.
+Root 129/129 и strict 17/17 выполнены автором; reviewer их повторно не запускал.
+Финальные правки после review — только evidence/completion checkpoints,
+без изменения contracts, gates или кода. Эти wording-only правки не требуют
+повторного независимого review по AGENTS.md Review handling 6.
+
+После completion metadata автор повторил root 129/129 и strict 17/17;
+итоговые девять Markdown содержат 90 локальных ссылок/якорей, все проходят.
+OpenSpec apply сообщает all_done, 4/4; git diff --check чисто.
+
+Implementation checkpoint обновляет #132/#134: план #139 доставлен main47eb99e,
+реализация 4/4 на review в отдельном PR. Criteria/dependencies неизменны,
+source skills не выпущены; версии, native installation и release approval
+остаются в #134. Issue #132 закрывается только после доставки implementation PR.
