@@ -83,5 +83,11 @@ The mandatory foundation is fc/shell plus its composition point. Future shared
 gost-kit features require a separately agreed compatibility and upgrade change.
 A new skill revision does not itself update previously connected applications.
 
+When the project explicitly requests store import checks, use
+[Optional store import boundaries](references/store-boundaries.md). Reuse its
+existing lint configuration and project roles; missing lint tooling does not
+make an otherwise verified shell connection incomplete. Do not silently install
+or upgrade ESLint, replace the architecture matrix or create another store.
+
 When extending the application with shared API/action/navigation effects and
 custom handlers, use [Application effects](references/application-effects.md). The empty connection remains valid.

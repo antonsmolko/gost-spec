@@ -73,6 +73,13 @@ names. Exercise API mapping/errors, preserved neighbours and creation → naviga
 handlers or providers. Compilation alone is not architectural or business proof.
 Report dependency versions/source, changed modules, checks and incomplete work.
 
+For explicitly requested lint verification of store imports, use
+[Optional store import boundaries](references/store-boundaries.md). Preserve the
+existing matrix and map the project's real roles/entrypoints; do not duplicate
+library policies, install lint tooling silently or introduce a feature store.
+Without compatible tooling report the optional checks as not run, while retaining
+the feature's existing verification and public boundaries.
+
 When the task needs detailed validation errors, follow the recipe's operation
 response pipeline and path-aware presenter example. Keep request-level onFailure,
 ApiEffect result actions and store execution errors separate. Preserve wire paths
