@@ -2,6 +2,16 @@ import assert from 'node:assert/strict';
 import { loadStaff } from '../dist/app/api.js';
 import { createApplication, reducer } from '../dist/application.js';
 
+const createTestApplication = (dependencies) => createApplication({
+  ...dependencies,
+  router: { push: async () => {}, replace: async () => {} },
+  location: {
+    origin: 'https://app.example.invalid',
+    assign: () => { throw new Error('unexpected document navigation'); },
+    replace: () => { throw new Error('unexpected document navigation'); },
+  },
+});
+
 const freeze = (value) => {
   if (value && typeof value === 'object') {
     Object.values(value).forEach(freeze);
@@ -23,7 +33,7 @@ const rows = [
 ];
 let calls = 0;
 let resolveLoad;
-const app = createApplication({
+const app = createTestApplication({
   fetch: async (request) => {
     calls++;
     assert.equal(request.method, 'GET');
@@ -93,7 +103,7 @@ await app.dispatch('root/SetThemeAction', { theme: 'light' });
 assert.equal(app.readState().preferences.theme, 'light');
 assert.deepEqual(app.readState().staff.rows, rows);
 assert.deepEqual(app.readState().audit, { marker: 'keep' });
-const failed = createApplication({
+const failed = createTestApplication({
   fetch: async () => Response.json({ errors: apiErrors }, { status: 422 }),
 });
 await failed.dispatch('directory/LoadStaffAction');
@@ -116,7 +126,7 @@ for (const fetch of [
   },
   async () => Response.json(null), // mapper rejects invalid collection; contract failure
 ]) {
-  const fallback = createApplication({ fetch });
+  const fallback = createTestApplication({ fetch });
   await fallback.dispatch('directory/LoadStaffAction');
   assert.equal(fallback.readState().staff.status, 'error');
   assert.deepEqual(fallback.readState().staff.errors, [commit.effects[0].defaultError]);

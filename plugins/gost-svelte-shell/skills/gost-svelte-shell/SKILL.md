@@ -82,3 +82,6 @@ than being inferred from a successful build or skill-format check.
 The mandatory foundation is fc/shell plus its composition point. Future shared
 gost-kit features require a separately agreed compatibility and upgrade change.
 A new skill revision does not itself update previously connected applications.
+
+When extending the application with shared API/action/navigation effects and
+custom handlers, use [Application effects](references/application-effects.md). The empty connection remains valid.

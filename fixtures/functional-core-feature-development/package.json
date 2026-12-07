@@ -9,7 +9,8 @@
     "check": "tsc --noEmit",
     "build": "tsc",
     "probe": "npm run build && node checks/feature.mjs",
-    "probe:api": "npm run build && node --test checks/api.mjs checks/validation.mjs checks/request.mjs"
+    "probe:api": "npm run build && node --test checks/api.mjs checks/validation.mjs checks/request.mjs",
+    "probe:effects": "npm run build && node --test checks/effects.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",

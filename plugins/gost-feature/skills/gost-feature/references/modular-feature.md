@@ -20,9 +20,9 @@ without a repository checkout or another installed skill.
 
 Foundation/store context is the delivered contract from
 [gost-spec #87](https://github.com/antonsmolko/gost-spec/issues/87).
-The separate navigation boundary and recipe are tracked in
-[gost-spec #89](https://github.com/antonsmolko/gost-spec/issues/89): do not treat
-that follow-up or the example's app adapter as a published router API.
+The example uses the published navigation adapter with an application-owned
+page switcher. Integrate the application's real router separately; the example
+does not supply a router, authorization guard or reset middleware.
 
 ## Start from the existing foundation
 
@@ -70,7 +70,7 @@ Every path below has a complete, checked block in [the source listing](users-exa
 | Pages/components | Each `ui/pages` composes the scenario view; `ui/components` holds component, presenter and presenter tests; `ui/index.ts` is separate from FC/data entrypoint |
 | Presentation | `users.presenter.ts` and `create.presenter.ts` return complete ready data from named inputs, including loading/empty/error; Svelte components bind with $derived and dispatch intent actions |
 | Public access | `store/context.ts` imports root contracts as types, `store/index.ts` exports the accessor; feature UI does not import App/bootstrap or construct a store |
-| Cross-scenario flow | `create/domain/fc/reducer.ts` returns app NavigateEffect; `store/effector.ts` opens the page and invokes list's public `app/routing/enter.ts`; create never imports list |
+| Cross-scenario flow | `create/domain/fc/reducer.ts` returns app NavigateEffect; `store/navigation.ts` supplies the application router bridge, opens the page and awaits list's public `app/routing/enter.ts`; create never imports list |
 
 FC/data public entrypoints (`list/index.ts`, `create/index.ts`) contain no UI
 exports. Domain entities depend on neither data nor FC. The concrete dependency
@@ -204,3 +204,23 @@ fetch and follow existing failure normalization/onFailure; abort keeps priority.
 The checks exercise these paths with fake transport, not real browser guarantees.
 The hook does not build a deferred private body or automatically mask secrets.
 Keep this configuration in the application's existing API layer, not reducers/UI.
+
+The full users example uses the published AppEffect/createAppEffector and
+NavigateEffect with target/mode/replace. The application injects routes, router
+and location into createNavigationAdapter; custom AlertEffect handlers extend
+shared handlers through effecting. Its per-instance page-switcher bridge binds
+the existing store dispatch once, rejects use before binding, and awaits the
+public entrypoint. This synthetic bridge is not a production URL router,
+authorization guard or reset middleware.
+
+Router navigation defaults to push; replace selects router.replace. Document
+navigation accepts absolute or relative targets only when resolution against
+location.origin yields HTTP(S) and exactly matches a normalized allowlist URL.
+An absent/empty allowlist denies even same-origin; query/hash are significant.
+Malformed configuration URLs can throw during construction, and non-HTTP targets
+are rejected during execution. Paths, origin and allowlist are captured when
+constructing the adapter. Subsequent HTTP redirects are not validated.
+The shared store reporter observes execution failures, separately from API
+result actions. Await dispatch and inspect the resulting state/reporter rather
+than assuming a resolved Promise implies success. Effects in one commit run
+concurrently; the bridge uses explicit awaited dispatches for ordered entry.

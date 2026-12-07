@@ -31,7 +31,8 @@ The complete feature source is in src/features/users. Data operations use one
 shared generated-schema equivalent and a genuinely shared mapper. Each scenario
 has its own state/actions/reducer and colocated tests built with state factories.
 Store/context and common API/navigation handlers live outside the scenarios.
-Navigation is a controlled synthetic app adapter, not a library router recipe.
+Navigation uses the published createNavigationAdapter with an application-owned
+synthetic page-switcher bridge; it does not implement a production URL router.
 Creation success returns NavigateEffect; the app opens the list and invokes its
 public initialization action. List entry resets its query; a refresh LoadAction
 preserves it. Entering create resets its draft. No persistence is implemented.
@@ -69,3 +70,9 @@ request configuration examples: derived schema, provided/environment headers,
 remaining required inputs, both constructors and prepared-request hooks. They
 use fake transport; browser Origin guarantees and private auth bodies are outside
 these probes. The full source listing includes both files.
+
+checks/navigation.test.ts covers router/document modes, exact allowlist policy,
+relative targets, configuration snapshots, per-instance binding, awaited public
+entry, custom handlers and the shared error boundary. navigation.types.ts rejects
+old to fields, unknown named routes and invalid forwarded payloads. reporter.test.ts
+checks original Error/cause/context delivery to the published logger.error object.

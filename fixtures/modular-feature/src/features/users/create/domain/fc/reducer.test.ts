@@ -51,7 +51,7 @@ describe('createReducer', () => {
       assert.deepEqual(effects, [
         {
           type: 'NavigateEffect',
-          to: 'list',
+          target: 'list',
         },
       ]);
     });

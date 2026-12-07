@@ -89,3 +89,8 @@ stale-response protection or completion of unrelated dispatches.
 
 Report changed modules, actual dependency version/source, checks run and concrete
 incomplete work. A local reducer test cannot certify an unconnected application.
+
+For shared API/action/navigation composition and custom handlers, read
+[Application effects](references/application-effects.md).
+Use that extension when application composition is explicitly part of the task;
+ordinary feature work reuses the established application handlers.

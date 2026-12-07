@@ -675,3 +675,6 @@ not silently create a store. The original greeting check must still pass.
 An occupied Vite URL must stop the run, not reuse a server. Record real package
 versions/source and limitations alongside the results. Remove the probe from
 the final consumer result and recheck the empty connection and existing behavior.
+
+When extending the application with shared API/action/navigation effects and
+custom handlers, use [Application effects](application-effects.md). The empty connection remains valid.

@@ -20,9 +20,10 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 svelte 0.3.4; source skills ещё не выпущены, sync/archive отдельно.
 Текущая работа — [#131](https://github.com/antonsmolko/gost-spec/issues/131):
 [короткий план общих application effects](../../openspec/changes/use-shared-application-effects/proposal.md),
-план опубликован в [PR #137](https://github.com/antonsmolko/gost-spec/pull/137),
-реализация 0/4. Проверки реализации #130 записаны в её design; runtime #131
-пока не выполнен. Import policies #132, оформление #133 и выпуск #134 — отдельно.
+план [PR #137](https://github.com/antonsmolko/gost-spec/pull/137) доставлен main `a949007`.
+Реализация 4/4 общих AppEffect/navigation/reporter — [PR #138](https://github.com/antonsmolko/gost-spec/pull/138),
+на review. npm consumers, browser checks и независимые skill evaluations пройдены;
+[evidence #131](../../openspec/changes/use-shared-application-effects/design.md#implementation-evidence). Import policies #132, оформление #133 и выпуск #134 — отдельно.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
 доставлены [PR #118](https://github.com/antonsmolko/gost-spec/pull/118) в main `15c783a`; issue закрыта.
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):

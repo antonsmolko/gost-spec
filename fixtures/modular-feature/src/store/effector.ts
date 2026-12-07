@@ -1,16 +1,15 @@
 import {
   createApiClient,
-  createApiEffector,
+  createAppEffector,
   define,
   effecting,
   guard,
   type AppError,
   type ApiClientOptions,
+  type NavigationAdapter,
 } from '@gost-kit/common';
-import { enterList } from '../features/users/list/index.ts';
-import { enterCreate } from '../features/users/create/index.ts';
 import type { Paths } from '../shared/api/schema.ts';
-import type { NavigateEffect } from '../shared/navigation/contracts.ts';
+import type { Page } from '../shared/navigation/contracts.ts';
 import type { RootAction, RootEffect } from './contracts.ts';
 
 const mapErrors = (body: unknown): AppError[] => {
@@ -26,7 +25,9 @@ const mapErrors = (body: unknown): AppError[] => {
 };
 export const createRootEffector = (
   transport: typeof fetch,
+  navigation: NavigationAdapter<Page>,
   onFailure?: ApiClientOptions['onFailure'],
+  onAlert: (message: string) => void = (message) => console.info(message),
 ) => {
   const api = createApiClient<Paths>({
     baseUrl: 'https://api.example.invalid',
@@ -34,17 +35,13 @@ export const createRootEffector = (
     mapErrors,
     onFailure,
   });
-  const apiHandlers = createApiEffector<Paths, RootAction>(api);
-  // Synthetic application adapter. This is not a router/reset timing recipe.
-  const navigation = define.effector<RootAction, NavigateEffect>({
-    NavigateEffect: async ({ effect, dispatch }) => {
-      await dispatch('app/PageOpenedAction', { page: effect.to });
-      await dispatch(effect.to === 'list' ? enterList() : enterCreate());
-    },
+  const sharedHandlers = createAppEffector<Paths, RootAction, Page>({ api, navigation });
+  const customHandlers = define.effector<RootAction, Extract<RootEffect, { type: 'AlertEffect' }>>({
+    AlertEffect: async ({ effect }) => { onAlert(effect.message); },
   });
   return effecting<
     RootAction,
     RootEffect,
-    readonly [typeof apiHandlers, typeof navigation]
-  >(apiHandlers, navigation);
+    readonly [typeof sharedHandlers, typeof customHandlers]
+  >(sharedHandlers, customHandlers);
 };
