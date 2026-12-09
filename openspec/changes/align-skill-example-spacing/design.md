@@ -86,7 +86,7 @@ intentionally RED и не превращается в успех. Другие l
 ## Verification / Migration
 
 План доставлен [PR #141](https://github.com/antonsmolko/gost-spec/pull/141) в main
-`741bea176861ec1703ba7d58e6a8bcc4b8bdfa97`; реализация идёт отдельным implementation PR по issue #133. Проверяются:
+`741bea176861ec1703ba7d58e6a8bcc4b8bdfa97`; реализация оформлена [implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142) по issue #133. Проверяются:
 RED на реальных нарушениях → библиотечный fix → GREEN, второй fix без изменений;
 Svelte instance/module scripts и function bodies, TS/JS, соседние variable groups,
 comments/directives и CRLF. Текущий corpus — LF; по решению владельца три
@@ -212,8 +212,7 @@ CRLF, если такой input появится. Библиотечная ре�
 | [CRLF checkpoint](https://github.com/antonsmolko/gost-spec/issues/133#issuecomment-7563705625) и [#93](https://github.com/antonsmolko/gost-kit/issues/93) | Base TS/JS spacing fix смешивает CRLF/LF | Library config; synthetic matrix | Agreed deferred: owner requested separate gost-kit issue | Owner reply — private input, not a public basis; current corpus LF, three synthetic failures explicitly retained in audit report; Svelte CRLF passes |
 
 Carrier #133, prefix [gost-spec-133] сохраняется. Отдельный owner-requested
-follow-up оформлен #93 и записан в carrier, added issue и будущем implementation
-PR; он не меняет closure carrier, не разрешает release и не добавляет library
+follow-up оформлен #93 и записан в carrier, added issue и [implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142); он не меняет closure carrier, не разрешает release и не добавляет library
 code в этот outcome. Статус согласованного исключения относится только к known
 synthetic CRLF case; текущие LF source formatting/semantics checks обязательны.
 
@@ -248,7 +247,7 @@ fixture checks выполнялись повторно на изменённых
 
 Final whole-result independent review выполнен; две неточности документации
 исправлены. Links/representations сверены отдельно от runtime checks;
-delivery checkpoint завершается созданием implementation PR. [Воспроизводимый snapshot](verification.md)
+delivery checkpoint: [implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142) открыт для owner review. [Воспроизводимый snapshot](verification.md)
 остаётся внутренней документацией change, не новым formatter/CLI/runtime API.
 
 ## Implementation GitHub issue edits
@@ -273,7 +272,7 @@ basis; actionable sources — [#133](https://github.com/antonsmolko/gost-spec/is
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| Independent R1 — private input, not a public basis; [#133](https://github.com/antonsmolko/gost-spec/issues/133), [#93](https://github.com/antonsmolko/gost-kit/issues/93) | Carrier issue ошибочно названа implementation PR #133 | Design, body gost-kit #93 | Fixed | Указано «implementation PR по issue #133»; после создания добавляется реальная PR-ссылка |
+| Independent R1 — private input, not a public basis; [#133](https://github.com/antonsmolko/gost-spec/issues/133), [#93](https://github.com/antonsmolko/gost-kit/issues/93) | Carrier issue ошибочно названа implementation PR #133 | Design, body gost-kit #93 | Fixed | Указано «implementation PR по issue #133»; реальная PR-ссылка #142 добавлена |
 | Independent R2 — private input, not a public basis; [#133](https://github.com/antonsmolko/gost-spec/issues/133) | CLI timeout приписан CreateUserPage вместо block78 src/App.svelte | Design, PR description | Fixed | Исторический report с id78 сопоставлен inventory; исходный timeout сохранён, повторная reviewer-проверка App отдельно успешна |
 
 Reviewer независимо извлёк documented runner: RED exit1/541diagnostics/62blocks/
@@ -296,5 +295,5 @@ CLI на текущем src/App.svelte: issues/suggestions пусты, exit0; э
 исторический timeout. Открытых findings нет.
 
 Дополнительный GitHub edit: в #93 исправлены counterpart count76 и ошибочная
-метка implementation PR #133; фактическая implementation PR-ссылка добавляется
-при delivery. #133/#134 получают checkpoint3/3 и эту ссылку после создания PR.
+метка implementation PR #133; фактическая ссылка на [implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142) добавлена
+при delivery. #133/#134 обновлены: checkpoint3/3, canonical design9962e58 и PR142.

@@ -36,7 +36,8 @@ npm consumers, browser checks и независимые skill evaluations про
 Текущая работа — [#133](https://github.com/antonsmolko/gost-spec/issues/133):
 [план оформления examples](../../openspec/changes/align-skill-example-spacing/proposal.md),
 [PR #141](https://github.com/antonsmolko/gost-spec/pull/141) доставлен main `741bea`;
-реализация 3/3, итоговое независимое review завершено.
+реализация 3/3, итоговое независимое review завершено;
+[implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142) открыт для review.
 [Evidence](../../openspec/changes/align-skill-example-spacing/design.md#implementation-evidence):
 103 LF blocks, 76 fixture counterparts, spacing GREEN и idempotence;
 согласованный TS/JS CRLF follow-up — [gost-kit #93](https://github.com/antonsmolko/gost-kit/issues/93). Проверяются примеры четырёх skills по опубликованному spacing;
