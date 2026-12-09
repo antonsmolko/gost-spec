@@ -27,6 +27,7 @@ conditions and formatting are coupled to the component.
 ```svelte
 <script lang="ts">
   import type { CatalogInput, CatalogLabels } from './catalog.js';
+
   let { input, labels, onRefresh }: {
     input: CatalogInput; labels: CatalogLabels; onRefresh: () => void;
   } = $props();
@@ -134,10 +135,12 @@ describe('catalogPresenter', () => {
     ] as const) {
       test(`${status}, ${items.length} rows: ready display flags`, () => {
         const result = catalogPresenter({ input: input({ status, items }), labels });
+
         assert.deepEqual([result.isLoading, result.isError, result.isEmpty, result.isLoaded], flags);
       });
     }
   });
+
   describe('rows', () => {
     test('trims titles and uses the caller label for null and blank titles', () => {
       const { rows } = catalogPresenter({
@@ -179,13 +182,17 @@ describe('catalogPresenter', () => {
     ]) }));
     const context = Object.freeze({ ...labels });
     const result = catalogPresenter({ input: before, labels: context });
+
     assert.deepEqual(result, {
       isLoading: false, isError: false, isEmpty: false, isLoaded: true,
       errorMessage: 'Please retry',
       rows: [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Untitled' }, { id: 'c', title: 'Untitled' }],
     });
+
     assert.equal(before.items[0].title, ' Alpha ');
+
     assert.deepEqual(catalogPresenter({ input: before, labels: context }), result);
+
     assert.notEqual(result.rows, before.items);
   });
 });
@@ -199,6 +206,7 @@ describe('catalogPresenter', () => {
 <script lang="ts">
   import { catalogPresenter } from './catalog.presenter.js';
   import type { CatalogInput, CatalogLabels } from './catalog.js';
+
   let { input, labels, onRefresh }: {
     input: CatalogInput; labels: CatalogLabels; onRefresh: () => void;
   } = $props();

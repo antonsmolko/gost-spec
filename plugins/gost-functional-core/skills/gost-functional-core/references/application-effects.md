@@ -21,6 +21,7 @@ import type { StaffMember } from './contracts.js';
 
 // Existing synthetic API boundary: wire DTO is not the domain entity.
 type StaffDto = { staff_id: number; full_name: string };
+
 export type Paths = {
   '/staff': {
     get: {
@@ -121,6 +122,7 @@ export const createApplicationEffector = (dependencies: Dependencies, alerts: st
       alerts.push(effect.message);
     },
   });
+
   return effecting<
     AppAction,
     AppEffect,
@@ -176,6 +178,7 @@ export const createApplication = (dependencies: Dependencies) => {
       errors.push(error);
     },
   });
+
   return {
     readState: () => state,
     dispatch,
@@ -199,21 +202,29 @@ const navigation = createApplicationNavigation({
   router: { push: async () => {}, replace: async () => {} },
   location: { origin: 'https://app.example.invalid', assign: () => {}, replace: () => {} },
 });
+
 createAppEffector<Paths, AppAction, 'home'>({ api, navigation });
+
 createApiEffector<Paths, AppAction>(api); // API-only composition remains supported.
+
 // @ts-expect-error navigation is required for the full application composition
 createAppEffector<Paths, AppAction>({ api });
+
 // @ts-expect-error api is required even if navigation is present
 createAppEffector<Paths, AppAction, 'home'>({ navigation });
+
 const forwarded = { type: 'DispatchActionEffect', action: { action: 'root/SetThemeAction', payload: { theme: 'light' } } } satisfies DispatchActionEffect<AppAction>;
 const effect: AppEffect = forwarded;
+
 void effect;
+
 // @ts-expect-error unknown action path
 const invalidAction = { type: 'DispatchActionEffect', action: { action: 'root/MissingAction' } } satisfies DispatchActionEffect<AppAction>;
 // @ts-expect-error wrong payload
 const invalidPayload = { type: 'DispatchActionEffect', action: { action: 'root/SetThemeAction', payload: { theme: 42 } } } satisfies DispatchActionEffect<AppAction>;
 // @ts-expect-error unknown router target
 const invalidTarget = { type: 'NavigateEffect', target: 'missing' } satisfies NavigateEffect<'home'>;
+
 void [invalidAction, invalidPayload, invalidTarget];
 ```
 

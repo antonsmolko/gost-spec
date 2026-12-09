@@ -87,6 +87,7 @@ export default defineConfig({ plugins: [svelte()] });
 
 ```ts
 import { defineConfig } from '@playwright/test';
+
 export default defineConfig({
   testDir: './checks',
   testMatch: '**/*.pw.ts',
@@ -123,11 +124,13 @@ describe('pagePresenter', () => {
   describe('list', () => {
     test('selects the list page when it is current', () => {
       const { list } = pagePresenter({ page: 'list' });
+
       assert.equal(list, true);
     });
 
     test('clears the list flag when the create page is current', () => {
       const { list } = pagePresenter({ page: 'create' });
+
       assert.equal(list, false);
     });
   });
@@ -135,11 +138,13 @@ describe('pagePresenter', () => {
   describe('create', () => {
     test('selects the create page when it is current', () => {
       const { create } = pagePresenter({ page: 'create' });
+
       assert.equal(create, true);
     });
 
     test('clears the create flag when the list page is current', () => {
       const { create } = pagePresenter({ page: 'list' });
+
       assert.equal(create, false);
     });
   });
@@ -150,6 +155,7 @@ describe('pagePresenter', () => {
 
 ```ts
 import type { Page } from '../shared/navigation/contracts.ts';
+
 export type PageView = { list: boolean; create: boolean };
 export const pagePresenter = ({ page }: { page: Page }): PageView => ({
   list: page === 'list',
@@ -162,6 +168,7 @@ export const pagePresenter = ({ page }: { page: Page }): PageView => ({
 ```ts
 // Test/demo backend only. A real application supplies its existing transport.
 import type { UserDto } from './features/users/common/index.ts';
+
 export const createDemoTransport = (failure: boolean): typeof fetch => {
   let rows: UserDto[] = [
     {
@@ -173,6 +180,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
       full_name: 'Grace',
     },
   ];
+
   return async (input, init) => {
     const request = new Request(input, init);
     const reply = (body: unknown, status = 200) =>
@@ -180,6 +188,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
         status,
         headers: { 'content-type': 'application/json' },
       });
+
     if (failure)
       return reply(
         {
@@ -193,8 +202,10 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
         },
         403,
       );
+
     if (request.method === 'POST') {
       const body: unknown = await request.json();
+
       if (
         typeof body !== 'object' ||
         body === null ||
@@ -214,6 +225,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
           400,
         );
       }
+
       if (body.name === 'Taken') {
         return reply(
           {
@@ -233,13 +245,17 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
           400,
         );
       }
+
       const created = {
         user_id: String(rows.length + 1),
         full_name: body.name,
       };
+
       rows = [...rows, created];
+
       return reply(created);
     }
+
     return reply(rows);
   };
 };
@@ -249,6 +265,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
 
 ```ts
 import type { Components } from '../../../../../shared/api/schema.ts';
+
 export type UserDto = Components['schemas']['User'];
 ```
 
@@ -290,6 +307,7 @@ export { validateUser, validateUsers } from './data/validation/user.ts';
 ```ts
 import type { DispatchAction } from '@gost-kit/common';
 import type { RootAction } from '../../../../../store/contracts.ts';
+
 export const enterCreate = (): DispatchAction<RootAction> => ({
   action: 'registration/EnterAction',
 });
@@ -314,6 +332,7 @@ export const createUser = define.operation<Paths>()({
 ```ts
 import type { AppError } from '@gost-kit/common';
 import type { User } from '../../../common/index.ts';
+
 export type CreateAction =
   | { type: 'EnterAction' }
   | { type: 'NameChangedAction'; payload: { name: string } }
@@ -339,30 +358,43 @@ describe('createReducer', () => {
       scope: 'registration',
       type: 'SubmitAction',
     });
+
     test('sets loading without changing another scenario', () => {
       assert.equal(state['users-create'].status, 'loading');
+
       assert.equal(before['users-create'].status, 'idle');
+
       assert.equal(state['users-list'], before['users-list']);
     });
+
     test('describes request body and receiver actions', () => {
       const [effect] = effects;
+
       assert.ok(effect.type === 'ApiEffect');
+
       assert.equal(effect.operation.method, 'post');
+
       assert.deepEqual(effect.body, { name: 'Ada' });
+
       assert.ok(effect.onSuccess && effect.onError);
     });
   });
+
   describe('SubmitAction with blank name', () => {
     const { state, effects } = rootReducer(rootState(), {
       scope: 'registration',
       type: 'SubmitAction',
     });
+
     test('reports validation error without API', () => {
       assert.equal(state['users-create'].status, 'error');
+
       assert.equal(state['users-create'].errors[0].code, 'NAME_REQUIRED');
+
       assert.deepEqual(effects, []);
     });
   });
+
   describe('CreatedAction', () => {
     const { state, effects } = rootReducer(
       rootState({ 'users-create': createState({ status: 'loading' }) }),
@@ -372,9 +404,12 @@ describe('createReducer', () => {
         payload: { user: user() },
       },
     );
+
     test('stores domain result and describes app navigation', () => {
       assert.equal(state['users-create'].status, 'ready');
+
       assert.deepEqual(state['users-create'].created, user());
+
       assert.deepEqual(effects, [
         {
           type: 'NavigateEffect',
@@ -383,6 +418,7 @@ describe('createReducer', () => {
       ]);
     });
   });
+
   describe('FailedAction', () => {
     const errors = [
       {
@@ -399,9 +435,12 @@ describe('createReducer', () => {
         payload: { errors },
       },
     );
+
     test('stores API errors without navigation', () => {
       assert.equal(state['users-create'].status, 'error');
+
       assert.equal(state['users-create'].errors, errors);
+
       assert.deepEqual(effects, []);
     });
   });
@@ -432,6 +471,7 @@ export const createReducer = define.reducer<
   }),
   SubmitAction: ({ state }) => {
     const name = state.name.trim();
+
     if (!name)
       return {
         state: {
@@ -446,6 +486,7 @@ export const createReducer = define.reducer<
           ],
         },
       };
+
     return {
       state: {
         ...state,
@@ -588,6 +629,7 @@ describe('createPresenter', () => {
       formError: '',
       button: 'Saving',
     });
+
     assert.deepEqual(input, before);
   });
 
@@ -597,6 +639,7 @@ describe('createPresenter', () => {
     });
 
     assert.equal(failed, true);
+
     assert.equal(disabled, false);
   });
 });
@@ -623,7 +666,9 @@ describe('createPresenter validation paths', () => {
       ],
     });
     const { nameError, formError } = createPresenter({ input });
+
     assert.equal(nameError, 'Choose another name');
+
     assert.equal(formError, 'Check the form');
   });
 
@@ -639,7 +684,9 @@ describe('createPresenter validation paths', () => {
         ],
       }),
     });
+
     assert.equal(nameError, '');
+
     assert.equal(formError, '');
   });
 });
@@ -650,6 +697,7 @@ describe('createPresenter validation paths', () => {
 ```ts
 import { appErrors } from '@gost-kit/common';
 import type { CreateState } from '../../domain/fc/state.ts';
+
 export type CreateView = {
   name: string;
   disabled: boolean;
@@ -695,6 +743,7 @@ export { default as CreatePage } from './pages/CreatePage.svelte';
 ```ts
 import type { DispatchAction } from '@gost-kit/common';
 import type { RootAction } from '../../../../../store/contracts.ts';
+
 export const enterList = (): DispatchAction<RootAction> => ({
   action: 'directory/EnterAction',
 });
@@ -721,6 +770,7 @@ export const listUsers = define.operation<Paths>()({
 ```ts
 import type { AppError } from '@gost-kit/common';
 import type { User } from '../../../common/index.ts';
+
 export type ListAction =
   | { type: 'EnterAction' }
   | { type: 'LoadAction' }
@@ -753,13 +803,18 @@ describe('listReducer', () => {
         type: 'EnterAction',
       },
     );
+
     test('starts a fresh opening with loading and initial query', () => {
       assert.equal(state['users-list'].status, 'loading');
+
       assert.equal(state['users-list'].query, '');
+
       assert.deepEqual(state['users-list'].rows, []);
+
       assert.equal(effects.length, 1);
     });
   });
+
   describe('LoadAction', () => {
     const before = rootState({
       'users-list': listState({
@@ -771,26 +826,40 @@ describe('listReducer', () => {
       scope: 'directory',
       type: 'LoadAction',
     });
+
     test('sets loading and preserves query', () => {
       assert.equal(state['users-list'].status, 'loading');
+
       assert.equal(state['users-list'].query, 'Ada');
+
       assert.deepEqual(state['users-list'].rows, []);
     });
+
     test('describes API operation and result actions without execution', () => {
       assert.equal(effects.length, 1);
+
       const [effect] = effects;
+
       assert.ok(effect.type === 'ApiEffect');
+
       assert.equal(effect.operation.url, '/users');
+
       assert.equal(effect.operation.method, 'get');
+
       assert.ok(effect.onSuccess && effect.onError);
     });
+
     test('preserves input and neighbouring slices', () => {
       assert.equal(before['users-list'].status, 'idle');
+
       assert.equal(before['users-list'].rows.length, 1);
+
       assert.equal(state['users-create'], before['users-create']);
+
       assert.equal(state.preferences, before.preferences);
     });
   });
+
   describe('LoadedAction', () => {
     const { state, effects } = rootReducer(
       rootState({ 'users-list': listState({ status: 'loading' }) }),
@@ -800,12 +869,16 @@ describe('listReducer', () => {
         payload: { rows: [user()] },
       },
     );
+
     test('stores domain rows and returns no effects', () => {
       assert.equal(state['users-list'].status, 'ready');
+
       assert.deepEqual(state['users-list'].rows, [user()]);
+
       assert.deepEqual(effects, []);
     });
   });
+
   describe('FailedAction', () => {
     const errors = [
       {
@@ -822,8 +895,10 @@ describe('listReducer', () => {
         payload: { errors },
       },
     );
+
     test('stores errors unchanged', () => {
       assert.equal(state['users-list'].status, 'error');
+
       assert.equal(state['users-list'].errors, errors);
     });
   });
@@ -943,6 +1018,7 @@ import { describe, test } from 'node:test';
 import { listState } from '../../domain/fc/state.ts';
 import { user } from '../../../common/index.ts';
 import { usersPresenter } from './users.presenter.ts';
+
 const labels = {
   loading: 'Loading users',
   empty: 'No users',
@@ -1024,6 +1100,7 @@ describe('usersPresenter', () => {
       ],
     });
     const before = structuredClone(input);
+
     assert.deepEqual(
       usersPresenter({
         input,
@@ -1043,6 +1120,7 @@ describe('usersPresenter', () => {
         ],
       },
     );
+
     assert.deepEqual(input, before);
   });
 });
@@ -1053,6 +1131,7 @@ describe('usersPresenter', () => {
 ```ts
 import { appErrors } from '@gost-kit/common';
 import type { ListState } from '../../domain/fc/state.ts';
+
 export type UsersView = {
   query: string;
   loading: boolean;
@@ -1095,6 +1174,7 @@ export const usersPresenter = ({
       : empty
         ? labels.empty
         : '';
+
   return {
     query: input.query,
     loading,
@@ -1119,9 +1199,13 @@ import { mount } from 'svelte';
 import App from './App.svelte';
 import { ListPage } from './features/users/list/ui/index.ts';
 import { createDemoTransport } from './demo.ts';
+
 const target = document.getElementById('app');
+
 if (!target) throw new Error('Missing app target');
+
 const query = new URLSearchParams(location.search);
+
 if (query.has('missing-provider')) mount(ListPage, { target });
 else
   mount(App, {
@@ -1193,7 +1277,9 @@ export const createApplication = (
       errors.push(error);
     },
   });
+
   bridge.bind(dispatch);
+
   return {
     get state() {
       return state;
@@ -1211,6 +1297,7 @@ export const createApplication = (
 import { createContext } from 'svelte';
 import type { Store } from '@gost-kit/common';
 import type { RootAction, RootState } from './contracts.ts';
+
 export const [useStore, provideStore] = createContext<Store<RootState, RootAction>>();
 ```
 
@@ -1275,7 +1362,9 @@ export const createApplicationStore = (
     effector: createRootEffector(transport, navigation),
     onError,
   });
+
   bridge.bind(store.dispatch);
+
   return store;
 };
 ```
@@ -1299,6 +1388,7 @@ import type { RootAction, RootEffect } from './contracts.ts';
 
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
+
   return body.errors.filter(
     (item): item is AppError =>
       guard.record(item) &&
@@ -1324,6 +1414,7 @@ export const createRootEffector = (
   const customHandlers = define.effector<RootAction, Extract<RootEffect, { type: 'AlertEffect' }>>({
     AlertEffect: async ({ effect }) => { onAlert(effect.message); },
   });
+
   return effecting<
     RootAction,
     RootEffect,
@@ -1400,10 +1491,14 @@ export const rootState = define.state<RootState>((options = {}) => ({
   import { ListPage } from './features/users/list/ui/index.ts';
   import { CreatePage } from './features/users/create/ui/index.ts';
   import { pagePresenter } from './app/page.presenter.ts';
+
   const { transport }: { transport: typeof fetch } = $props();
   const store = createApplicationStore((input, init) => transport(input, init));
+
   provideStore(store);
+
   const view = $derived(pagePresenter({ page: store.state.navigation.page }));
+
   onMount(() => {
     void store.dispatch('app/NavigateAction', { to: 'list' });
   });
@@ -1426,10 +1521,12 @@ export const rootState = define.state<RootState>((options = {}) => ({
 <script lang="ts">
   import { useStore } from '../../../../../store/index.ts';
   import { createPresenter } from './create.presenter.ts';
+
   const store = useStore();
   const view = $derived(createPresenter({ input: store.state['users-create'] }));
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
+
     void store.dispatch('registration/SubmitAction');
   };
 </script>
@@ -1469,6 +1566,7 @@ export const rootState = define.state<RootState>((options = {}) => ({
 <script lang="ts">
   import { useStore } from '../../../../../store/index.ts';
   import { usersPresenter } from './users.presenter.ts';
+
   const store = useStore();
   const labels = {
     loading: 'Loading users',
@@ -1529,6 +1627,7 @@ createApiEffect(createUser, {
     path: [],
   },
 });
+
 createApiEffect(listUsers, {
   defaultError: {
     code: 'FAILED',
@@ -1538,12 +1637,14 @@ createApiEffect(listUsers, {
   onSuccess: (rows) => {
     // @ts-expect-error mapped domain data does not expose wire fields
     rows[0].user_id;
+
     return {
       action: 'directory/LoadedAction',
       payload: { rows },
     } satisfies DispatchAction<RootAction>;
   },
 });
+
 // @ts-expect-error namespace and action membership are checked
 const invalid: RootAction = {
   scope: 'directory',
@@ -1555,6 +1656,7 @@ const invalid: RootAction = {
     },
   },
 };
+
 void invalid;
 ```
 
@@ -1573,11 +1675,13 @@ const files = new Map<string, string>();
 const read = (directory: string) => {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const name = path.join(directory, entry.name);
+
     if (entry.isDirectory()) read(name);
     else if (/\.(ts|svelte)$/.test(name) && !name.endsWith('.test.ts'))
       files.set(name, readFileSync(name, 'utf8'));
   }
 };
+
 read(root);
 
 const audit = (sources: Map<string, string>) => {
@@ -1585,6 +1689,7 @@ const audit = (sources: Map<string, string>) => {
   const graph = new Map<string, string[]>();
   const scenario = (name: string) =>
     name.match(/\/features\/users\/(list|create|update)\//)?.[1];
+
   for (const [name, source] of sources) {
     const text = name.endsWith('.svelte')
       ? [...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
@@ -1593,6 +1698,7 @@ const audit = (sources: Map<string, string>) => {
       : source;
     const ast = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
     const runtime: string[] = [];
+
     for (const statement of ast.statements) {
       if (
         !(ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) ||
@@ -1600,23 +1706,35 @@ const audit = (sources: Map<string, string>) => {
         !ts.isStringLiteral(statement.moduleSpecifier)
       )
         continue;
+
       const specifier = statement.moduleSpecifier.text;
+
       if (specifier.startsWith('@gost-kit/') && specifier.split('/').length > 2)
         errors.push(`${name}: private package import`);
+
       if (!specifier.startsWith('.')) continue;
+
       const target = path.resolve(path.dirname(name), specifier);
+
       if (!sources.has(target)) errors.push(`${name}: missing ${specifier}`);
+
       const from = scenario(name),
         to = scenario(target);
+
       if (from && to && from !== to) errors.push(`${name}: peer scenario import`);
+
       if (name.includes('/users/common/') && to)
         errors.push(`${name}: common depends on scenario`);
+
       if (name.includes('/domain/entities/') && /\/(data|fc)\//.test(target))
         errors.push(`${name}: entity dependency`);
+
       if (name.includes('/data/api/') && target.includes('/domain/fc/'))
         errors.push(`${name}: API depends on FC`);
+
       if (name.includes('/ui/') && target.includes('/data/api/'))
         errors.push(`${name}: UI depends on API operation`);
+
       const clause = ts.isImportDeclaration(statement)
         ? statement.importClause
         : undefined;
@@ -1629,48 +1747,65 @@ const audit = (sources: Map<string, string>) => {
             ts.isNamedImports(bindings) &&
             bindings.elements.length > 0 &&
             bindings.elements.every((x) => x.isTypeOnly));
+
       if (!onlyTypes) runtime.push(target);
     }
     graph.set(name, runtime);
   }
+
   const done = new Set<string>(),
     active = new Set<string>();
   const visit = (name: string) => {
     if (active.has(name)) {
       errors.push(`${name}: runtime cycle`);
+
       return;
     }
+
     if (done.has(name)) return;
     active.add(name);
     for (const next of graph.get(name) ?? []) visit(next);
     active.delete(name);
+
     done.add(name);
   };
+
   for (const name of graph.keys()) visit(name);
+
   return errors;
 };
 
 test('concrete source imports respect scenario/API/domain boundaries without runtime cycles', () => {
   assert.deepEqual(audit(files), []);
 });
+
 test('audit detects a type-only common-to-scenario leak', () => {
   const broken = new Map(files);
+
   broken.set(
     path.join(root, 'features/users/common/leak.ts'),
     "import type { ListState } from '../list/index.ts';",
   );
+
   assert.match(audit(broken).join('\n'), /common depends on scenario/);
 });
+
 test('audit detects peer imports and runtime cycles', () => {
   const broken = new Map(files);
+
   broken.set(
     path.join(root, 'features/users/list/leak.ts'),
     "import { createState } from '../create/index.ts';",
   );
+
   broken.set(path.join(root, 'shared/a.ts'), "import './b.ts';");
+
   broken.set(path.join(root, 'shared/b.ts'), "import './a.ts';");
+
   const errors = audit(broken).join('\n');
+
   assert.match(errors, /peer scenario import/);
+
   assert.match(errors, /runtime cycle/);
 });
 ```
@@ -1693,14 +1828,18 @@ test('create maps DTO, navigates through app and list fetches fresh rows', async
   const calls: string[] = [];
   const app = createApplication(async (request) => {
     const req = new Request(request);
+
     calls.push(req.method);
+
     if (req.method === 'POST') {
       assert.deepEqual(await req.json(), { name: 'Ada' });
+
       return response({
         user_id: '1',
         full_name: 'Ada',
       });
     }
+
     return response([
       {
         user_id: '1',
@@ -1708,19 +1847,28 @@ test('create maps DTO, navigates through app and list fetches fresh rows', async
       },
     ]);
   });
+
   await app.dispatch('app/NavigateAction', { to: 'create' });
+
   await app.dispatch('registration/NameChangedAction', { name: 'Ada' });
+
   await app.dispatch('registration/SubmitAction');
+
   assert.deepEqual(calls, ['POST', 'GET']);
+
   assert.equal(app.state.navigation.page, 'list');
+
   assert.equal(app.state['users-list'].status, 'ready');
+
   assert.deepEqual(app.state['users-list'].rows, [
     {
       id: '1',
       name: 'Ada',
     },
   ]);
+
   assert.equal(app.state.preferences.theme, 'dark');
+
   assert.deepEqual(app.errors, []);
 });
 
@@ -1754,10 +1902,15 @@ for (const sample of [
 ]) {
   test(sample.name + ' becomes error state without success', async () => {
     const app = createApplication(async () => response(sample.body, sample.status));
+
     await app.dispatch('directory/LoadAction');
+
     assert.equal(app.state['users-list'].status, 'error');
+
     assert.equal(app.state['users-list'].errors[0].code, sample.code);
+
     assert.deepEqual(app.state['users-list'].rows, []);
+
     assert.deepEqual(app.errors, []);
   });
 }
@@ -1766,28 +1919,43 @@ test('network failure uses the configured fallback', async () => {
   const app = createApplication(async () => {
     throw new Error('offline');
   });
+
   await app.dispatch('registration/NameChangedAction', { name: 'Ada' });
+
   await app.dispatch('registration/SubmitAction');
+
   assert.equal(app.state['users-create'].status, 'error');
+
   assert.equal(app.state['users-create'].errors[0].code, 'CREATE_FAILED');
+
   assert.equal(app.state.navigation.page, 'list');
 });
 
 test('both dispatch forms feed payload to reducers and invalid paths report without changing state', async () => {
   const app = createApplication(async () => response([]));
+
   await app.dispatch('directory/QueryChangedAction', { query: 'Ada' });
+
   assert.equal(app.state['users-list'].query, 'Ada');
+
   await app.dispatch({
     action: 'directory/QueryChangedAction',
     payload: { query: 'Grace' },
   });
+
   assert.equal(app.state['users-list'].query, 'Grace');
+
   const before = app.state;
+
   // Simulate untyped external input at the runtime boundary, not ordinary application code.
   await Reflect.apply(app.dispatch, undefined, ['invalid-path']);
+
   assert.equal(app.state, before);
+
   assert.equal(app.errors.length, 1);
+
   assert.ok(typeof app.errors[0] === 'object' && app.errors[0] !== null);
+
   assert.ok('kind' in app.errors[0] && app.errors[0].kind === 'dispatch');
 });
 
@@ -1805,8 +1973,11 @@ test('response validation preserves field paths and does not notify the client o
       observed.push(failure);
     },
   );
+
   await app.dispatch('directory/LoadAction');
+
   assert.equal(app.state['users-list'].status, 'error');
+
   assert.deepEqual(app.state['users-list'].errors, [
     {
       code: 'INVALID_FULL_NAME',
@@ -1814,8 +1985,11 @@ test('response validation preserves field paths and does not notify the client o
       path: ['0', 'full_name'],
     },
   ]);
+
   assert.deepEqual(app.state['users-list'].rows, []);
+
   assert.deepEqual(observed, []);
+
   assert.deepEqual(app.errors, []);
 });
 
@@ -1834,6 +2008,7 @@ test('client observer sees mapped HTTP errors once while the scenario is still l
     phase: string;
   }[] = [];
   let app: ReturnType<typeof createApplication>;
+
   app = createApplication(
     async () =>
       response(
@@ -1858,8 +2033,11 @@ test('client observer sees mapped HTTP errors once while the scenario is still l
       });
     },
   );
+
   await app.dispatch('registration/NameChangedAction', { name: 'Ada' });
+
   await app.dispatch('registration/SubmitAction');
+
   assert.deepEqual(observed, [
     {
       kind: 'http',
@@ -1868,9 +2046,13 @@ test('client observer sees mapped HTTP errors once while the scenario is still l
       phase: 'loading',
     },
   ]);
+
   assert.equal(app.state['users-create'].status, 'error');
+
   assert.deepEqual(app.state['users-create'].errors, errors);
+
   assert.equal(app.state.navigation.page, 'list');
+
   assert.deepEqual(app.errors, []);
 });
 
@@ -1881,12 +2063,19 @@ test('invalid creation response keeps its path and prevents success navigation',
       full_name: false,
     }),
   );
+
   await app.dispatch('app/NavigateAction', { to: 'create' });
+
   await app.dispatch('registration/NameChangedAction', { name: 'Ada' });
+
   await app.dispatch('registration/SubmitAction');
+
   assert.equal(app.state.navigation.page, 'create');
+
   assert.equal(app.state['users-create'].status, 'error');
+
   assert.deepEqual(app.state['users-create'].errors[0].path, ['full_name']);
+
   assert.equal(app.state['users-create'].errors[0].code, 'INVALID_FULL_NAME');
 });
 ```
@@ -1912,38 +2101,48 @@ const parseBlocks = (source: string) => {
   const blocks = new Map<string, string>();
   let filename = '',
     body: string[] | undefined;
+
   for (const line of source.split('\n')) {
     const heading = line.match(/^### `([^`]+)`$/);
+
     if (!body && heading) filename = heading[1];
+
     if (/^```/.test(line)) {
       if (body) {
         assert.ok(
           filename && !blocks.has(filename),
           `missing/duplicate source path ${filename}`,
         );
+
         blocks.set(filename, body.join('\n'));
+
         body = undefined;
       } else body = [];
     } else if (body) body.push(line);
   }
   assert.ok(blocks.size > 0, 'no complete source blocks');
+
   return blocks;
 };
 
 const verifyListing = (directory: string, source: string) => {
   const blocks = parseBlocks(source);
+
   for (const [filename, text] of blocks) {
     const target = path.resolve(directory, filename);
+
     assert.ok(
       !path.relative(directory, target).startsWith('..'),
       'source path leaves consumer',
     );
+
     assert.equal(
       text.trimEnd(),
       readFileSync(target, 'utf8').trimEnd(),
       `${filename} differs from recipe`,
     );
   }
+
   const requireBlock = (filename: string) => {
     if (filename.startsWith('checks/') && filename.endsWith('.ts')) {
       assert.match(
@@ -1959,11 +2158,14 @@ const verifyListing = (directory: string, source: string) => {
       withFileTypes: true,
     })) {
       const filename = path.posix.join(relativeDirectory, entry.name);
+
       if (entry.isDirectory()) verify(filename);
       else if (/\.(ts|svelte|json|html)$/.test(filename)) requireBlock(filename);
     }
   };
+
   verify('src');
+
   verify('checks');
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (
@@ -1978,6 +2180,7 @@ const verifyListing = (directory: string, source: string) => {
 
 const source = () =>
   readFileSync(process.env.GOST_FEATURE_EXAMPLE ?? 'users-example.md', 'utf8');
+
 test('every complete source block matches and covers the checked consumer files', () => {
   verifyListing(process.cwd(), source());
 });
@@ -2001,20 +2204,28 @@ for (const scenario of [
 ]) {
   test(`parity rejects ${scenario.filename}`, (t) => {
     const directory = mkdtempSync(path.join(tmpdir(), 'gost-listing-gate-'));
+
     t.after(() =>
       rmSync(directory, {
         recursive: true,
         force: true,
       }),
     );
+
     let listing = source();
+
     for (const filename of parseBlocks(listing).keys()) {
       const target = path.join(directory, filename);
+
       mkdirSync(path.dirname(target), { recursive: true });
+
       copyFileSync(path.resolve(filename), target);
     }
+
     const content = 'export const unused = true;';
+
     writeFileSync(path.join(directory, scenario.filename), content);
+
     if (scenario.listed)
       listing += '\n### `' + scenario.filename + '`\n\n```ts\n' + content + '\n```\n';
     assert.throws(() => verifyListing(directory, listing), scenario.diagnostic);
@@ -2029,43 +2240,63 @@ import { expect, test } from '@playwright/test';
 
 test('list reacts to intent changes and shows mapped rows', async ({ page }) => {
   await page.goto('/');
+
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+
   await expect(page.getByTestId('user-row')).toHaveText(['Ada', 'Grace']);
+
   await page.getByLabel('Search').fill('Grace');
+
   await expect(page.getByTestId('user-row')).toHaveText(['Grace']);
+
   await page.getByLabel('Search').fill('missing');
+
   await expect(page.getByText('No users')).toBeVisible();
 });
 
 test('creation follows app navigation and opens a fresh list', async ({ page }) => {
   await page.goto('/');
+
   await expect(page.getByTestId('user-row')).toHaveCount(2);
+
   await page.getByLabel('Search').fill('Grace');
+
   await page
     .getByRole('button', {
       name: 'Create user',
       exact: true,
     })
     .click();
+
   await expect(page.getByRole('heading', { name: 'New user' })).toBeVisible();
+
   await page.getByRole('button', { name: 'Save user' }).click();
+
   await expect(page.getByRole('alert')).toHaveText('Name is required');
+
   await page.getByLabel('Name', { exact: true }).fill('Linus');
+
   await page.getByRole('button', { name: 'Save user' }).click();
+
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+
   await expect(page.getByLabel('Search')).toHaveValue('');
+
   await expect(page.getByTestId('user-row')).toHaveText(['Ada', 'Grace', 'Linus']);
+
   await page
     .getByRole('button', {
       name: 'Create user',
       exact: true,
     })
     .click();
+
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('');
 });
 
 test('API failure renders the error state', async ({ page }) => {
   await page.goto('/?failure=http');
+
   await expect(page.getByRole('alert')).toHaveText('Demo denied');
 });
 
@@ -2073,22 +2304,30 @@ test('missing provider reports context failure without constructing a fallback',
   page,
 }) => {
   const error = page.waitForEvent('pageerror');
+
   await page.goto('/?missing-provider');
+
   expect((await error).message).toMatch(/missing_context|Context was not set/);
 });
 
 test('field and form errors render independently', async ({ page }) => {
   await page.goto('/');
+
   await page
     .getByRole('button', {
       name: 'Create user',
       exact: true,
     })
     .click();
+
   await page.getByLabel('Name', { exact: true }).fill('Taken');
+
   await page.getByRole('button', { name: 'Save user' }).click();
+
   await expect(page.getByTestId('name-error')).toHaveText('Choose another name');
+
   await expect(page.getByTestId('form-error')).toHaveText('Check the form');
+
   await expect(page.getByRole('heading', { name: 'New user' })).toBeVisible();
 });
 ```
@@ -2099,17 +2338,23 @@ test('field and form errors render independently', async ({ page }) => {
 // Compile-only public dispatch contract; no widening or manual path registry.
 import type { Dispatch, DispatchAction, ScopedActions } from '@gost-kit/common';
 import type { RootAction } from '../src/store/contracts.ts';
+
 const check = (dispatch: Dispatch<RootAction>) => {
   void dispatch('directory/QueryChangedAction', { query: 'Ada' });
+
   void dispatch({
     action: 'registration/NameChangedAction',
     payload: { name: 'Ada' },
   });
+
   void dispatch('directory/LoadAction');
+
   // @ts-expect-error required payload is missing
   void dispatch('directory/QueryChangedAction');
+
   // @ts-expect-error wrong payload for this namespace/action
   void dispatch('directory/QueryChangedAction', { name: 'Ada' });
+
   // @ts-expect-error namespace and action are correlated
   void dispatch('directory/CreatedAction', {
     user: {
@@ -2117,40 +2362,53 @@ const check = (dispatch: Dispatch<RootAction>) => {
       name: 'Ada',
     },
   });
+
   void dispatch({
     // @ts-expect-error old flattened dispatch is not accepted
     scope: 'directory',
     type: 'LoadAction',
   });
+
   // @ts-expect-error object form also requires the declared payload
   void dispatch({ action: 'registration/NameChangedAction' });
 };
+
 type Extra = ScopedActions<{
   root:
     | { type: 'CountAction'; payload: number }
     | { type: 'RowsAction'; payload: string[] }
     | { type: 'OptionsAction'; payload: { query?: string } };
 }>;
+
 const payloadForms = (dispatch: Dispatch<Extra>) => {
   void dispatch('root/CountAction', 3);
+
   void dispatch({
     action: 'root/RowsAction',
     payload: ['one'],
   });
+
   void dispatch('root/OptionsAction');
+
   void dispatch({ action: 'root/OptionsAction' });
+
   // @ts-expect-error root namespace must be explicit
   void dispatch('CountAction', 3);
+
   // @ts-expect-error primitive payload must retain its type
   void dispatch('root/CountAction', 'three');
+
   // @ts-expect-error array payload cannot be replaced by an object
   const invalid: DispatchAction<Extra> = {
     action: 'root/RowsAction',
     payload: {},
   };
+
   void invalid;
 };
+
 void check;
+
 void payloadForms;
 ```
 
@@ -2168,9 +2426,12 @@ describe('user response validation', () => {
       user_id: '1',
       full_name: '',
     };
+
     assert.deepEqual(validateUser(dto), []);
+
     assert.deepEqual(validateUsers([dto]), []);
   });
+
   test('rejects a non-object at its supplied path', () => {
     assert.deepEqual(validateUser(null, ['0']), [
       {
@@ -2180,6 +2441,7 @@ describe('user response validation', () => {
       },
     ]);
   });
+
   test('returns all invalid fields with string collection indices', () => {
     assert.deepEqual(
       validateUsers([
@@ -2206,6 +2468,7 @@ describe('user response validation', () => {
       ],
     );
   });
+
   test('rejects a non-array collection at the root', () => {
     assert.deepEqual(validateUsers({ users: [] }), [
       {
@@ -2237,7 +2500,9 @@ export const validateUser = (
       }),
     ];
   }
+
   const errors: AppError[] = [];
+
   if (!guard.string(value.user_id)) {
     errors.push(
       appError({
@@ -2247,6 +2512,7 @@ export const validateUser = (
       }),
     );
   }
+
   if (!guard.string(value.full_name)) {
     errors.push(
       appError({
@@ -2256,6 +2522,7 @@ export const validateUser = (
       }),
     );
   }
+
   return errors;
 };
 
@@ -2269,6 +2536,7 @@ export const validateUsers = (value: unknown): AppError[] => {
       }),
     ];
   }
+
   return value.flatMap((item, index) => validateUser(item, [String(index)]));
 };
 ```
@@ -2308,10 +2576,12 @@ const mapperOnly = define.operation<Paths>()({
   url: '/users',
   response: responsePipeline.map((rows: UserDto[]) => rows.map(mapUser)),
 });
+
 type Action =
   | { type: 'ReceivedAction'; payload: { rows: UserDto[] | User[] } }
   | { type: 'FailedAction'; payload: { errors: AppError[] } };
 type Effect = ApiEffect<Paths, Action>;
+
 const defaultError = {
   code: 'LOAD_FAILED',
   message: 'Could not load',
@@ -2371,6 +2641,7 @@ const modes: { name: string; effect: Effect; expected: UserDto[] | User[] }[] =
       ],
     },
   ];
+
 for (const { name, effect, expected } of modes) {
   test(name, async () => {
     const actions: unknown[] = [];
@@ -2384,12 +2655,14 @@ for (const { name, effect, expected } of modes) {
           },
         ]),
     });
+
     await createApiEffector<Paths, Action>(api).ApiEffect({
       effect,
       dispatch: async (...args) => {
         actions.push(args[0]);
       },
     });
+
     assert.deepEqual(actions, [
       {
         action: 'root/ReceivedAction',
@@ -2470,34 +2743,43 @@ export const makePublish = () =>
   });
 // The derived schema and action union are also the root handler/effect inputs.
 const example: ApiEffect<AppPaths, Action> = makePublish();
+
 void example;
 
 // Compiled constraints; these calls do not execute in runtime probes.
 const types = () => {
   const api = createConfigured({});
+
   createConfigured({
     // @ts-expect-error configured headers belong to config, not client options
     headers: { 'X-Extra': 'lost' },
   });
+
   void api.request('post', '/reports/{id}', input);
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error the unrelated required header is not supplied by config
     params: { path: { id: 'one' } },
     body: input.body,
   });
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error path remains required
     params: { header: input.params.header },
     body: input.body,
   });
+
   // @ts-expect-error body remains required
   void api.request('post', '/reports/{id}', { params: input.params });
+
   // @ts-expect-error plain clients retain Origin and X-CSRF requirements
   void createPlain({}).request('post', '/reports/{id}', input);
+
   const incompatible = define.config<Paths>()({
     headers: { 'X-CSRF': '2' },
     environmentHeaders: { post: ['Origin'] },
   });
+
   // Configuration accepts the string; it does not make X-CSRF optional.
   void createApiClient(incompatible, {
     baseUrl: 'https://api.example.invalid',
@@ -2507,21 +2789,25 @@ const types = () => {
     // @ts-expect-error an incompatible configured value does not satisfy the header
     input,
   );
+
   createApiEffect(publish, {
     // @ts-expect-error effects retain required request headers
     params: { path: { id: 'one' } },
     body: input.body,
     defaultError: { code: 'FAILED', message: 'failed', path: [] },
   });
+
   createConfigured({
     // @ts-expect-error request hooks must be synchronous
     onRequest: async () => {},
   });
+
   createPlain({
     // @ts-expect-error a hook cannot return a replacement Request
     onRequest: () => new Request('https://api.example.invalid'),
   });
 };
+
 void types;
 ```
 
@@ -2548,15 +2834,22 @@ for (const configured of [true, false]) {
       let observedRequest: Request | undefined;
       const transport = async (request: Request) => {
         events.push('fetch');
+
         assert.equal(request, observedRequest);
+
         assert.equal(request.headers.get('X-Request-Id'), 'request-1');
+
         assert.equal(request.headers.get('X-CSRF'), '1');
+
         assert.equal(
           request.headers.get('Origin'),
           configured ? null : 'https://app.example.invalid',
         );
+
         assert.equal(request.url, 'https://api.example.invalid/reports/one');
+
         assert.deepEqual(await request.json(), input.body);
+
         return Response.json(true);
       };
       const controller = new AbortController();
@@ -2568,9 +2861,13 @@ for (const configured of [true, false]) {
           : transport,
         onRequest: ({ request }: { request: Request }): undefined => {
           events.push('hook');
+
           observedRequest = request;
+
           assert.equal(request.signal.aborted, false);
+
           assert.equal(request.headers.get('Idempotency-Key'), 'attempt-1');
+
           request.headers.set('X-Request-Id', 'request-1');
         },
       };
@@ -2595,9 +2892,13 @@ for (const configured of [true, false]) {
               },
             },
           });
+
       assert.deepEqual(result, { type: 'ok', data: true });
+
       assert.deepEqual(events, ['hook', 'fetch']);
+
       controller.abort();
+
       assert.equal(observedRequest?.signal.aborted, true);
     });
   }
@@ -2606,10 +2907,13 @@ for (const configured of [true, false]) {
       let sent = 0;
       const observed: ApiFailure[] = [];
       const controller = new AbortController();
+
       if (aborted) controller.abort();
+
       const api = (configured ? createConfigured : createPlain)({
         fetch: async () => {
           sent++;
+
           return Response.json(true);
         },
         onRequest: () => {
@@ -2629,9 +2933,13 @@ for (const configured of [true, false]) {
         },
         signal: controller.signal,
       });
+
       assert.equal(sent, 0);
+
       assert.ok(result.type === 'error');
+
       assert.equal(result.error.kind, aborted ? 'aborted' : 'network');
+
       assert.deepEqual(observed, [result.error]);
     });
   }
@@ -2639,12 +2947,14 @@ for (const configured of [true, false]) {
 test('configured operation uses derived schema through the real API handler', async () => {
   const actions: unknown[] = [];
   const api = createConfigured({ fetch: async () => Response.json(true) });
+
   await createApiEffector<AppPaths, Action>(api).ApiEffect({
     effect: makePublish(),
     dispatch: async (...args) => {
       actions.push(args[0]);
     },
   });
+
   assert.deepEqual(actions, [
     { action: 'root/PublishedAction', payload: { published: true } },
   ]);
@@ -2672,15 +2982,20 @@ const environment = (origin = 'https://app.example.invalid') => {
     push: async (path: string) => { calls.push(['push', path]); },
     replace: async (path: string) => { calls.push(['router-replace', path]); },
   };
+
   return { calls, location, router };
 };
 
 test('router defaults to push and replace selects replace', async () => {
   const env = environment();
   const navigation = createApplicationNavigation(env.router, env.location);
+
   await navigation({ type: 'NavigateEffect', target: 'list' });
+
   await navigation({ type: 'NavigateEffect', mode: 'router', target: 'create', replace: true });
+
   assert.deepEqual(env.calls, [['push', '/users'], ['router-replace', '/users/create']]);
+
   // Untyped external input exercises the runtime guard, not normal typed usage.
   await assert.rejects(Reflect.apply(navigation, undefined, [{ type: 'NavigateEffect', target: 'missing' }]), /Unknown navigation target/);
 });
@@ -2688,8 +3003,11 @@ test('router defaults to push and replace selects replace', async () => {
 test('document resolves relative and absolute targets before exact allowlist matching', async () => {
   const env = environment();
   const navigation = createApplicationNavigation(env.router, env.location, ['/api/auth/login?next=users#start']);
+
   await navigation({ type: 'NavigateEffect', mode: 'document', target: '/api/auth/login?next=users#start' });
+
   await navigation({ type: 'NavigateEffect', mode: 'document', target: 'https://app.example.invalid/api/auth/login?next=users#start', replace: true });
+
   assert.deepEqual(env.calls, [
     ['assign', 'https://app.example.invalid/api/auth/login?next=users#start'],
     ['document-replace', 'https://app.example.invalid/api/auth/login?next=users#start'],
@@ -2704,15 +3022,20 @@ test('omitted and empty allowlists deny same-origin; invalid schemes and malform
   for (const allowed of [undefined, []]) {
     const env = environment();
     const navigation = createApplicationNavigation(env.router, env.location, allowed);
+
     await assert.rejects(async () => navigation({ type: 'NavigateEffect', mode: 'document', target: '/users' }));
+
     assert.deepEqual(env.calls, []);
   }
+
   const env = environment();
   const navigation = createApplicationNavigation(env.router, env.location, ['javascript:alert(1)', 'ftp://example.invalid/file']);
+
   for (const target of ['javascript:alert(1)', 'ftp://example.invalid/file', 'https://[']) {
     await assert.rejects(async () => navigation({ type: 'NavigateEffect', mode: 'document', target }));
   }
   assert.deepEqual(env.calls, []);
+
   assert.throws(() => createApplicationNavigation(env.router, env.location, ['https://[']));
 });
 
@@ -2721,35 +3044,59 @@ test('adapter captures route paths, origin and normalized allowlist at construct
   const routes = { home: { path: '/first' } };
   const allowedDocumentUrls = ['/permitted'];
   const navigation = createNavigationAdapter({ ...env, routes, allowedDocumentUrls });
+
   routes.home.path = '/later';
+
   env.location.origin = 'https://other.invalid';
+
   allowedDocumentUrls.push('/new');
+
   await navigation({ type: 'NavigateEffect', target: 'home' });
+
   await navigation({ type: 'NavigateEffect', mode: 'document', target: '/permitted' });
+
   await assert.rejects(async () => navigation({ type: 'NavigateEffect', mode: 'document', target: '/new' }));
+
   assert.deepEqual(env.calls, [['push', '/first'], ['assign', 'https://app.example.invalid/permitted']]);
 });
 
 test('per-instance bridge refuses calls before binding and awaits public list initialization', async () => {
   const bridge = createPageRouter();
+
   await assert.rejects(bridge.router.push('/users'), /not bound/);
+
   const calls: unknown[] = [];
   let release!: () => void;
   const gate = new Promise<void>((resolve) => { release = resolve; });
-  bridge.bind(async (...args) => { calls.push(args); if (calls.length === 2) await gate; });
+
+  bridge.bind(async (...args) => { calls.push(args);
+
+ if (calls.length === 2) await gate; });
+
   let complete = false;
   const pending = bridge.router.replace('/users').then(() => { complete = true; });
+
   await new Promise((resolve) => setImmediate(resolve));
+
   assert.deepEqual(calls, [
     ['app/PageOpenedAction', { page: 'list' }],
     [{ action: 'directory/EnterAction' }],
   ]);
+
   assert.equal(complete, false);
-  release(); await pending;
+
+  release();
+
+ await pending;
+
   assert.equal(complete, true);
+
   assert.throws(() => bridge.bind(async () => {}), /already bound/);
+
   await assert.rejects(bridge.router.push('/unknown'), /Unknown page path/);
+
   const other = createPageRouter();
+
   await assert.rejects(other.router.push('/users'), /not bound/);
 });
 
@@ -2760,23 +3107,35 @@ test('shared app effector executes custom alerts and forwarded actions and repor
   const alerts: string[] = [], failures: unknown[] = [];
   const effector = createRootEffector(async () => Response.json([]), navigation, undefined, (message) => alerts.push(message));
   const actions: unknown[] = [];
+
   await effector({ type: 'AlertEffect', message: 'Saved' }, async (...args) => { actions.push(args); });
+
   await effector({ type: 'DispatchActionEffect', action: { action: 'app/SetThemeAction', payload: { theme: 'light' } } }, async (...args) => { actions.push(args); });
+
   assert.deepEqual(alerts, ['Saved']);
+
   assert.deepEqual(actions, [[{ action: 'app/SetThemeAction', payload: { theme: 'light' } }]]);
+
   const run = async (effect: RootEffect) => {
     const dispatch = createDispatch<number, RootAction, RootEffect>({
       readState: () => 0, writeState: () => {}, reducer: (state) => ({ state, effects: [effect] }),
       effector, onError: (failure) => { failures.push(failure); },
     });
+
     await dispatch('app/SetThemeAction', { theme: 'light' });
   };
+
   await run({ type: 'NavigateEffect', target: 'list' });
+
   assert.equal((failures[0] as { error: unknown }).error, error);
+
   await run({ type: 'NavigateEffect', mode: 'document', target: '/denied' });
+
   // JSON deliberately simulates untyped input to verify runtime target rejection.
   await run(JSON.parse('{"type":"NavigateEffect","target":"missing"}'));
+
   assert.equal(failures.length, 3);
+
   assert.ok(failures.every((failure) => (failure as { kind: string }).kind === 'effect'));
 });
 ```
@@ -2797,6 +3156,7 @@ const invalidTarget = { type: 'NavigateEffect', target: 'unknown' } satisfies Na
 const legacyEffect = { type: 'NavigateEffect', to: 'list' } satisfies NavigateEffect<Page>;
 // @ts-expect-error forwarded action retains payload constraints
 const invalidForward = { type: 'DispatchActionEffect', action: { action: 'app/SetThemeAction', payload: { theme: 42 } } } satisfies DispatchActionEffect<RootAction>;
+
 void [navigation, document, forwarded, invalidTarget, legacyEffect, invalidForward];
 ```
 
@@ -2810,18 +3170,25 @@ import { reportStoreError } from '../src/store/create-store.ts';
 
 test('common reporter sends the original Error, cause and context to logger.error', (t) => {
   const calls: unknown[][] = [];
+
   t.mock.method(logger, 'error', (...args: unknown[]) => { calls.push(args); });
+
   const cause = new Error('history unavailable');
   const error = new Error('navigation failed', { cause });
+
   reportStoreError({
     kind: 'effect',
     action: { scope: 'app', type: 'SetThemeAction', payload: { theme: 'light' } },
     effect: { type: 'NavigateEffect', target: 'list' },
     error,
   });
+
   assert.equal(calls.length, 1);
+
   assert.equal(calls[0][0], error);
+
   assert.equal((calls[0][0] as Error).cause, cause);
+
   assert.deepEqual(calls[0][1], { kind: 'effect' });
 });
 ```
@@ -2844,11 +3211,15 @@ export const createPageRouter = () => {
   let dispatch: Dispatch<RootAction> | undefined;
   const open = async (path: string) => {
     if (!dispatch) throw new Error('Page router is not bound to a store');
+
     const page = path === routes.list.path ? 'list' : path === routes.create.path ? 'create' : undefined;
+
     if (!page) throw new Error(`Unknown page path: ${path}`);
     await dispatch('app/PageOpenedAction', { page });
+
     await dispatch(page === 'list' ? enterList() : enterCreate());
   };
+
   return {
     router: { push: open, replace: open } satisfies NavigationRouter,
     bind(value: Dispatch<RootAction>) {

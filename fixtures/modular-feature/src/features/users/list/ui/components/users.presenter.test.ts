@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import { listState } from '../../domain/fc/state.ts';
 import { user } from '../../../common/index.ts';
 import { usersPresenter } from './users.presenter.ts';
+
 const labels = {
   loading: 'Loading users',
   empty: 'No users',
@@ -84,6 +85,7 @@ describe('usersPresenter', () => {
       ],
     });
     const before = structuredClone(input);
+
     assert.deepEqual(
       usersPresenter({
         input,
@@ -103,6 +105,7 @@ describe('usersPresenter', () => {
         ],
       },
     );
+
     assert.deepEqual(input, before);
   });
 });

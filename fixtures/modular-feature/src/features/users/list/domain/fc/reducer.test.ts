@@ -19,13 +19,18 @@ describe('listReducer', () => {
         type: 'EnterAction',
       },
     );
+
     test('starts a fresh opening with loading and initial query', () => {
       assert.equal(state['users-list'].status, 'loading');
+
       assert.equal(state['users-list'].query, '');
+
       assert.deepEqual(state['users-list'].rows, []);
+
       assert.equal(effects.length, 1);
     });
   });
+
   describe('LoadAction', () => {
     const before = rootState({
       'users-list': listState({
@@ -37,26 +42,40 @@ describe('listReducer', () => {
       scope: 'directory',
       type: 'LoadAction',
     });
+
     test('sets loading and preserves query', () => {
       assert.equal(state['users-list'].status, 'loading');
+
       assert.equal(state['users-list'].query, 'Ada');
+
       assert.deepEqual(state['users-list'].rows, []);
     });
+
     test('describes API operation and result actions without execution', () => {
       assert.equal(effects.length, 1);
+
       const [effect] = effects;
+
       assert.ok(effect.type === 'ApiEffect');
+
       assert.equal(effect.operation.url, '/users');
+
       assert.equal(effect.operation.method, 'get');
+
       assert.ok(effect.onSuccess && effect.onError);
     });
+
     test('preserves input and neighbouring slices', () => {
       assert.equal(before['users-list'].status, 'idle');
+
       assert.equal(before['users-list'].rows.length, 1);
+
       assert.equal(state['users-create'], before['users-create']);
+
       assert.equal(state.preferences, before.preferences);
     });
   });
+
   describe('LoadedAction', () => {
     const { state, effects } = rootReducer(
       rootState({ 'users-list': listState({ status: 'loading' }) }),
@@ -66,12 +85,16 @@ describe('listReducer', () => {
         payload: { rows: [user()] },
       },
     );
+
     test('stores domain rows and returns no effects', () => {
       assert.equal(state['users-list'].status, 'ready');
+
       assert.deepEqual(state['users-list'].rows, [user()]);
+
       assert.deepEqual(effects, []);
     });
   });
+
   describe('FailedAction', () => {
     const errors = [
       {
@@ -88,8 +111,10 @@ describe('listReducer', () => {
         payload: { errors },
       },
     );
+
     test('stores errors unchanged', () => {
       assert.equal(state['users-list'].status, 'error');
+
       assert.equal(state['users-list'].errors, errors);
     });
   });

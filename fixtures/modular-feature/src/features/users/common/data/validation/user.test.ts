@@ -8,9 +8,12 @@ describe('user response validation', () => {
       user_id: '1',
       full_name: '',
     };
+
     assert.deepEqual(validateUser(dto), []);
+
     assert.deepEqual(validateUsers([dto]), []);
   });
+
   test('rejects a non-object at its supplied path', () => {
     assert.deepEqual(validateUser(null, ['0']), [
       {
@@ -20,6 +23,7 @@ describe('user response validation', () => {
       },
     ]);
   });
+
   test('returns all invalid fields with string collection indices', () => {
     assert.deepEqual(
       validateUsers([
@@ -46,6 +50,7 @@ describe('user response validation', () => {
       ],
     );
   });
+
   test('rejects a non-array collection at the root', () => {
     assert.deepEqual(validateUsers({ users: [] }), [
       {

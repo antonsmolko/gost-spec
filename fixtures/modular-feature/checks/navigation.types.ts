@@ -11,4 +11,5 @@ const invalidTarget = { type: 'NavigateEffect', target: 'unknown' } satisfies Na
 const legacyEffect = { type: 'NavigateEffect', to: 'list' } satisfies NavigateEffect<Page>;
 // @ts-expect-error forwarded action retains payload constraints
 const invalidForward = { type: 'DispatchActionEffect', action: { action: 'app/SetThemeAction', payload: { theme: 42 } } } satisfies DispatchActionEffect<RootAction>;
+
 void [navigation, document, forwarded, invalidTarget, legacyEffect, invalidForward];

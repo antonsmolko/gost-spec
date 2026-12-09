@@ -1,6 +1,7 @@
 <script lang="ts">
   import { useStore } from '../../../../../store/index.ts';
   import { usersPresenter } from './users.presenter.ts';
+
   const store = useStore();
   const labels = {
     loading: 'Loading users',

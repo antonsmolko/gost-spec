@@ -85,10 +85,14 @@ intentionally RED и не превращается в успех. Другие l
 
 ## Verification / Migration
 
-После одобрения плана отдельный implementation PR по #133. Проверяются:
+План доставлен [PR #141](https://github.com/antonsmolko/gost-spec/pull/141) в main
+`741bea176861ec1703ba7d58e6a8bcc4b8bdfa97`; реализация идёт отдельным implementation PR по issue #133. Проверяются:
 RED на реальных нарушениях → библиотечный fix → GREEN, второй fix без изменений;
 Svelte instance/module scripts и function bodies, TS/JS, соседние variable groups,
-comments/directives и CRLF. При отсутствии нарушений это фиксируется честно,
+comments/directives и CRLF. Текущий corpus — LF; по решению владельца три
+synthetic TS/JS CRLF failures фиксируются отдельно в gost-kit #93
+([согласованное исключение](#owner-approved-crlf-follow-up)), не считаются GREEN.
+При отсутствии нарушений это фиксируется честно,
 искусственная правка примера ради RED не создаётся. Тестируется реальный rule
 на отдельном synthetic negative input, без заявления, что это исходный дефект.
 
@@ -108,10 +112,10 @@ sync/archive и native release — отдельно, #134 сохраняет rel
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Оформление examples должно соответствовать published spacing | Четыре skills и fixture counterparts | Planned, 0/3 | Inventory выше и tasks; autofix ещё не применялся |
+| [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Оформление examples должно соответствовать published spacing | Четыре skills и fixture counterparts | Implementation 3/3; independent review complete | [Полный inventory](inventory.md), [воспроизведение](verification.md) и implementation evidence ниже |
 | Независимое planning review Aquinas — private input, not a public basis; публичный scope [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Проверка полного плана, границ и representations | Change, handoff/readiness, bodies #132/#133/#134 | No findings | Подтверждены inventory, public API, scope/skip_specs, неизменённые specs и дельты #130/#131/#132; strict 18/18 и 84 локальные ссылки проверены независимо |
 
-## GitHub issue edits
+## Planning GitHub issue edits (historical)
 
 #133: baseline config 0.5.0/config-svelte 0.4.0 актуализируется до 0.6.0/0.6.0;
 вместо открытого ограничения #82 проверяется уже поддержанный верхний уровень
@@ -126,6 +130,8 @@ instance/module scripts. Scope, сохранение семантики и opt-i
 status остаётся planning review, реализация 0/3.
 
 ## Planning verification
+
+Исторический planning checkpoint до apply. Текущий результат описан ниже.
 
 Node 26.11.1: root check 129/129; OpenSpec all strict 18/18; пять Markdown,
 84 локальные ссылки/якоря, 0 ошибок; git diff --check чисто. Полный final diff
@@ -164,3 +170,131 @@ strict 18/18 и 84 локальные ссылки/якоря; прежние cl
 ссылки и якоря / 0 ошибок; diff-check чисто. Полный PR diff сверён с прежним
 planning snapshot и link-only изменением; неизменённые contracts/recipes и issue
 criteria не конфликтуют. Autofix не запускался, implementation остаётся 0/3.
+
+## Implementation evidence
+
+Одноразовый audit на реальных npm config/config-svelte 0.6.0 и ESLint 10.14.0:
+103/103 script blocks parse/lint, manual exclusions 0. RED — 541 spacing diagnostics
+в 62 blocks. Library-only fix изменил шесть references и 47 fixture files;
+после fix и повторного запуска — 0 diagnostics / 0 changes. Сопоставлены 76
+fixture counterparts; [inventory](inventory.md) содержит baseline file/line,
+язык, declared path, diagnostics и mapping каждого блока.
+
+Для code в одной строке библиотечный fix может добавить line breaks между
+statements; это не семантический rewrite. Проверены AST shape и raw tokens,
+literals, comments/directives association и неизменный Svelte markup. Сравнение
+всех 103 blocks и 76 counterparts с base `741bea1` проходит; non-script Markdown
+и fences не изменены. Guard также отвергает изменение blank line внутри template
+literal и изменение return/ASI. Первое текстовое сопоставление пропустило четыре
+изменяемых counterparts; existing parity выявила это, AST mapping уточнён,
+исправлены сами source files. Parity-тесты не ослаблялись и не переписывались
+семантически. Mapping покрывает и path comments, и Markdown file headings.
+
+## Owner-approved CRLF follow-up
+
+Synthetic matrix содержит 8 cases: LF TS/JS, function declarations, variable
+groups, Svelte instance/module/function scopes, comments/directives, multiline
+literal и CRLF варианты. Пять cases сохраняют endings; три base TS/JS CRLF cases
+вставляют LF и остаются известными failures. Svelte CRLF проходит.
+
+Владелец ответил «Завершить #133 для LF, CRLF — отдельная задача gost-kit»
+(private input, not a public basis). Публичные actionable sources:
+[carrier checkpoint](https://github.com/antonsmolko/gost-spec/issues/133#issuecomment-7563705625)
+и [gost-kit #93](https://github.com/antonsmolko/gost-kit/issues/93).
+Все 103 исходных блока и 76 counterparts — LF; их обязательные preservation
+checks не отключены. По умолчанию disposable audit сообщает CRLF failure;
+только явный флаг --allow-known-crlf признаёт согласованный follow-up и не
+обозначает эти три cases GREEN. Corpus checks продолжают запрещать повреждение
+CRLF, если такой input появится. Библиотечная реализация не включена в carrier.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [CRLF checkpoint](https://github.com/antonsmolko/gost-spec/issues/133#issuecomment-7563705625) и [#93](https://github.com/antonsmolko/gost-kit/issues/93) | Base TS/JS spacing fix смешивает CRLF/LF | Library config; synthetic matrix | Agreed deferred: owner requested separate gost-kit issue | Owner reply — private input, not a public basis; current corpus LF, three synthetic failures explicitly retained in audit report; Svelte CRLF passes |
+
+Carrier #133, prefix [gost-spec-133] сохраняется. Отдельный owner-requested
+follow-up оформлен #93 и записан в carrier, added issue и будущем implementation
+PR; он не меняет closure carrier, не разрешает release и не добавляет library
+code в этот outcome. Статус согласованного исключения относится только к known
+synthetic CRLF case; текущие LF source formatting/semantics checks обязательны.
+
+## Verification results
+
+Внешние копии используют реальные registry artifacts, без workspace runtime
+imports. Node 26.11.1 / npm 11.20.0 / TS 5.9.3 / Svelte 5.57.2.
+
+| Consumer | Выполнено |
+| --- | --- |
+| modular-feature | Typecheck, unit 32/32, integration/parity 35/35, build, Chromium 5/5 |
+| view-presenter | Typecheck, unit 11/11, build, Chromium 2/2; новых FC dependencies нет |
+| store-boundaries | Typecheck, 52/52 на каждом standalone reference |
+| FC fixture | Typecheck, API 34/34, effects 3/3; missing-feature probe intentionally RED |
+| FC complete recipe | 12 модулей восстановлены из reference, compile и 15/15 reducer tests |
+| Shell empty connection | Type/build, Chromium 1/1 |
+| Shell full probe | Type/build, Chromium 8/8, включая legacy |
+| Shell effects extension | Четыре модуля, type/build, Chromium 2/2, включая legacy |
+
+FC/shell проверены отдельным verification agent Lovelace без правок repository;
+35 source inputs/legacy bytes и exact reconstructed-code parity сохранены.
+Его локальные logs `/tmp/gost-spec-133-sidecar/RESULTS.md` — private input,
+not a public basis; публичный scope — #133, код/команды взяты из committed
+references и fixtures. Chromium 156.0.8078.4, Playwright 1.64.1.
+
+Root check 129/129 и OpenSpec strict 18/18 пройдены автором. Полные recipe/
+fixture checks выполнялись повторно на изменённых inputs, не присвоены из
+истории. Svelte autofixer CLI 0.1.31: 11/12 excerpts без issues/suggestions,
+один excerpt (block 78, `src/App.svelte`) не получил CLI result после повторного timeout;
+он включён в успешные local type/build/browser checks modular-feature и
+103-block AST preservation audit. CLI timeout не объявляется GREEN.
+
+Final whole-result independent review выполнен; две неточности документации
+исправлены. Links/representations сверены отдельно от runtime checks;
+delivery checkpoint завершается созданием implementation PR. [Воспроизводимый snapshot](verification.md)
+остаётся внутренней документацией change, не новым formatter/CLI/runtime API.
+
+## Implementation GitHub issue edits
+
+- #133: planning checkpoint заменён delivery main741bea и implementation3/3;
+  критерий CRLF уточнён по решению владельца: текущий LF corpus завершается,
+  три synthetic failures не объявляются GREEN, библиотечный fix вынесен #93.
+- #134: checkpoint #133 обновлён; release approval и независимые версии
+  остаются отдельным gate, CRLF follow-up не расширяет scope carrier.
+- gost-kit #93 создан по owner-requested addition; carrier #133 и prefix
+  [gost-spec-133] сохранены, library implementation выполняется отдельно.
+- Public basis: [owner decision checkpoint](https://github.com/antonsmolko/gost-spec/issues/133#issuecomment-7563705625)
+  и [library issue](https://github.com/antonsmolko/gost-kit/issues/93).
+
+## Implementation independent review
+
+Goodall получил полный результат без авторской переписки: весь diff от741bea,
+proposal/design/tasks/inventory/verification, unchanged contracts и public issues.
+Report `/tmp/gost-spec-133-independent-review.md` — private input, not a public
+basis; actionable sources — [#133](https://github.com/antonsmolko/gost-spec/issues/133)
+и [gost-kit #93](https://github.com/antonsmolko/gost-kit/issues/93).
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| Independent R1 — private input, not a public basis; [#133](https://github.com/antonsmolko/gost-spec/issues/133), [#93](https://github.com/antonsmolko/gost-kit/issues/93) | Carrier issue ошибочно названа implementation PR #133 | Design, body gost-kit #93 | Fixed | Указано «implementation PR по issue #133»; после создания добавляется реальная PR-ссылка |
+| Independent R2 — private input, not a public basis; [#133](https://github.com/antonsmolko/gost-spec/issues/133) | CLI timeout приписан CreateUserPage вместо block78 src/App.svelte | Design, PR description | Fixed | Исторический report с id78 сопоставлен inventory; исходный timeout сохранён, повторная reviewer-проверка App отдельно успешна |
+
+Reviewer независимо извлёк documented runner: RED exit1/541diagnostics/62blocks/
+76counterparts/47changedfixtures и GREEN exit0/103blocks/76counterparts/0changes.
+Все 103 inventory rows и 47 изменённых fixture paths сверены; source diff прочитан,
+AST/tokens/literals/comments/directives/markup сохранены. Shared library API
+подтверждён официальным ESLint Node.js API. Новых implementation findings нет.
+
+Независимая проверка links: 13 Markdown, 357 извлечённых ссылок, 99 локальных
+file/anchor links без ошибок. Автор дополнительно проверил все 103 GitHub baseline
+source links по Git objects и номерам строк. Packages/manifests/locks/catalogs/
+versions/specs не меняются; root suite проверяет packed artifacts/external consumer.
+Native installation и release не заявляются: они остаются #134.
+
+Ограничения review: full runtime/browser/root suites проверены по текущим logs,
+не перезапускались reviewer; live comments #132 недоступны из-за TLS timeout.
+Live #133/#134/#93 bodies/comments, PR141 body/comments/inline/reviews прочитаны.
+Прежние closures planning review сохранены. Reviewer отдельно повторил Svelte
+CLI на текущем src/App.svelte: issues/suggestions пусты, exit0; это не переписывает
+исторический timeout. Открытых findings нет.
+
+Дополнительный GitHub edit: в #93 исправлены counterpart count76 и ошибочная
+метка implementation PR #133; фактическая implementation PR-ссылка добавляется
+при delivery. #133/#134 получают checkpoint3/3 и эту ссылку после создания PR.
