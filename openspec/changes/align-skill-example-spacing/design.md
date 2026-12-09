@@ -139,3 +139,28 @@ inventory и supported API; no actionable findings. Root suite он повтор
 поэтому он проверил proposed bodies, а публикация подтверждена авторскими
 успешными gh issue edit. Autofix/runtime/browser suites этим review не заявляются.
 После review добавлены только эта evidence и строка ledger; реализация 0/3.
+
+## PR 141 review round 1
+
+Прочитаны все inline comments с пагинацией (нет), summary reviews (нет),
+[PR-level independent review](https://github.com/antonsmolko/gost-spec/pull/141#issuecomment-7562790616),
+актуальные bodies/comments #133/#134 и прежний ledger. Публичный reviewer
+подтвердил план без blocking findings, задачи 0/3, inventory, scope, API,
+strict 18/18 и 84 локальные ссылки/якоря; прежние closures сохраняются.
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Summary](https://github.com/antonsmolko/gost-spec/pull/141#issuecomment-7562790616) | Проверка полного planning результата без замечаний | Полный PR, #133/#134 | Reviewed, no findings | Критерии, gates и plan tasks прежние; на summary дан ответ со ссылкой на этот ledger |
+| [Optional observation](https://github.com/antonsmolko/gost-spec/pull/141#issuecomment-7562790616) | Canonical pin в #133 ведёт на ранний planning snapshot fa23c8a | Body #133 | Reviewer-declined observation preserved; optional link cleanup | Не переоткрыто как finding: указатель обновлён на 5115bba, содержащий PR #141 checkpoint и исправленное написание strict 18/18 |
+
+### GitHub issue edit
+
+В #133 изменён только canonical planning pin fa23c8a → 5115bba. Критерии,
+содержание checkpoint, 0/3, зависимости и release approval прежние. Body #134
+сверено без изменений. Это link/wording-only round без изменения contracts/gates;
+повторное независимое review не требуется по AGENTS.md Review handling 6.
+
+Проверки раунда: root 129/129, strict 18/18, пять Markdown / 84 локальные
+ссылки и якоря / 0 ошибок; diff-check чисто. Полный PR diff сверён с прежним
+planning snapshot и link-only изменением; неизменённые contracts/recipes и issue
+criteria не конфликтуют. Autofix не запускался, implementation остаётся 0/3.
