@@ -25,14 +25,19 @@ svelte 0.3.4; source skills ещё не выпущены, sync/archive отде�
 доставлена в main `f2969706740c8d8e967e89ffe1964032f65b351f`, issue закрыта.
 npm consumers, browser checks и независимые skill evaluations пройдены;
 [evidence #131](../../openspec/changes/use-shared-application-effects/design.md#implementation-evidence).
-Текущая работа — [#132](https://github.com/antonsmolko/gost-spec/issues/132):
+Завершена [#132](https://github.com/antonsmolko/gost-spec/issues/132):
 [план opt-in store boundaries](../../openspec/changes/document-store-import-boundaries/proposal.md),
 [PR #139](https://github.com/antonsmolko/gost-spec/pull/139) доставлен main `47eb99e`;
 реализация 4/4, [evidence и review](../../openspec/changes/document-store-import-boundaries/design.md#implementation-review),
-[implementation PR #140](https://github.com/antonsmolko/gost-spec/pull/140) на review.
+[implementation PR #140](https://github.com/antonsmolko/gost-spec/pull/140)
+доставлен main `30af496cb3276a9a7e6de1182b1cf5df1c591c9d`, issue закрыта.
 Рецепт сохраняет матрицу проекта, использует config/config-svelte
-0.6.0 и boundaries 7.0.0; runtime baseline не меняется. Оформление #133,
-sync/archive #130/#131 и выпуск #134 — отдельно; публикация не разрешена этим планом.
+0.6.0 и boundaries 7.0.0; runtime baseline не меняется.
+Текущая работа — [#133](https://github.com/antonsmolko/gost-spec/issues/133):
+[план оформления examples](../../openspec/changes/align-skill-example-spacing/proposal.md),
+реализация 0/3. Проверяются примеры четырёх skills по опубликованному spacing;
+ESLint не внедряется во весь репозиторий. Sync/archive #130/#131/#132,
+затем завершённого #133 и выпуск #134 — отдельные действия.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
 доставлены [PR #118](https://github.com/antonsmolko/gost-spec/pull/118) в main `15c783a`; issue закрыта.
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):
