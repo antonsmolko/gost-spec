@@ -109,7 +109,7 @@ sync/archive и native release — отдельно, #134 сохраняет rel
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
 | [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Оформление examples должно соответствовать published spacing | Четыре skills и fixture counterparts | Planned, 0/3 | Inventory выше и tasks; autofix ещё не применялся |
-| Независимое planning review Aquinas — private input, not a public basis; публичный scope [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Проверка полного плана, границ и representations | Change, handoff/readiness, bodies #132/#133/#134 | No findings | Подтверждены inventory, public API, scope/skip_specs, неизменённые specs и дельты #130/#131/#132; strict18/18 и 84 локальные ссылки проверены независимо |
+| Независимое planning review Aquinas — private input, not a public basis; публичный scope [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Проверка полного плана, границ и representations | Change, handoff/readiness, bodies #132/#133/#134 | No findings | Подтверждены inventory, public API, scope/skip_specs, неизменённые specs и дельты #130/#131/#132; strict 18/18 и 84 локальные ссылки проверены независимо |
 
 ## GitHub issue edits
 
@@ -121,6 +121,9 @@ instance/module scripts. Scope, сохранение семантики и opt-i
 В body #132 delivery checkpoint также отмечен завершённым на main `30af496`,
 без изменения прежних критериев и evidence. Bodies/comments трёх issues прочитаны;
 обновления опубликованы через body-file с сохранением остального содержания.
+После создания [PR #141](https://github.com/antonsmolko/gost-spec/pull/141)
+ссылки на него добавлены в handoff/readiness и checkpoints #133/#134;
+status остаётся planning review, реализация 0/3.
 
 ## Planning verification
 
