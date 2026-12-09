@@ -64,34 +64,43 @@ export const makePublish = () =>
   });
 // The derived schema and action union are also the root handler/effect inputs.
 const example: ApiEffect<AppPaths, Action> = makePublish();
+
 void example;
 
 // Compiled constraints; these calls do not execute in runtime probes.
 const types = () => {
   const api = createConfigured({});
+
   createConfigured({
     // @ts-expect-error configured headers belong to config, not client options
     headers: { 'X-Extra': 'lost' },
   });
+
   void api.request('post', '/reports/{id}', input);
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error the unrelated required header is not supplied by config
     params: { path: { id: 'one' } },
     body: input.body,
   });
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error path remains required
     params: { header: input.params.header },
     body: input.body,
   });
+
   // @ts-expect-error body remains required
   void api.request('post', '/reports/{id}', { params: input.params });
+
   // @ts-expect-error plain clients retain Origin and X-CSRF requirements
   void createPlain({}).request('post', '/reports/{id}', input);
+
   const incompatible = define.config<Paths>()({
     headers: { 'X-CSRF': '2' },
     environmentHeaders: { post: ['Origin'] },
   });
+
   // Configuration accepts the string; it does not make X-CSRF optional.
   void createApiClient(incompatible, {
     baseUrl: 'https://api.example.invalid',
@@ -101,19 +110,23 @@ const types = () => {
     // @ts-expect-error an incompatible configured value does not satisfy the header
     input,
   );
+
   createApiEffect(publish, {
     // @ts-expect-error effects retain required request headers
     params: { path: { id: 'one' } },
     body: input.body,
     defaultError: { code: 'FAILED', message: 'failed', path: [] },
   });
+
   createConfigured({
     // @ts-expect-error request hooks must be synchronous
     onRequest: async () => {},
   });
+
   createPlain({
     // @ts-expect-error a hook cannot return a replacement Request
     onRequest: () => new Request('https://api.example.invalid'),
   });
 };
+
 void types;

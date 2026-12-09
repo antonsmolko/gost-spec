@@ -3,6 +3,7 @@ import type { StaffMember } from './contracts.js';
 
 // Existing synthetic API boundary: wire DTO is not the domain entity.
 type StaffDto = { staff_id: number; full_name: string };
+
 export type Paths = {
   '/staff': {
     get: {

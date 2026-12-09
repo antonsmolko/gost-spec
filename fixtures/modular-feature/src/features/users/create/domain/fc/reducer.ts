@@ -19,6 +19,7 @@ export const createReducer = define.reducer<
   }),
   SubmitAction: ({ state }) => {
     const name = state.name.trim();
+
     if (!name)
       return {
         state: {
@@ -33,6 +34,7 @@ export const createReducer = define.reducer<
           ],
         },
       };
+
     return {
       state: {
         ...state,

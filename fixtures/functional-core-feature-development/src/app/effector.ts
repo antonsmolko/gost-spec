@@ -39,6 +39,7 @@ export const createApplicationEffector = (dependencies: Dependencies, alerts: st
       alerts.push(effect.message);
     },
   });
+
   return effecting<
     AppAction,
     AppEffect,

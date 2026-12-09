@@ -29,10 +29,12 @@ const mapperOnly = define.operation<Paths>()({
   url: '/users',
   response: responsePipeline.map((rows: UserDto[]) => rows.map(mapUser)),
 });
+
 type Action =
   | { type: 'ReceivedAction'; payload: { rows: UserDto[] | User[] } }
   | { type: 'FailedAction'; payload: { errors: AppError[] } };
 type Effect = ApiEffect<Paths, Action>;
+
 const defaultError = {
   code: 'LOAD_FAILED',
   message: 'Could not load',
@@ -92,6 +94,7 @@ const modes: { name: string; effect: Effect; expected: UserDto[] | User[] }[] =
       ],
     },
   ];
+
 for (const { name, effect, expected } of modes) {
   test(name, async () => {
     const actions: unknown[] = [];
@@ -105,12 +108,14 @@ for (const { name, effect, expected } of modes) {
           },
         ]),
     });
+
     await createApiEffector<Paths, Action>(api).ApiEffect({
       effect,
       dispatch: async (...args) => {
         actions.push(args[0]);
       },
     });
+
     assert.deepEqual(actions, [
       {
         action: 'root/ReceivedAction',

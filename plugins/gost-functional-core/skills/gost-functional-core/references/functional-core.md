@@ -42,6 +42,7 @@ import {
 import type { User } from './contracts.js';
 
 type UserDto = { user_id: number; full_name: string };
+
 export type Paths = {
   '/staff': {
     get: { responses: { 200: { content: { 'application/json': UserDto[] } } } };
@@ -63,7 +64,9 @@ const validateUser = (value: unknown): AppError[] => {
       }),
     ];
   }
+
   const errors: AppError[] = [];
+
   if (!guard.number(value.user_id)) {
     errors.push(
       appError({
@@ -73,6 +76,7 @@ const validateUser = (value: unknown): AppError[] => {
       }),
     );
   }
+
   if (!guard.string(value.full_name)) {
     errors.push(
       appError({
@@ -82,6 +86,7 @@ const validateUser = (value: unknown): AppError[] => {
       }),
     );
   }
+
   return errors;
 };
 const mapUser = (dto: UserDto): User => ({
@@ -164,6 +169,7 @@ import type { RootAction, RootEffect } from './contracts.js';
 // This example backend returns { errors: [{ code, message, path }] }.
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
+
   return body.errors.filter(
     (error): error is AppError =>
       guard.record(error) &&
@@ -180,6 +186,7 @@ export const createRootEffector = (options: ApiClientOptions) => {
     mapErrors: options.mapErrors ?? mapErrors,
   });
   const apiHandlers = createApiEffector<Paths, RootAction>(api);
+
   return effecting<RootAction, RootEffect, readonly [typeof apiHandlers]>(apiHandlers);
 };
 ```
@@ -228,6 +235,7 @@ The existing application client can receive `onFailure` through `ApiClientOption
 // src/app/observe-api-failure.ts
 // Application-owned synchronous observer; pass to the existing client options.
 import type { ApiClientOptions } from '@gost-kit/common';
+
 export const observeApiFailure: NonNullable<ApiClientOptions['onFailure']> = (
   failure,
 ) => {
@@ -355,6 +363,7 @@ import { userReducer, createLoadUserEffect } from './reducer.js';
 import { createUserState } from './state.js';
 
 type UserRoutedAction = Extract<RootAction, { scope: 'users' }>;
+
 const reducer = reducing<RootState, UserRoutedAction, RootEffect>({
   users: scope('user', userReducer),
 });
@@ -364,7 +373,9 @@ describe('createLoadUserEffect callbacks before root-effect widening', () => {
 
   test('success returns the users result action and its domain response', () => {
     const response = Object.freeze({ id: 'one', name: 'Ada' });
+
     assert.ok(effect.onSuccess);
+
     assert.deepEqual(effect.onSuccess(response), {
       action: 'users/SuccessReceiveAction',
       payload: { response },
@@ -373,7 +384,9 @@ describe('createLoadUserEffect callbacks before root-effect widening', () => {
 
   test('failure returns the users error action and unchanged API errors', () => {
     const errors = [{ code: 'OFFLINE', message: 'offline', path: [] }];
+
     assert.ok(effect.onError);
+
     assert.deepEqual(effect.onError(errors, { kind: 'network', errors: [] }), {
       action: 'users/ErrorReceiveAction',
       payload: { errors },
@@ -394,27 +407,40 @@ describe('userReducer', () => {
     test('sets loading status', () => {
       assert.equal(state.user.status, 'loading');
     });
+
     test('returns the existing API effect with request parameters', () => {
       assert.equal(effects.length, 1);
+
       const [effect] = effects;
+
       assert.ok(effect.type === 'ApiEffect');
+
       assert.equal(effect.operation.method, 'post');
+
       assert.equal(effect.operation.url, '/user');
+
       assert.deepEqual(effect.body, { email: 'user@example.invalid' });
+
       assert.deepEqual(effect.defaultError, {
         code: 'USER_LOAD_FAILED',
         message: 'Could not load user',
         path: [],
       });
     });
+
     test('describes callbacks without executing them', () => {
       const [effect] = effects;
+
       assert.equal(typeof effect.onSuccess, 'function');
+
       assert.equal(typeof effect.onError, 'function');
     });
+
     test('preserves the input and neighbouring state', () => {
       assert.equal(before.user.status, 'idle');
+
       assert.equal(state.user.email, before.user.email);
+
       assert.equal(state.preferences, before.preferences);
     });
   });
@@ -432,14 +458,18 @@ describe('userReducer', () => {
         payload: { response },
       },
     );
+
     test('sets ready status', () => {
       assert.equal(state.user.status, 'ready');
     });
+
     test('stores the response', () => {
       assert.deepEqual(state.user.data, response);
     });
+
     test('clears errors and returns no effects', () => {
       assert.deepEqual(state.user.errors, []);
+
       assert.deepEqual(effects, []);
     });
   });
@@ -457,6 +487,7 @@ describe('userReducer', () => {
         path: ['email'],
       },
     ];
+
     for (const error of cases) {
       describe(error.code, () => {
         const errors = [error];
@@ -468,12 +499,15 @@ describe('userReducer', () => {
             payload: { errors },
           },
         );
+
         test('sets error status', () => {
           assert.equal(state.user.status, 'error');
         });
+
         test('stores API errors unchanged', () => {
           assert.deepEqual(state.user.errors, errors);
         });
+
         test('returns no effects for this transition', () => {
           assert.deepEqual(effects, []);
         });
@@ -657,34 +691,43 @@ export const makePublish = () =>
   });
 // The derived schema and action union are also the root handler/effect inputs.
 const example: ApiEffect<AppPaths, Action> = makePublish();
+
 void example;
 
 // Compiled constraints; these calls do not execute in runtime probes.
 const types = () => {
   const api = createConfigured({});
+
   createConfigured({
     // @ts-expect-error configured headers belong to config, not client options
     headers: { 'X-Extra': 'lost' },
   });
+
   void api.request('post', '/reports/{id}', input);
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error the unrelated required header is not supplied by config
     params: { path: { id: 'one' } },
     body: input.body,
   });
+
   void api.request('post', '/reports/{id}', {
     // @ts-expect-error path remains required
     params: { header: input.params.header },
     body: input.body,
   });
+
   // @ts-expect-error body remains required
   void api.request('post', '/reports/{id}', { params: input.params });
+
   // @ts-expect-error plain clients retain Origin and X-CSRF requirements
   void createPlain({}).request('post', '/reports/{id}', input);
+
   const incompatible = define.config<Paths>()({
     headers: { 'X-CSRF': '2' },
     environmentHeaders: { post: ['Origin'] },
   });
+
   // Configuration accepts the string; it does not make X-CSRF optional.
   void createApiClient(incompatible, {
     baseUrl: 'https://api.example.invalid',
@@ -694,21 +737,25 @@ const types = () => {
     // @ts-expect-error an incompatible configured value does not satisfy the header
     input,
   );
+
   createApiEffect(publish, {
     // @ts-expect-error effects retain required request headers
     params: { path: { id: 'one' } },
     body: input.body,
     defaultError: { code: 'FAILED', message: 'failed', path: [] },
   });
+
   createConfigured({
     // @ts-expect-error request hooks must be synchronous
     onRequest: async () => {},
   });
+
   createPlain({
     // @ts-expect-error a hook cannot return a replacement Request
     onRequest: () => new Request('https://api.example.invalid'),
   });
 };
+
 void types;
 ```
 

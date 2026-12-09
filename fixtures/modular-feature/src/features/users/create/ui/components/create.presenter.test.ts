@@ -60,6 +60,7 @@ describe('createPresenter', () => {
       formError: '',
       button: 'Saving',
     });
+
     assert.deepEqual(input, before);
   });
 
@@ -69,6 +70,7 @@ describe('createPresenter', () => {
     });
 
     assert.equal(failed, true);
+
     assert.equal(disabled, false);
   });
 });
@@ -95,7 +97,9 @@ describe('createPresenter validation paths', () => {
       ],
     });
     const { nameError, formError } = createPresenter({ input });
+
     assert.equal(nameError, 'Choose another name');
+
     assert.equal(formError, 'Check the form');
   });
 
@@ -111,7 +115,9 @@ describe('createPresenter validation paths', () => {
         ],
       }),
     });
+
     assert.equal(nameError, '');
+
     assert.equal(formError, '');
   });
 });

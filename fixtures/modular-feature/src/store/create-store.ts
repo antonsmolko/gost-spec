@@ -25,6 +25,8 @@ export const createApplicationStore = (
     effector: createRootEffector(transport, navigation),
     onError,
   });
+
   bridge.bind(store.dispatch);
+
   return store;
 };

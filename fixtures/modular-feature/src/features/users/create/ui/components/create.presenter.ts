@@ -1,5 +1,6 @@
 import { appErrors } from '@gost-kit/common';
 import type { CreateState } from '../../domain/fc/state.ts';
+
 export type CreateView = {
   name: string;
   disabled: boolean;

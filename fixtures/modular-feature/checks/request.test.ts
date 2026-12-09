@@ -17,15 +17,22 @@ for (const configured of [true, false]) {
       let observedRequest: Request | undefined;
       const transport = async (request: Request) => {
         events.push('fetch');
+
         assert.equal(request, observedRequest);
+
         assert.equal(request.headers.get('X-Request-Id'), 'request-1');
+
         assert.equal(request.headers.get('X-CSRF'), '1');
+
         assert.equal(
           request.headers.get('Origin'),
           configured ? null : 'https://app.example.invalid',
         );
+
         assert.equal(request.url, 'https://api.example.invalid/reports/one');
+
         assert.deepEqual(await request.json(), input.body);
+
         return Response.json(true);
       };
       const controller = new AbortController();
@@ -37,9 +44,13 @@ for (const configured of [true, false]) {
           : transport,
         onRequest: ({ request }: { request: Request }): undefined => {
           events.push('hook');
+
           observedRequest = request;
+
           assert.equal(request.signal.aborted, false);
+
           assert.equal(request.headers.get('Idempotency-Key'), 'attempt-1');
+
           request.headers.set('X-Request-Id', 'request-1');
         },
       };
@@ -64,9 +75,13 @@ for (const configured of [true, false]) {
               },
             },
           });
+
       assert.deepEqual(result, { type: 'ok', data: true });
+
       assert.deepEqual(events, ['hook', 'fetch']);
+
       controller.abort();
+
       assert.equal(observedRequest?.signal.aborted, true);
     });
   }
@@ -75,10 +90,13 @@ for (const configured of [true, false]) {
       let sent = 0;
       const observed: ApiFailure[] = [];
       const controller = new AbortController();
+
       if (aborted) controller.abort();
+
       const api = (configured ? createConfigured : createPlain)({
         fetch: async () => {
           sent++;
+
           return Response.json(true);
         },
         onRequest: () => {
@@ -98,9 +116,13 @@ for (const configured of [true, false]) {
         },
         signal: controller.signal,
       });
+
       assert.equal(sent, 0);
+
       assert.ok(result.type === 'error');
+
       assert.equal(result.error.kind, aborted ? 'aborted' : 'network');
+
       assert.deepEqual(observed, [result.error]);
     });
   }
@@ -108,12 +130,14 @@ for (const configured of [true, false]) {
 test('configured operation uses derived schema through the real API handler', async () => {
   const actions: unknown[] = [];
   const api = createConfigured({ fetch: async () => Response.json(true) });
+
   await createApiEffector<AppPaths, Action>(api).ApiEffect({
     effect: makePublish(),
     dispatch: async (...args) => {
       actions.push(args[0]);
     },
   });
+
   assert.deepEqual(actions, [
     { action: 'root/PublishedAction', payload: { published: true } },
   ]);

@@ -1,5 +1,6 @@
 // Test/demo backend only. A real application supplies its existing transport.
 import type { UserDto } from './features/users/common/index.ts';
+
 export const createDemoTransport = (failure: boolean): typeof fetch => {
   let rows: UserDto[] = [
     {
@@ -11,6 +12,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
       full_name: 'Grace',
     },
   ];
+
   return async (input, init) => {
     const request = new Request(input, init);
     const reply = (body: unknown, status = 200) =>
@@ -18,6 +20,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
         status,
         headers: { 'content-type': 'application/json' },
       });
+
     if (failure)
       return reply(
         {
@@ -31,8 +34,10 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
         },
         403,
       );
+
     if (request.method === 'POST') {
       const body: unknown = await request.json();
+
       if (
         typeof body !== 'object' ||
         body === null ||
@@ -52,6 +57,7 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
           400,
         );
       }
+
       if (body.name === 'Taken') {
         return reply(
           {
@@ -71,13 +77,17 @@ export const createDemoTransport = (failure: boolean): typeof fetch => {
           400,
         );
       }
+
       const created = {
         user_id: String(rows.length + 1),
         full_name: body.name,
       };
+
       rows = [...rows, created];
+
       return reply(created);
     }
+
     return reply(rows);
   };
 };

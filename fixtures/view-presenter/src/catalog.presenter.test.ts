@@ -21,10 +21,12 @@ describe('catalogPresenter', () => {
     ] as const) {
       test(`${status}, ${items.length} rows: ready display flags`, () => {
         const result = catalogPresenter({ input: input({ status, items }), labels });
+
         assert.deepEqual([result.isLoading, result.isError, result.isEmpty, result.isLoaded], flags);
       });
     }
   });
+
   describe('rows', () => {
     test('trims titles and uses the caller label for null and blank titles', () => {
       const { rows } = catalogPresenter({
@@ -66,13 +68,17 @@ describe('catalogPresenter', () => {
     ]) }));
     const context = Object.freeze({ ...labels });
     const result = catalogPresenter({ input: before, labels: context });
+
     assert.deepEqual(result, {
       isLoading: false, isError: false, isEmpty: false, isLoaded: true,
       errorMessage: 'Please retry',
       rows: [{ id: 'a', title: 'Alpha' }, { id: 'b', title: 'Untitled' }, { id: 'c', title: 'Untitled' }],
     });
+
     assert.equal(before.items[0].title, ' Alpha ');
+
     assert.deepEqual(catalogPresenter({ input: before, labels: context }), result);
+
     assert.notEqual(result.rows, before.items);
   });
 });

@@ -1,10 +1,12 @@
 <script lang="ts">
   import { useStore } from '../../../../../store/index.ts';
   import { createPresenter } from './create.presenter.ts';
+
   const store = useStore();
   const view = $derived(createPresenter({ input: store.state['users-create'] }));
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
+
     void store.dispatch('registration/SubmitAction');
   };
 </script>

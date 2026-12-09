@@ -1,5 +1,6 @@
 import { appErrors } from '@gost-kit/common';
 import type { ListState } from '../../domain/fc/state.ts';
+
 export type UsersView = {
   query: string;
   loading: boolean;
@@ -42,6 +43,7 @@ export const usersPresenter = ({
       : empty
         ? labels.empty
         : '';
+
   return {
     query: input.query,
     loading,

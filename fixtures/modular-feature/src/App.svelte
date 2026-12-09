@@ -5,10 +5,14 @@
   import { ListPage } from './features/users/list/ui/index.ts';
   import { CreatePage } from './features/users/create/ui/index.ts';
   import { pagePresenter } from './app/page.presenter.ts';
+
   const { transport }: { transport: typeof fetch } = $props();
   const store = createApplicationStore((input, init) => transport(input, init));
+
   provideStore(store);
+
   const view = $derived(pagePresenter({ page: store.state.navigation.page }));
+
   onMount(() => {
     void store.dispatch('app/NavigateAction', { to: 'list' });
   });
