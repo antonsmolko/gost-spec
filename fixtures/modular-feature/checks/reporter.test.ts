@@ -1,15 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { logger } from '@gost-kit/common';
 import { reportStoreError } from '../src/store/create-store.ts';
 
-test('common reporter sends the original Error, cause and context to logger.error', (t) => {
+test('reporter selects a stage without forwarding exceptions or arbitrary throws', (t) => {
   const calls: unknown[][] = [];
 
-  t.mock.method(logger, 'error', (...args: unknown[]) => { calls.push(args); });
+  t.mock.method(console, 'error', (...args: unknown[]) => { calls.push(args); });
 
-  const cause = new Error('history unavailable');
-  const error = new Error('navigation failed', { cause });
+  const error = new Error('CANARY', { cause: new Error('CANARY', { cause: 'CANARY' }) });
+
+  error.name = error.stack = 'CANARY';
 
   reportStoreError({
     kind: 'effect',
@@ -18,11 +18,9 @@ test('common reporter sends the original Error, cause and context to logger.erro
     error,
   });
 
-  assert.equal(calls.length, 1);
+  reportStoreError({ kind: 'reset', error: { state: 'CANARY' } });
 
-  assert.equal(calls[0][0], error);
-
-  assert.equal((calls[0][0] as Error).cause, cause);
-
-  assert.deepEqual(calls[0][1], { kind: 'effect' });
+  assert.deepEqual(calls, ['effect', 'reset'].map((kind) => [
+    '❗ %c%s', 'color:red;font-weight:bold', '[store] Execution failed', { kind },
+  ]));
 });

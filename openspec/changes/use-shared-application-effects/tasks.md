@@ -1,5 +1,10 @@
 # Tasks
 
+> История #131. Первоначальная проверка передачи Error в logger относится к PR #138.
+> В [#143](https://github.com/antonsmolko/gost-spec/issues/143) исходная ошибка и cause
+> остаются внутри onError. Logger получает только выбранные безопасные поля.
+> Порядок синхронизации: #130 → #131 (ADDED) → #143 (MODIFIED).
+
 ## 1. FC: общая композиция
 
 - [x] 1.1 На внешнем npm consumer common 0.8.0 написать failing behavior checks shared/custom handlers и awaited DispatchActionEffect; обновить FC recipe/fixture, переименовать локальный helper в createApplicationEffector. Для полной композиции подключить src/app/navigation.ts с настоящим createNavigationAdapter, home→/ и инжектируемыми memory router/location; проверить вызов router через NavigateEffect, AppEffect generics, обязательные api/navigation и отрицательные action/payload type cases. Проверить GREEN, отдельный API-only вариант createApiEffector и pure reducer tests через state factories.

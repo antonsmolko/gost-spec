@@ -224,3 +224,9 @@ The shared store reporter observes execution failures, separately from API
 result actions. Await dispatch and inspect the resulting state/reporter rather
 than assuming a resolved Promise implies success. Effects in one commit run
 concurrently; the bridge uses explicit awaited dispatches for ordered entry.
+
+## Diagnostics
+
+Keep original errors inside store onError. Send only fixed operation text and
+the store stage to the logger. Exclude state, payloads and invalid paths.
+The optional gost-logging skill covers field selection and output checks.

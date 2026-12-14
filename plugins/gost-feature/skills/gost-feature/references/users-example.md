@@ -1344,11 +1344,8 @@ import { createRootEffector } from './effector.ts';
 import { createPageRouter, createApplicationNavigation } from './navigation.ts';
 
 export const reportStoreError = (failure: StoreError<RootAction, RootEffect>): void => {
-  if (failure.error instanceof Error) {
-    logger.error(failure.error, { kind: failure.kind });
-  } else {
-    logger.error('Store execution failed', { kind: failure.kind, error: failure.error });
-  }
+  // The store supplies a closed set of stages. Keep the original error internal.
+  logger.error('[store] Execution failed', { kind: failure.kind });
 };
 export const createApplicationStore = (
   transport: typeof fetch,
@@ -3165,16 +3162,16 @@ void [navigation, document, forwarded, invalidTarget, legacyEffect, invalidForwa
 ```ts
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { logger } from '@gost-kit/common';
 import { reportStoreError } from '../src/store/create-store.ts';
 
-test('common reporter sends the original Error, cause and context to logger.error', (t) => {
+test('reporter selects a stage without forwarding exceptions or arbitrary throws', (t) => {
   const calls: unknown[][] = [];
 
-  t.mock.method(logger, 'error', (...args: unknown[]) => { calls.push(args); });
+  t.mock.method(console, 'error', (...args: unknown[]) => { calls.push(args); });
 
-  const cause = new Error('history unavailable');
-  const error = new Error('navigation failed', { cause });
+  const error = new Error('CANARY', { cause: new Error('CANARY', { cause: 'CANARY' }) });
+
+  error.name = error.stack = 'CANARY';
 
   reportStoreError({
     kind: 'effect',
@@ -3183,13 +3180,11 @@ test('common reporter sends the original Error, cause and context to logger.erro
     error,
   });
 
-  assert.equal(calls.length, 1);
+  reportStoreError({ kind: 'reset', error: { state: 'CANARY' } });
 
-  assert.equal(calls[0][0], error);
-
-  assert.equal((calls[0][0] as Error).cause, cause);
-
-  assert.deepEqual(calls[0][1], { kind: 'effect' });
+  assert.deepEqual(calls, ['effect', 'reset'].map((kind) => [
+    '❗ %c%s', 'color:red;font-weight:bold', '[store] Execution failed', { kind },
+  ]));
 });
 ```
 

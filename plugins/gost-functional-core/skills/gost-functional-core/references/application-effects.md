@@ -250,3 +250,10 @@ Keep reducer tests pure, using existing state factories. Test execution separate
 assert API result actions, custom handlers, forwarded payloads, awaited completion
 and delivery of failures to the common store reporter. A resolved dispatch Promise
 does not prove operation success: inspect the observed state or reporter.
+
+## Diagnostics
+
+Keep reducers pure. An API result action describes a business outcome. Report
+execution failures once in the application handler using known operation text
+and a validated stage. Omit arbitrary errors and payloads.
+The optional gost-logging skill covers field selection and output checks.

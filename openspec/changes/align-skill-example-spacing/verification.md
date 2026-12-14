@@ -14,11 +14,18 @@ npm ci --ignore-scripts
 npm --prefix fixtures/store-boundaries ci --ignore-scripts --workspaces=false
 ```
 
+FC consumer обязательно копировать отдельно за пределы checkout без node_modules.
+У него нет lockfile и зависимости common. В копии установить
+`npm install --ignore-scripts --save-exact @gost-kit/common@0.8.0`, проверить
+`npm ls @gost-kit/common`, затем запустить `npm run check`, `npm run probe:api`,
+`npm run probe:effects`. Запуск из дерева репозитория может подхватить чужой
+node_modules и вызвать TS7006/TS2578 из-за другой версии типов.
+
 Скопировать единственный JavaScript block ниже в /tmp/gost-spec-133-audit.mjs.
 Команды из корня disposable checkout:
 
 ```sh
-GOST_SPACING_BASE=741bea176861ec1703ba7d58e6a8bcc4b8bdfa97 node /tmp/gost-spec-133-audit.mjs "$PWD" --allow-known-crlf
+GOST_SPACING_BASE=38736e89474e4835b80a4e0902dc7d7adf9786c9 node /tmp/gost-spec-133-audit.mjs "$PWD" --allow-known-crlf
 ```
 
 Ожидается 103 linted / 0 unparsed / 0 diagnostics / 0 changedBlocks,
@@ -34,10 +41,10 @@ literals, comments/directives и неизменный markup, а не прост
 не отключается. Svelte CRLF проходит. Для воспроизведения RED без изменения checkout выполнить:
 
 ```sh
-GOST_SPACING_INPUT_BASE=741bea176861ec1703ba7d58e6a8bcc4b8bdfa97 node /tmp/gost-spec-133-audit.mjs "$PWD" --allow-known-crlf
+GOST_SPACING_INPUT_BASE=38736e89474e4835b80a4e0902dc7d7adf9786c9 node /tmp/gost-spec-133-audit.mjs "$PWD" --allow-known-crlf
 ```
 
-Ожидается exit 1: 541 диагностика / 62 blocks / 47 fixture files.
+Ожидается exit 1: 545 диагностик / 62 blocks / 47 fixture files.
 Исторический input read-only; --apply с ним запрещён. --apply без INPUT_BASE применяет
 только library fixes к явно выбранному checkout. Повторный запуск должен дать
 0 новых изменений. Никогда не применять --apply к занятому чужой работой checkout.
@@ -212,6 +219,10 @@ const stable = (before, after, svelte, checkLineEndings = true) => {
       text.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/g, "$1__SCRIPT__$2");
     assert.equal(mask(after), mask(before), "changed markup");
   }
+  if (checkLineEndings && !before.includes("\r")) {
+    assert.equal(after.includes("\r"), false, "introduced CR");
+    assert.equal(after.replaceAll("\n", ""), before.replaceAll("\n", ""), "changed non-LF bytes");
+  }
   if (checkLineEndings && before.includes("\r\n"))
     assert.equal(
       after.replaceAll("\r\n", "").includes("\n"),
@@ -241,7 +252,7 @@ for (const crlf of [false, true])
     assert.ok(red.messages.some((m) => m.ruleId === rule));
     assert.equal(green.fatalErrorCount, 0);
     assert.equal(green.messages.filter((m) => m.ruleId === rule).length, 0);
-    stable(code, green.output, suffix === "svelte", false);
+    stable(code, green.output, suffix === "svelte", !crlf || suffix === "svelte");
     const second = await lint(name, green.output, true);
     assert.equal(second.output ?? green.output, green.output);
     if (source.includes("const a = 1;\nconst b"))
@@ -254,7 +265,7 @@ for (const crlf of [false, true])
       suffix,
       crlf,
       lineEndingsPreserved:
-        !crlf || !green.output.replaceAll("\r\n", "").includes("\n"),
+        crlf ? !green.output.replaceAll("\r\n", "").includes("\n") : !green.output.includes("\r"),
       red: red.messages.filter((m) => m.ruleId === rule).length,
       remainingSpacingDiagnostics: 0,
       idempotent: true,
@@ -266,6 +277,8 @@ assert.throws(() =>
 assert.throws(() =>
   stable("function x() { return 1; }", "function x() { return\n1; }", false),
 );
+assert.throws(() => stable("let x;\nx++;", "let x;\r\nx++;", false));
+assert.throws(() => stable("let x;\nx++;", "let x;\n x++;", false));
 const blocks = [];
 const documents = [];
 for (const name of [

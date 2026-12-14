@@ -174,7 +174,7 @@ criteria не конфликтуют. Autofix не запускался, impleme
 ## Implementation evidence
 
 Одноразовый audit на реальных npm config/config-svelte 0.6.0 и ESLint 10.14.0:
-103/103 script blocks parse/lint, manual exclusions 0. RED — 541 spacing diagnostics
+103/103 script blocks parse/lint, manual exclusions 0. После merge #145 RED — 545 spacing diagnostics
 в 62 blocks. Library-only fix изменил шесть references и 47 fixture files;
 после fix и повторного запуска — 0 diagnostics / 0 changes. Сопоставлены 76
 fixture counterparts; [inventory](inventory.md) содержит baseline file/line,
@@ -183,7 +183,7 @@ fixture counterparts; [inventory](inventory.md) содержит baseline file/l
 Для code в одной строке библиотечный fix может добавить line breaks между
 statements; это не семантический rewrite. Проверены AST shape и raw tokens,
 literals, comments/directives association и неизменный Svelte markup. Сравнение
-всех 103 blocks и 76 counterparts с base `741bea1` проходит; non-script Markdown
+всех 103 blocks и 76 counterparts с base `38736e8` проходит; non-script Markdown
 и fences не изменены. Guard также отвергает изменение blank line внутри template
 literal и изменение return/ASI. Первое текстовое сопоставление пропустило четыре
 изменяемых counterparts; existing parity выявила это, AST mapping уточнён,
@@ -296,4 +296,46 @@ CLI на текущем src/App.svelte: issues/suggestions пусты, exit0; э
 
 Дополнительный GitHub edit: в #93 исправлены counterpart count76 и ошибочная
 метка implementation PR #133; фактическая ссылка на [implementation PR #142](https://github.com/antonsmolko/gost-spec/pull/142) добавлена
-при delivery. #133/#134 обновлены: checkpoint3/3, canonical design9962e58 и PR142.
+при delivery. #133/#134 обновлены: checkpoint3/3, PR142. Актуальный ledger находится в этом файле в head PR #142.
+
+## PR 142 review
+
+Прочитаны все три reviews, две ветки и комментарии PR #142, #133 и #134.
+После #145 за основу взят main 38736e8. Повторно применено только опубликованное
+правило к четырём исходным skills. Пятый plugin logging не входит в #133.
+Источник, строка и счётчик каждого блока приведены в [inventory](inventory.md).
+
+### Guard and delivery
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [1](https://github.com/antonsmolko/gost-spec/pull/142#pullrequestreview-6268841835) | Односторонняя проверка LF | verification.md | Fixed | Новый negative дал Missing expected exception на старом guard. Для LF запрещён CR и сравниваются все байты кроме LF. Отдельно проверены подмена LF на CRLF и изменение отступа |
+| [2](https://github.com/antonsmolko/gost-spec/pull/142#pullrequestreview-6268841835) | Pin предшествует ссылке на PR | #133, design | Fixed | Ссылка issue указывает на ledger с delivery и этим review. Ссылка PR #142 присутствует в Verification |
+| [3](https://github.com/antonsmolko/gost-spec/pull/142#pullrequestreview-6268841835) | Риск чужого common в FC | verification.md | Fixed | Явная установка 0.8.0 вне checkout и команды consumer |
+
+### Indentation
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [Listing](https://github.com/antonsmolko/gost-spec/pull/142#discussion_r4863293429) | Продолжения if и await начинаются с одного пробела | users-example.md | Documented | Правило добавляет LF между statements, оставляя исходный пробел. Оно не форматирует отступы. Ручная правка нарушила бы требование library-only и новую проверку неизменности остальных байтов |
+| [Fixture](https://github.com/antonsmolko/gost-spec/pull/142#discussion_r4863310328) | Тот же отступ в counterpart | navigation.test.ts | Documented | Сохранён идентичный результат library fix в обоих файлах, проверяется parity. Это ограничение оформления, gost-kit #93 касается только CRLF |
+
+### Repeat verification on 38736e8
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| review142final — private input, not a public basis, [#133](https://github.com/antonsmolko/gost-spec/issues/133) | Synthetic LF и Svelte CRLF требуют обязательной проверки | verification.md | Fixed | Проверка LF включена и для synthetic, Svelte CRLF не входит в исключение. Проверка выхода LF учитывает CR |
+
+Независимый reviewer без переписки автора сверил все 53 source files с
+38736e8, все 103 anchors и mapping. После обновления main было 545 диагностик
+в 62 блоках. Повторный запуск дал 0, прежние три TS/JS CRLF отказа видимы.
+Root 131/131, strict 19/19, 13 Markdown и 101 локальная ссылка без ошибок.
+Повторены modular 32/35/5, presenter 11/2, boundaries 52/52 на каждом reference,
+FC API 34 и effects 3, shell full 9 и extension 2, logging 3 на каждой версии.
+Остальные результаты Verification results относятся к исходному проходу до #145.
+
+### GitHub updates after review
+
+#133 получает актуальную ссылку на этот ledger и 545 диагностик после #145.
+#134 отслеживает выпуск отдельно от исправлений #142. В #93 область работ
+по CRLF не менялась.

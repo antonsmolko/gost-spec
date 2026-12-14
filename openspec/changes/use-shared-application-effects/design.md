@@ -1,5 +1,10 @@
 # Design
 
+> История #131. Первоначальная проверка передачи Error в logger относится к PR #138.
+> В [#143](https://github.com/antonsmolko/gost-spec/issues/143) исходная ошибка и cause
+> остаются внутри onError. Logger получает только выбранные безопасные поля.
+> Порядок синхронизации: #130 → #131 (ADDED) → #143 (MODIFIED).
+
 ## Context
 
 Мотивация — [proposal](proposal.md), публичные критерии —
