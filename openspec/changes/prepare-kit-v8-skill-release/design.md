@@ -44,3 +44,33 @@ gost-feature-v0.3.0. В нём нет logging. Переход не изменя�
 #133 закрыта после merge #142, ссылка на ledger актуализирована. В #134 и #143
 зафиксировано решение о совместном выпуске. Версии и публикация npm-пакетов,
 принятие CORE-SECURITY-002, #122 и исправление CRLF в gost-kit #93 вне выпуска.
+
+## Candidate verification
+
+Проверена GitHub-ветка feature/gost-spec-134-skill-release, фактический HEAD
+обоих клонов `06932ab8865318957b4c1f37b73c082c67503020`. Состав сверялся
+через git archive этой ревизии и diff -r с установленными файлами. Повторный
+проход выполнен с теми же регистрациями. В каждой из двух независимых
+временных HOME использовался собственный CODEX_HOME или CLAUDE_CONFIG_DIR.
+
+| Plugin | Files | Git tree |
+| --- | ---: | --- |
+| gost-feature | 10 | `c83f5a50d4a22bf910d549756058272e1aae80a9` |
+| gost-functional-core | 9 | `d5f1ac97ed49e409017ab09f1824f2ac29695766` |
+| gost-logging | 9 | `48cb869214ef2337fbe1402eae352ba6c5b6a4a8` |
+| gost-svelte-shell | 10 | `86c14bbcbd721efc4b3a6a831cacb9607e328ea9` |
+| gost-view-presenter | 8 | `cddd04716be3fa1df3c122fbad37aa3dff4b00dd` |
+
+Codex 0.177.4: plugin marketplace add с --ref, plugin add дважды, plugin list
+--json и app-server skills/list. Claude Code 2.1.308: plugin marketplace add
+с #ref, plugin install дважды, plugin list --json и plugin details. Оба видят
+пять активных плагинов нужных версий, по одному skill. Все 20 сравнений
+(184 файла с учётом повторов) прошли. Содержимое skills, fixtures, каталогов
+и npm packages идентично 5cb6dd1. Отсутствие всех пяти тегов проверено до PR.
+Установка кандидата не подтверждает установку с ещё не созданных тегов.
+
+Внешние проверки [#142](../align-skill-example-spacing/design.md#repeat-verification-on-38736e8)
+проведены на тех же skills и fixtures перед merge #142. В подготовке первый
+root check обнаружил в тесте старое ожидание версии presenter 0.1.2. После
+согласования с 0.1.3 пройдены 131/131, strict 20/20. INFO у #143 касается
+порядка последующей синхронизации #130 → #131 → #143.
