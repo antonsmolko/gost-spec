@@ -9,3 +9,5 @@ the checks to verify the older consumer API. Keep the original lock unchanged.
 The tests compare every argument and call from the published logger.error to
 console.error. Only synthetic inputs are used. The module matches the complete
 logging.ts example in the gost-logging TypeScript reference.
+The repository check runs tests/integration/logging-recipe.test.ts to compare
+the complete file with that example byte for byte.

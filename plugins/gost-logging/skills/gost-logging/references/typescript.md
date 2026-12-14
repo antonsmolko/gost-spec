@@ -54,6 +54,8 @@ const reportError = ({ cause }: { cause: unknown }) => {
   );
 };
 
+// Best-effort navigation intentionally resolves after reporting a failed replacement.
+// If callers rely on rejection, preserve it and report once at the owning boundary.
 export const redirect = async (destination: string, replace: (path: string) => Promise<void>) => {
   try {
     await replace(destination);
