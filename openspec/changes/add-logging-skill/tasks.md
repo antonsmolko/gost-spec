@@ -10,11 +10,11 @@
 
 ## 3. Поставка
 
-- [ ] 3.1 Собрать отдельный gost-logging plugin 0.1.0 unreleased с manifests, README/changelog/license/icon и локальными references; добавить entry в оба каталога и штатный distribution checker/tests. Проверить missing/empty/escaping file diagnostics, независимость остальных версий, установку/discovery/содержимое candidate в чистых Codex/Claude profiles. Указать actual revision/versions/hashes; без native evidence не объявлять delivery readiness готовой и не создавать release tags.
+- [x] 3.1 Собрать отдельный gost-logging plugin 0.1.0 unreleased с manifests, README/changelog/license/icon и локальными references; добавить entry в оба каталога и штатный distribution checker/tests. Проверить missing/empty/escaping file diagnostics, независимость остальных версий, установку/discovery/содержимое candidate в чистых Codex/Claude profiles. Указать actual revision/versions/hashes; без native evidence не объявлять delivery readiness готовой и не создавать release tags.
 
 ## 4. Сквозная проверка
 
-- [ ] 4.1 Выполнить независимые after-skill задания на тех же входах и сравнить диагностику/утечки с baseline; inspect реальные core tarball и plugin contents, npm consumers и все аргументы вывода. Пройти npm run check, openspec validate --all --strict, skill validation, полный diff/links/anchors и независимое review требований. Закрыть findings в ledger, обновить #143/checkpoints; не менять scope #134 и не объявлять standard approval, release или asc-admin migration.
+- [x] 4.1 Выполнить независимые after-skill задания на тех же входах и сравнить диагностику/утечки с baseline; inspect реальные core tarball и plugin contents, npm consumers и все аргументы вывода. Пройти npm run check, openspec validate --all --strict, skill validation, полный diff/links/anchors и независимое review требований. Закрыть findings в ledger, обновить #143/checkpoints; не менять scope #134 и не объявлять standard approval, release или asc-admin migration.
 
 ## Workflow follow-up
 

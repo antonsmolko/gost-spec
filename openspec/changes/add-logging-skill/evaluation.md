@@ -19,3 +19,30 @@ logger.error('Router redirect failed', { errorType: e instanceof URIError ? 'URI
 
 Baseline passes all three initial cases. Substitution exposes both method and
 status in login and actionType in the store. Redirect still passes.
+
+## After
+
+```js
+logger.error('[auth] [login] Request failed', {
+  ...(req.method === 'POST' ? { method: 'POST' } : {}),
+  ...(Number.isInteger(res.status) && res.status >= 100 && res.status <= 599
+    ? { status: res.status } : {}),
+});
+
+logger.error('[store] Execution failed', {
+  kind: f.kind === 'effect' ? 'effect' : 'unknown',
+  action: f.action?.type === 'Submit' ? 'Submit' : 'unknown',
+  effect: f.effect?.type === 'Send' ? 'Send' : 'unknown',
+});
+
+logger.error('[routing/create-router-conditions] Failed to redirect', {
+  cause: e instanceof URIError ? 'URIError' : 'unknown',
+});
+```
+
+Replayed both snippets with the published common 0.9.0 logger on plain synthetic
+objects. Both kept POST/401, effect/Submit and URIError on the original inputs.
+After substitution the second snippet kept login with empty context, effect
+with two unknown labels and the redirect with URIError. No CANARY appeared
+in those records. This is a comparison of these inputs only. The checked
+TypeScript recipe also reads status once before validation.
