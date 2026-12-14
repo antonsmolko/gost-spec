@@ -118,9 +118,13 @@ Sync/archive по отдельному разрешению: #130 → #131 → #
 
 ## GitHub issue edits
 
-В #143 добавляется planning checkpoint с PR и сохранёнными исходными критериями.
+В #143 добавлен planning checkpoint [PR #144](https://github.com/antonsmolko/gost-spec/pull/144),
+реализация 0/4; исходные критерии сохранены.
 #134, gost-kit #74/#4 и asc-admin #85 не расширяются и не закрываются этим планом.
-GitHub #74 при первичном чтении вернул TLS timeout; его статус не утверждается.
+GitHub #74 при первичном чтении вернул TLS timeout; последующее REST-чтение
+успешно: OPEN, дизайн маскирования ещё отдельная задача. Body #4 прочитано: это
+будущее проектирование useLogger, а не свидетельство существующего public API.
+Handoff также сверён с live PR #142: он открыт, реализация 3/3; его scope не менялся.
 
 ## Planning verification
 
