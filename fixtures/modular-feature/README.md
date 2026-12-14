@@ -75,4 +75,5 @@ checks/navigation.test.ts covers router/document modes, exact allowlist policy,
 relative targets, configuration snapshots, per-instance binding, awaited public
 entry, custom handlers and the shared error boundary. navigation.types.ts rejects
 old to fields, unknown named routes and invalid forwarded payloads. reporter.test.ts
-checks original Error/cause/context delivery to the published logger.error object.
+checks every console argument for a fixed operation and store stage only.
+The navigation check verifies original error identity inside onError.

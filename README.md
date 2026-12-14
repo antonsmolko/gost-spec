@@ -37,17 +37,24 @@ shows the original component, presenter, unit tests and reactive Svelte 5 bindin
 guides common code and independent scenarios, mapped API operations, functional
 core, presenters and pages. Its [recipe](plugins/gost-feature/skills/gost-feature/references/modular-feature.md)
 links every rule to a complete synthetic users/list/create example.
+
+[Write and review diagnostic logs](plugins/gost-logging/skills/gost-logging/SKILL.md)
+covers safe field selection and console verification. This unreleased candidate
+has [synthetic checks](fixtures/logging-development/README.md) for common 0.9.0
+and 0.8.0.
+
 The current released snapshot includes feature 0.3.0, FC 0.4.0, shell 0.5.0
 and presenter 0.1.2, with checked common 0.5.0 / svelte 0.3.1 recipes.
-Current source recipes target common 0.8.0 / svelte 0.3.4;
+Current FC, feature and shell source recipes target common 0.8.0 / svelte 0.3.4;
 these changes are unreleased and do not alter the existing tags.
 See the [release guide](docs/plugin-releases.md) for installation and updates.
 
 Skill sources are separate from the five document workspaces. The
 [shell](plugins/gost-svelte-shell/README.md),
 [functional-core](plugins/gost-functional-core/README.md),
-[view-presenter](plugins/gost-view-presenter/README.md) and
-[feature](plugins/gost-feature/README.md) plugins have independent
+[view-presenter](plugins/gost-view-presenter/README.md),
+[feature](plugins/gost-feature/README.md) and
+[logging](plugins/gost-logging/README.md) plugins have independent
 versions and share native Codex and Claude Code marketplace catalogs.
 Each can be installed independently from the selected snapshot. Reading or installing document
 packages does not apply the skill or install runtime libraries.

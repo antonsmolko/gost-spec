@@ -7,11 +7,8 @@ import { createRootEffector } from './effector.ts';
 import { createPageRouter, createApplicationNavigation } from './navigation.ts';
 
 export const reportStoreError = (failure: StoreError<RootAction, RootEffect>): void => {
-  if (failure.error instanceof Error) {
-    logger.error(failure.error, { kind: failure.kind });
-  } else {
-    logger.error('Store execution failed', { kind: failure.kind, error: failure.error });
-  }
+  // The store supplies a closed set of stages. Keep the original error internal.
+  logger.error('[store] Execution failed', { kind: failure.kind });
 };
 export const createApplicationStore = (
   transport: typeof fetch,

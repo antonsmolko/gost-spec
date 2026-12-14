@@ -20,6 +20,11 @@
       "name": "gost-feature",
       "source": "./plugins/gost-feature",
       "description": "Develop modular frontend features with shared common code and independent scenarios."
+    },
+    {
+      "name": "gost-logging",
+      "source": "./plugins/gost-logging",
+      "description": "Write and review diagnostic logs with useful operations and safe context."
     }
   ],
   "owner": {

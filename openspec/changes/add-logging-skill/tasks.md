@@ -2,11 +2,11 @@
 
 ## 1. Правила и skill
 
-- [ ] 1.1 Зафиксировать одинаковые synthetic login/effect/redirect задания и результаты агента до skill; добавить proposed CORE-SECURITY-002, README/inventory/approval и компактный English gost-logging SKILL с общими references. Проверить покрытие требований #143, статус proposed и отсутствие обязательных TypeScript/FC/monitoring зависимостей у общего правила; baseline PASS не выдавать за failure.
+- [x] 1.1 Зафиксировать одинаковые synthetic login/effect/redirect задания и результаты агента до skill; добавить proposed CORE-SECURITY-002, README/inventory/approval и компактный English gost-logging SKILL с общими references. Проверить покрытие требований #143, статус proposed и отсутствие обязательных TypeScript/FC/monitoring зависимостей у общего правила; baseline PASS не выдавать за failure.
 
 ## 2. Исполняемые примеры
 
-- [ ] 2.1 До правок написать RED output tests на canary secrets в message/name/stack/nested cause, URL/query, credentials/headers/body/state/payload и неизвестных action/effect/path. Добавить file-path TypeScript recipes и fixtures/logging-development на npm common 0.9.0, проверить formatLog/throwError/logger и local reportError, все StoreError kinds, полезные operation/stage/status и отсутствие повторных записей. Согласовать shell/feature reporters/tests/listing и FC cross-link на прежних npm common 0.8.0/svelte 0.3.4; проверить GREEN, type/runtime/browser и сохранение identity ошибки внутри onError без raw console output.
+- [x] 2.1 До правок написать RED output tests на canary secrets в message/name/stack/nested cause, URL/query, credentials/headers/body/state/payload и неизвестных action/effect/path. Добавить file-path TypeScript recipes и fixtures/logging-development на npm common 0.9.0, проверить formatLog/throwError/logger и local reportError, все StoreError kinds, полезные operation/stage/status и отсутствие повторных записей. Согласовать shell/feature reporters/tests/listing и FC cross-link на прежних npm common 0.8.0/svelte 0.3.4; проверить GREEN, type/runtime/browser и сохранение identity ошибки внутри onError без raw console output.
 
 ## 3. Поставка
 

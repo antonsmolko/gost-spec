@@ -16,6 +16,7 @@ No particular AI tool, catalog loader or rule-selection configuration is needed.
 - [CORE-WORKFLOW-001 — Acceptance evidence](workflow/acceptance-evidence.md)
 - [CORE-WORKFLOW-002 — Review decisions](workflow/review-decisions.md)
 - [CORE-SECURITY-001 — Protect published materials](security/published-materials.md)
+- [CORE-SECURITY-002 — Diagnostic logging](security/diagnostic-logging.md)
 
 ## Optional authoring templates
 

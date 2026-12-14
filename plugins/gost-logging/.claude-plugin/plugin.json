@@ -1,0 +1,10 @@
+{
+  "name": "gost-logging",
+  "version": "0.1.0",
+  "description": "Write and review diagnostic logs with useful operations and safe context.",
+  "author": {
+    "name": "Anton Smolko"
+  },
+  "license": "MIT",
+  "icon": "./assets/icon.png"
+}
