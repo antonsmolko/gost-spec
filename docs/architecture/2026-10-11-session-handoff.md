@@ -12,6 +12,14 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 
 ## Откуда продолжать
 
+В этой сессии взята [#143](https://github.com/antonsmolko/gost-spec/issues/143):
+[план gost-logging](../../openspec/changes/add-logging-skill/proposal.md),
+[PR #144](https://github.com/antonsmolko/gost-spec/pull/144) на review; реализация 0/4.
+Новый навык и proposed core standard: безопасный выбор полей перед выводом,
+local reportError, onError boundary. Common 0.9.0 artifact проверен при планировании;
+существующие consumer baselines не обновляются автоматически.
+Работа #133/#142 и выпуск #134 остаются отдельными; не поглощать их scope.
+
 Актуальная очередь и статусы — [таблица со статусами](2026-11-07-asc-admin-readiness.md).
 [#130](https://github.com/antonsmolko/gost-spec/issues/130) завершена:
 план [PR #135](https://github.com/antonsmolko/gost-spec/pull/135) доставлен main `4969cbe`,
@@ -33,10 +41,10 @@ npm consumers, browser checks и независимые skill evaluations про
 доставлен main `30af496cb3276a9a7e6de1182b1cf5df1c591c9d`, issue закрыта.
 Рецепт сохраняет матрицу проекта, использует config/config-svelte
 0.6.0 и boundaries 7.0.0; runtime baseline не меняется.
-Текущая работа — [#133](https://github.com/antonsmolko/gost-spec/issues/133):
+Связанная работа — [#133](https://github.com/antonsmolko/gost-spec/issues/133):
 [план оформления examples](../../openspec/changes/align-skill-example-spacing/proposal.md),
-[PR #141](https://github.com/antonsmolko/gost-spec/pull/141) на review;
-реализация 0/3. Проверяются примеры четырёх skills по опубликованному spacing;
+[PR #141](https://github.com/antonsmolko/gost-spec/pull/141) доставлен main `741bea1`;
+реализация 3/3 в [PR #142](https://github.com/antonsmolko/gost-spec/pull/142), открыт на review. Примеры четырёх skills проверены по опубликованному spacing;
 ESLint не внедряется во весь репозиторий. Sync/archive #130/#131/#132,
 затем завершённого #133 и выпуск #134 — отдельные действия.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
