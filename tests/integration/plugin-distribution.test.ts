@@ -87,8 +87,8 @@ test("native marketplace catalogs select the same plugin directory", async () =>
   const claude = await json(claudePath);
   assert.equal(codex.name, "gost");
   assert.equal(claude.name, codex.name);
-  assert.equal(codex.plugins.length, 4);
-  assert.equal(claude.plugins.length, 4);
+  assert.equal(codex.plugins.length, 5);
+  assert.equal(claude.plugins.length, 5);
   assert.equal(catalogEntry(codex, shellName).source.path, `./${pluginPath}`);
   assert.equal(catalogEntry(claude, shellName).source, `./${pluginPath}`);
   assert.equal(catalogEntry(codex, "gost-functional-core").name, "gost-functional-core");
@@ -441,4 +441,16 @@ test("plugin CLI rejects extra roots before inspecting either tree", () => {
   assert.equal(result.status, 2);
   assert.equal(result.stdout, "");
   assert.equal(result.stderr, "Usage: node scripts/check-plugin-distribution.ts [repository-root]\n");
+});
+
+test("logging references must be present, nonempty and contained in the plugin", async (t) => {
+  const root = await fixture(t);
+  const reference = join(root, "plugins/gost-logging/skills/gost-logging/references/selection.md");
+  await rm(reference, { force: true });
+  assert.match((await checkPluginDistribution(root)).join("\n"), /gost-logging.*selection\.md.*ENOENT/);
+  await writeFile(reference, "");
+  assert.match((await checkPluginDistribution(root)).join("\n"), /gost-logging.*selection\.md.*empty file/);
+  await rm(reference);
+  await symlink(join(root, "plugins/gost-feature/README.md"), reference);
+  assert.match((await checkPluginDistribution(root)).join("\n"), /gost-logging.*selection\.md.*outside plugin root/);
 });

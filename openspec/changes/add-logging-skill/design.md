@@ -113,13 +113,22 @@ Sync/archive по отдельному разрешению: #130 → #131 → #
 
 | Source | Finding | Affected files/issues | Disposition | Evidence |
 | --- | --- | --- | --- | --- |
-| [#143](https://github.com/antonsmolko/gost-spec/issues/143) | Нужен безопасный logging skill и стандарт | core, logging plugin, три связанные skills | Planned | Decisions 1–5, tasks; реализация пока не начата |
+| [#143](https://github.com/antonsmolko/gost-spec/issues/143) | Нужен безопасный logging skill и стандарт | core, logging plugin, три связанные skills | Implemented | Decisions 1–5, [evidence](#candidate-verification) |
 | Независимое review143_plan — private input, not a public basis; публичные критерии: [#143](https://github.com/antonsmolko/gost-spec/issues/143) | Полнота и реализуемость плана | Все planning artifacts, handoff/readiness | No findings | Отдельный агент без авторской переписки сверил issue, public npm declarations и cross-skill contracts; runtime/native не заявлены |
+| review143_impl — private input, not a public basis, [#143](https://github.com/antonsmolko/gost-spec/issues/143) | Проверка класса исключения может сама выбросить ошибку на revoked Proxy | logging.ts, logging.test.ts, typescript.md | Fixed | Воспроизведено TypeError, затем 87c7d0a ограничивает try/catch классификацией, сохраняет запись с unknown. Повторены native checks |
 
 ## GitHub issue edits
 
+После review #145 обновлён implementation checkpoint #143. Указаны 131/131
+и проверка foundation. Критерии, зависимости и scope выпуска сохранены.
+
+В #143 сохранены исходные критерии и добавлен implementation checkpoint
+[PR #145](https://github.com/antonsmolko/gost-spec/pull/145), 4/4 на review.
+Повторное независимое ревью подтвердило исправление 87c7d0a без новых замечаний.
+План #144 в main `4ef621d`. База #145 переключена на main для проверки CI.
+
 В #143 добавлен planning checkpoint [PR #144](https://github.com/antonsmolko/gost-spec/pull/144),
-реализация 0/4; исходные критерии сохранены.
+на этапе планирования было выполнено 0/4. Текущий статус указан выше.
 #134, gost-kit #74/#4 и asc-admin #85 не расширяются и не закрываются этим планом.
 GitHub #74 при первичном чтении вернул TLS timeout; последующее REST-чтение
 успешно: OPEN, дизайн маскирования ещё отдельная задача. Body #4 прочитано: это
@@ -132,4 +141,84 @@ Handoff также сверён с live PR #142: он открыт, реализ
 19/19, с явным INFO о prerequisite sync #131 перед archive; git diff --check чисто.
 Восемь изменённых Markdown: 88 локальных ссылок/якорей без ошибок. Public npm
 common 0.9.0 tarball и exports проверены; это не runtime proof будущих examples.
-Независимое review плана — no actionable findings; реализация остаётся 0/4.
+Независимое review плана — no actionable findings; на этапе планирования было выполнено 0/4.
+
+## Candidate verification
+
+На revision `81608663031d6d13540dda663e4ec77f5b5e7465` проверен git archive
+обоих каталогов и plugins. Tree gost-logging `6bc0bc59030712a2759cd21f0a0153d6a22e9212`.
+Чистые HOME/CODEX_HOME/CLAUDE_CONFIG_DIR, local marketplace add, установка
+только gost-logging@gost 0.1.0. Codex 0.177.4 plugin list и app-server
+skills/list показали enabled gost-logging:gost-logging. Claude Code 2.1.308
+plugin list/details показали один skill, без hooks, agents, MCP и LSP.
+Оба cache tree совпали целиком с candidate по diff -r (9 файлов).
+SHA-256 для SKILL.md, selection.md, typescript.md соответственно:
+
+- `13db4c9b76d64e4dfd14c2de3f773b54008ade07338f3b54d18f0d4beba42bc9`
+- `731fd32995324fceb84231493ddcbd24ae77c78326b422540dffac1e77f551c9`
+- `f6ababe6c6b68183bd50ee515255b911ca7bb22c6acb82af072c9cc98788bc6a`
+
+Проверены local snapshot и discovery, без запуска skill при установке,
+изменения приложения, версий соседних plugins или создания release tag.
+
+## Implementation verification
+
+- [Независимые ответы на одинаковые задания](evaluation.md), candidate 6e66dee.
+  На исходных данных оба результата успешны. Подмена строк и статуса выявила
+  утечки до skill в двух сценариях из трёх. После skill на этих данных утечек нет.
+  Последующая правка 87c7d0a касается отдельного случая revoked Proxy.
+- RED до правок: прежний reporter передал исходный Error, в небезопасных
+  временных примерах упали все три проверки logging. Сравнение полных calls
+  теперь включает formatter, style, text и metadata. Типы и 3/3 tests проходят
+  в отдельных установках npm common 0.9.0 и 0.8.0. Полный logging.ts совпадает
+  с recipe. Синтетические проверки не гарантируют маскирование других входов.
+- Внешние consumers на common 0.8.0, svelte 0.3.4 для UI. FC types, API 34/34,
+  effects 3/3. Modular feature types, unit 32/32, integration 35/35 с parity,
+  build и Chromium 5/5. В копии shell извлечены четыре модуля extension,
+  types, build и Chromium 2/2 включая identity Error/cause внутри onError.
+- Catalog RED 2/2 до добавления plugin. GREEN 67/67 distribution включая
+  missing/empty/escape. Node 26.11.1 npm run check 131/131, skill validation,
+  strict OpenSpec 19/19 с прежним INFO для sync #131. Core npm pack 0.1.0,
+  12 файлов, shasum 7595704053e2f532235564845f0ab207d6cb74d0, draft совпадает
+  побайтово. Empty changeset фиксирует отсутствие выпуска и bump.
+- Проверены полный diff к aa5418e, локальные ссылки и якоря, действующие
+  документы, #131/#134/#143 и обсуждения #144/#145. Исторический контракт
+  #131 уточнён дельтой этого change. Независимое review без переписки автора
+  выявило одну проблему, см. [ledger](#review-ledger).
+
+## PR 145 review
+
+Прочитаны комментарии #143, обсуждения, reviews и threads PR #144 и #145.
+В #145 один [итог](https://github.com/antonsmolko/gost-spec/pull/145#issuecomment-7712748560)
+и два inline review без дополнительного текста. В #143 и #144 замечаний нет.
+
+### R1 Foundation
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [1](https://github.com/antonsmolko/gost-spec/pull/145#issuecomment-7712748560) | Утечка error/path/action | shell foundation.md | Fixed | Chromium воспроизвёл CANARY в payload и исключении. В 8160866 фиксированный текст и kind, проверены все аргументы для шести стадий. Типы, build, 9/9 Chromium с legacy |
+
+### R2 Sync order
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [2](https://github.com/antonsmolko/gost-spec/pull/145#issuecomment-7712748560) | В #131 виден прежний контракт | design, tasks и shell delta #131 | Annotated | Сохранена история проверок PR #138. Пометки указывают на #143 и границу onError. Порядок уже задан в Migration Plan. Сначала #130, затем #131 добавляет заголовок, только потом #143 его меняет |
+
+### R3 Recipe parity
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [3](https://github.com/antonsmolko/gost-spec/pull/145#discussion_r4919683257) | Нет автоматического сравнения | tests/integration/logging-recipe.test.ts, fixture README | Fixed | При односторонней правке logging.ts тест упал. После обновления recipe проходит. npm run check требует один блок по пути и полное совпадение |
+
+### R4 Redirect
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [4](https://github.com/antonsmolko/gost-spec/pull/145#discussion_r4919686345) | Неясный результат при сбое навигации | logging.ts и typescript.md | Clarified | Локальный обработчик завершает необязательную попытку после одной записи. Комментарий рядом с функцией требует сохранить rejection, если он нужен вызывающему коду. Проверка await и количества записей проходит на обеих версиях |
+
+### R5 Planning snapshot
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| [5](https://github.com/antonsmolko/gost-spec/pull/145#issuecomment-7712748560) | Неясный статус 0/4 | GitHub issue edits | Fixed | Указан этап планирования, текущая реализация 4/4 |
+| review145round — private input, not a public basis, [#145](https://github.com/antonsmolko/gost-spec/pull/145#issuecomment-7712748560) | Проверка исправлений | Полный diff aa5418e…8160866 | No findings | Независимая проверка 41 файла и всех пяти замечаний. Native и browser повторил автор |

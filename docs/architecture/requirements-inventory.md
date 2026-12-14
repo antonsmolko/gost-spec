@@ -13,6 +13,7 @@ matrix is a review aid, not a second source of obligations.
 | Completion evidence             | [CORE-WORKFLOW-001](../../packages/core/workflow/acceptance-evidence.md) | Software and artifact changes           | Avoid unsupported completion claims; compare acceptance and current checks                                         |
 | Review dispositions             | [CORE-WORKFLOW-002](../../packages/core/workflow/review-decisions.md)    | Public contracts and required standards | Record independent review or explicit solo review with limitations, revision, dispositions and maintainer decision |
 | Secrets and distribution rights | [CORE-SECURITY-001](../../packages/core/security/published-materials.md) | Distributed artifacts and fixtures      | Prevent private-data publication; inspect packed files and licenses                                                |
+| Diagnostic logging              | [CORE-SECURITY-002](../../packages/core/security/diagnostic-logging.md)  | Application diagnostics                 | Select safe fields and verify useful output with synthetic secrets                                                 |
 
 ## TypeScript review set
 

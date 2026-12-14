@@ -74,6 +74,7 @@ import {
 import { rootState, rootReducer, type Paths, type RootAction, type RootEffect } from './core';
 
 export type ApplicationPorts = {
+  onError?: typeof reportStoreError;
   fetch: typeof fetch;
   router: NavigationRouter;
   location: NavigationLocation;
@@ -81,11 +82,8 @@ export type ApplicationPorts = {
 };
 
 export const reportStoreError = (failure: StoreError<RootAction, RootEffect>): void => {
-  if (failure.error instanceof Error) {
-    logger.error(failure.error, { kind: failure.kind });
-  } else {
-    logger.error('Store execution failed', { kind: failure.kind, error: failure.error });
-  }
+  // The store supplies a closed set of stages. Keep the original error internal.
+  logger.error('[store] Execution failed', { kind: failure.kind });
 };
 
 export const createApplicationStore = (ports: ApplicationPorts) => {
@@ -101,7 +99,7 @@ export const createApplicationStore = (ports: ApplicationPorts) => {
     initState: rootState,
     reducer: rootReducer,
     effector: effecting<RootAction, RootEffect, readonly [typeof sharedHandlers, typeof customHandlers]>(sharedHandlers, customHandlers),
-    onError: reportStoreError,
+    onError: ports.onError ?? reportStoreError,
   });
 };
 ```
@@ -114,19 +112,23 @@ For a disposable browser check, memory router/location ports avoid real redirect
 ### `checks/application-effects-harness.ts`
 
 ```ts
-import { logger } from '@gost-kit/common';
-import { createApplicationStore } from '../src/store/create-store';
+import { createApplicationStore, reportStoreError } from '../src/store/create-store';
 
 export const runApplicationEffectsProbe = async () => {
-  const original = logger.error;
+  const original = console.error;
+  const observed: boolean[] = [];
   const calls: unknown[] = [];
   const alerts: string[] = [], paths: string[] = [];
   let failRouter = false, failApi = false;
-  const cause = new Error('history unavailable');
-  const error = new Error('navigation failed', { cause });
-  logger.error = (actual: unknown, context: unknown) => { calls.push({ same: actual === error, cause: actual instanceof Error && actual.cause === cause, context }); };
+  const cause = new Error('CANARY');
+  const error = new Error('CANARY', { cause });
+  console.error = (...args: unknown[]) => { calls.push(args); };
   try {
     const store = createApplicationStore({
+      onError: (failure) => {
+        observed.push(failure.error === error && error.cause === cause);
+        reportStoreError(failure);
+      },
       fetch: async () => failApi ? Response.json({}, { status: 503 }) : Response.json(true),
       router: {
         push: async (path: string) => { if (failRouter) throw error; paths.push(path); },
@@ -148,8 +150,8 @@ export const runApplicationEffectsProbe = async () => {
     const failed = store.state.status;
     const theme = store.state.theme;
     store.reset();
-    return { success, failed, theme, alerts, paths, calls, reset: store.state.status };
-  } finally { logger.error = original; }
+    return { success, failed, theme, alerts, paths, observed, calls, reset: store.state.status };
+  } finally { console.error = original; }
 };
 ```
 
@@ -166,7 +168,8 @@ test('one shell store runs shared/custom effects and reports original execution 
   }, '/checks/application-effects-harness.ts');
   expect(result).toEqual({
     success: 'ready', failed: 'error', theme: 'light', alerts: ['Saved'], paths: ['/', 'replace:/'],
-    calls: [{ same: true, cause: true, context: { kind: 'effect' } }], reset: 'idle',
+    observed: [true],
+    calls: [['❗ %c%s', 'color:red;font-weight:bold', '[store] Execution failed', { kind: 'effect' }]], reset: 'idle',
   });
 });
 ```
@@ -190,8 +193,8 @@ during execution. Route paths, origin and allowlist are captured at construction
 The adapter does not validate subsequent HTTP redirects and is not a router,
 authorization guard or reset middleware.
 
-logger is an object: use logger.error. For Error failures the original identity,
-stack and cause reach it; non-Error throws are retained in diagnostic context.
-Messages/context are not automatically masked; pass only data appropriate for
-the application's logs. formatLog/throwError are optional formatting/construction
-helpers, not required for this reporter. It remains synchronous.
+The synchronous onError callback receives the original error and cause. Use the
+published logger.error method with fixed text and the store's known kind only.
+Neither exceptions nor arbitrary context are automatically masked. Omit payloads,
+invalid dispatch paths and unverified labels. The optional gost-logging skill
+shows how to select additional safe fields and inspect console arguments.

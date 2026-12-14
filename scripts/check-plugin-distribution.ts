@@ -8,6 +8,7 @@ const distributions = [
   { name: "gost-functional-core", references: ["functional-core.md", "application-effects.md"] },
   { name: "gost-view-presenter", references: ["view-presenter.md"] },
   { name: "gost-feature", references: ["modular-feature.md", "users-example.md", "store-boundaries.md"] },
+  { name: "gost-logging", references: ["selection.md", "typescript.md"] },
 ] as const;
 // SemVer 2.0.0: numeric prerelease identifiers may not have leading zeroes.
 const number = "(?:0|[1-9]\\d*)";

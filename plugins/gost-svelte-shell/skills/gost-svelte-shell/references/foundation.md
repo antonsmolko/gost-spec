@@ -47,19 +47,13 @@ export const rootEffector: Effector<RootAction, RootEffect> = effecting();
 ```ts
 // src/store/create-store.ts
 import { createStore } from '@gost-kit/svelte';
-import type { StoreError } from '@gost-kit/common';
+import { logger, type StoreError } from '@gost-kit/common';
 import type { RootAction, RootEffect } from './core';
 import { rootState, rootReducer, rootEffector } from './core';
 
 // Synchronous infrastructure reporting; connect the application's logger here.
 export const reportStoreError = (failure: StoreError<RootAction, RootEffect>): void => {
-  if (failure.kind === 'reset') {
-    console.error('Store reset failed', failure.error);
-  } else if (failure.kind === 'dispatch') {
-    console.error('Invalid dispatch path', failure.path, failure.error);
-  } else {
-    console.error('Store dispatch failed', failure.kind, failure.action, failure.error);
-  }
+  logger.error('[store] Execution failed', { kind: failure.kind });
 };
 
 export const createApplicationStore = () =>
@@ -192,7 +186,9 @@ the same store; keep reactive access rather than destructuring a snapshot.
 Configure the shared synchronous `onError` reporter at store creation. Its
 `StoreError` kinds `reset` and `dispatch` have no action. Invalid-path `dispatch`
 failures carry the original `path`; execution failures such as `reducer` or
-`effect` carry the normalized internal action. This infrastructure reporter
+`effect` carry the normalized internal action. Keep those values and the original error
+inside onError. Only the closed set of store stages and fixed operation text
+reach the logger. This infrastructure reporter
 is different from an API effect's `onError` callback, which maps an API failure
 to an ordinary action. Do not make the reporter an asynchronous recovery flow.
 
@@ -500,6 +496,31 @@ With Playwright and the existing fixture server configuration:
 ```ts
 // checks/foundation.pw.ts
 import { test, expect } from '@playwright/test';
+
+test('the foundation reporter exposes only the store stage', async ({ page }) => {
+  await page.goto('/');
+  const kinds = ['readState', 'reducer', 'writeState', 'effect', 'reset', 'dispatch'];
+  const output = await page.evaluate(async ({ path, kinds }) => {
+    const { reportStoreError } = await import(/* @vite-ignore */ path);
+    const calls: unknown[][] = [];
+    const original = console.error;
+    console.error = (...args: unknown[]) => { calls.push(args); };
+    try {
+      for (const kind of kinds) {
+        reportStoreError({
+          kind, error: new Error('CANARY'), path: 'CANARY',
+          action: { payload: 'CANARY' }, effect: { type: 'CANARY' },
+        });
+      }
+      return calls;
+    } finally {
+      console.error = original;
+    }
+  }, { path: '/src/store/create-store.ts', kinds });
+  expect(output).toEqual(kinds.map((kind) => [
+    '❗ %c%s', 'color:red;font-weight:bold', '[store] Execution failed', { kind },
+  ]));
+});
 
 test('two descendants share state and dispatch within one provider', async ({
   page,

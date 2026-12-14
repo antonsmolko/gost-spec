@@ -23,6 +23,7 @@ table when their content review starts, not merely because they exist in a packa
 | Package              | Requirement ID      | Owner decision | Reviewed revision / decision link                                                                       |
 | -------------------- | ------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
 | standards-core       | CORE-ARCH-001       | Pending        | No content approval recorded                                                                            |
+| standards-core       | CORE-SECURITY-002   | Pending        | Proposed text for review [#143](https://github.com/antonsmolko/gost-spec/issues/143)                    |
 | standards-typescript | TS-TYPES-001        | Pending        | No content approval recorded                                                                            |
 | standards-svelte-spa | SVELTE-SPA-ARCH-001 | Pending        | No content approval recorded                                                                            |
 | standards-frontend   | FRONTEND-ARCH-001   | Pending        | Proposed revision [#78](https://github.com/antonsmolko/gost-spec/issues/78); no content approval        |
