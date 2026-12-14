@@ -13,7 +13,9 @@ export const validateUser = (
       }),
     ];
   }
+
   const errors: AppError[] = [];
+
   if (!guard.string(value.user_id)) {
     errors.push(
       appError({
@@ -23,6 +25,7 @@ export const validateUser = (
       }),
     );
   }
+
   if (!guard.string(value.full_name)) {
     errors.push(
       appError({
@@ -32,6 +35,7 @@ export const validateUser = (
       }),
     );
   }
+
   return errors;
 };
 
@@ -45,5 +49,6 @@ export const validateUsers = (value: unknown): AppError[] => {
       }),
     ];
   }
+
   return value.flatMap((item, index) => validateUser(item, [String(index)]));
 };

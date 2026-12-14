@@ -13,11 +13,15 @@ export const createPageRouter = () => {
   let dispatch: Dispatch<RootAction> | undefined;
   const open = async (path: string) => {
     if (!dispatch) throw new Error('Page router is not bound to a store');
+
     const page = path === routes.list.path ? 'list' : path === routes.create.path ? 'create' : undefined;
+
     if (!page) throw new Error(`Unknown page path: ${path}`);
     await dispatch('app/PageOpenedAction', { page });
+
     await dispatch(page === 'list' ? enterList() : enterCreate());
   };
+
   return {
     router: { push: open, replace: open } satisfies NavigationRouter,
     bind(value: Dispatch<RootAction>) {

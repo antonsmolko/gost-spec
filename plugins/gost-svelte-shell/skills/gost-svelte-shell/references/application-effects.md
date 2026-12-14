@@ -28,6 +28,7 @@ export type RootState = {
   theme: string;
   errors: AppError[];
 };
+
 type Action =
   | { type: 'LoadAction' }
   | { type: 'LoadedAction' }
@@ -36,6 +37,7 @@ type Action =
   | { type: 'SetThemeAction'; payload: { theme: string } }
   | { type: 'NavigateAction'; payload?: { replace?: boolean } }
   | { type: 'NotifyAction'; payload: { message: string } };
+
 export type RootAction = ScopedActions<{ root: Action }>;
 export type RootEffect = AppEffect<Paths, RootAction, 'home'> | { type: 'AlertEffect'; message: string };
 export const rootState = (): RootState => ({ status: 'idle', theme: 'dark', errors: [] });
@@ -95,6 +97,7 @@ export const createApplicationStore = (ports: ApplicationPorts) => {
   const customHandlers = define.effector<RootAction, Extract<RootEffect, { type: 'AlertEffect' }>>({
     AlertEffect: async ({ effect }) => { ports.onAlert(effect.message); },
   });
+
   return createStore({
     initState: rootState,
     reducer: rootReducer,
@@ -122,11 +125,13 @@ export const runApplicationEffectsProbe = async () => {
   let failRouter = false, failApi = false;
   const cause = new Error('CANARY');
   const error = new Error('CANARY', { cause });
+
   console.error = (...args: unknown[]) => { calls.push(args); };
   try {
     const store = createApplicationStore({
       onError: (failure) => {
         observed.push(failure.error === error && error.cause === cause);
+
         reportStoreError(failure);
       },
       fetch: async () => failApi ? Response.json({}, { status: 503 }) : Response.json(true),
@@ -137,19 +142,32 @@ export const runApplicationEffectsProbe = async () => {
       location: { origin: location.origin, assign: () => { throw Error('unexpected document'); }, replace: () => { throw Error('unexpected document'); } },
       onAlert: (message: string) => { alerts.push(message); },
     });
+
     await store.dispatch('root/LoadAction');
+
     const success = store.state.status;
+
     await store.dispatch('root/ForwardAction', { theme: 'light' });
+
     await store.dispatch('root/NotifyAction', { message: 'Saved' });
+
     await store.dispatch('root/NavigateAction');
+
     await store.dispatch('root/NavigateAction', { replace: true });
+
     failRouter = true;
+
     await store.dispatch('root/NavigateAction');
+
     failApi = true;
+
     await store.dispatch('root/LoadAction');
+
     const failed = store.state.status;
     const theme = store.state.theme;
+
     store.reset();
+
     return { success, failed, theme, alerts, paths, observed, calls, reset: store.state.status };
   } finally { console.error = original; }
 };
@@ -162,10 +180,13 @@ import { expect, test } from '@playwright/test';
 
 test('one shell store runs shared/custom effects and reports original execution failures', async ({ page }) => {
   await page.goto('/');
+
   const result = await page.evaluate(async (modulePath) => {
     const { runApplicationEffectsProbe } = await import(/* @vite-ignore */ modulePath);
+
     return runApplicationEffectsProbe();
   }, '/checks/application-effects-harness.ts');
+
   expect(result).toEqual({
     success: 'ready', failed: 'error', theme: 'light', alerts: ['Saved'], paths: ['/', 'replace:/'],
     observed: [true],

@@ -15,6 +15,11 @@
 - Проверить повторный autofix, parity и прежнее поведение; сохранить комментарии,
   directives, markup и содержание кода.
 
+Текущие inputs используют LF. Synthetic TS/JS CRLF failures по решению владельца
+вынесены в [gost-kit #93](https://github.com/antonsmolko/gost-kit/issues/93);
+[согласованное исключение](design.md#owner-approved-crlf-follow-up) сохраняет их
+явными failures и не ослабляет preservation проверку реальных examples.
+
 ## Capabilities
 
 ### New Capabilities

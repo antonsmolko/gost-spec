@@ -14,6 +14,7 @@ import type { RootAction, RootEffect } from './contracts.ts';
 
 const mapErrors = (body: unknown): AppError[] => {
   if (!guard.record(body) || !guard.array(body.errors)) return [];
+
   return body.errors.filter(
     (item): item is AppError =>
       guard.record(item) &&
@@ -39,6 +40,7 @@ export const createRootEffector = (
   const customHandlers = define.effector<RootAction, Extract<RootEffect, { type: 'AlertEffect' }>>({
     AlertEffect: async ({ effect }) => { onAlert(effect.message); },
   });
+
   return effecting<
     RootAction,
     RootEffect,

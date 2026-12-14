@@ -12,6 +12,7 @@ createApiEffect(createUser, {
     path: [],
   },
 });
+
 createApiEffect(listUsers, {
   defaultError: {
     code: 'FAILED',
@@ -21,12 +22,14 @@ createApiEffect(listUsers, {
   onSuccess: (rows) => {
     // @ts-expect-error mapped domain data does not expose wire fields
     rows[0].user_id;
+
     return {
       action: 'directory/LoadedAction',
       payload: { rows },
     } satisfies DispatchAction<RootAction>;
   },
 });
+
 // @ts-expect-error namespace and action membership are checked
 const invalid: RootAction = {
   scope: 'directory',
@@ -38,4 +41,5 @@ const invalid: RootAction = {
     },
   },
 };
+
 void invalid;

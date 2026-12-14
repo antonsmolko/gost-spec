@@ -1,6 +1,7 @@
 <script lang="ts">
   import { catalogPresenter } from './catalog.presenter.js';
   import type { CatalogInput, CatalogLabels } from './catalog.js';
+
   let { input, labels, onRefresh }: {
     input: CatalogInput; labels: CatalogLabels; onRefresh: () => void;
   } = $props();

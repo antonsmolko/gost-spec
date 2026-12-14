@@ -29,6 +29,7 @@ export const createApplication = (dependencies: Dependencies) => {
       errors.push(error);
     },
   });
+
   return {
     readState: () => state,
     dispatch,

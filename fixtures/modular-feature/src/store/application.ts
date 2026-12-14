@@ -30,7 +30,9 @@ export const createApplication = (
       errors.push(error);
     },
   });
+
   bridge.bind(dispatch);
+
   return {
     get state() {
       return state;
