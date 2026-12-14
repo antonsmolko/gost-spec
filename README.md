@@ -43,6 +43,9 @@ covers safe field selection and console verification. This unreleased candidate
 has [synthetic checks](fixtures/logging-development/README.md) for common 0.9.0
 and 0.8.0.
 
+The [five-plugin candidate](docs/plugin-releases.md#five-plugin-candidate)
+is under review. Its versions do not indicate publication.
+
 The current released snapshot includes feature 0.3.0, FC 0.4.0, shell 0.5.0
 and presenter 0.1.2, with checked common 0.5.0 / svelte 0.3.1 recipes.
 Current FC, feature and shell source recipes target common 0.8.0 / svelte 0.3.4;

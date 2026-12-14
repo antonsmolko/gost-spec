@@ -1,5 +1,28 @@
 # GOST plugin releases
 
+## Five-plugin candidate
+
+The following versions are under review. No new release tags are available
+from this preparation alone. Keep the existing registration until release.
+
+| Plugin | Candidate | Checked examples |
+| --- | --- | --- |
+| gost-functional-core | 0.5.0 | common 0.8.0 |
+| gost-svelte-shell | 0.6.0 | common 0.8.0 / svelte 0.3.4 |
+| gost-feature | 0.4.0 | common 0.8.0 / svelte 0.3.4 |
+| gost-view-presenter | 0.1.3 | Svelte 5, no FC dependency |
+| gost-logging | 0.1.0 | common 0.9.0 and 0.8.0 |
+
+After publication, choose one verified tag for the entire marketplace in both
+hosts. Record the current registration and installed plugins before switching.
+Use the [registration procedure](#change-an-existing-registration) with that
+tag, restoring only the desired plugins. Add gost-logging@gost explicitly if
+wanted. Confirm the selected ref, versions and discovered skills in a fresh
+session. Check the application's actual dependencies separately. To roll back,
+remove logging first and restore the four-plugin snapshot below.
+
+## Published kit v5 snapshot
+
 The current kit v5 release selects verified main commit
 `203a68f3ebe0e1cabc10626addf16503a0c70310`. Four immutable tags identify the same
 repository snapshot with four independently versioned plugins:

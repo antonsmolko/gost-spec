@@ -12,13 +12,13 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 
 ## Откуда продолжать
 
-В этой сессии взята [#143](https://github.com/antonsmolko/gost-spec/issues/143):
-[план gost-logging](../../openspec/changes/add-logging-skill/proposal.md),
-[PR #144](https://github.com/antonsmolko/gost-spec/pull/144) в main `4ef621d`, [реализация 4/4 в PR #145](https://github.com/antonsmolko/gost-spec/pull/145) в main `38736e8`.
-Новый навык и proposed core standard: безопасный выбор полей перед выводом,
-local reportError, onError boundary. Common 0.9.0 artifact проверен при планировании;
-существующие consumer baselines не обновляются автоматически.
-Работа #133/#142 и выпуск #134 остаются отдельными; не поглощать их scope.
+[Выпуск #134](https://github.com/antonsmolko/gost-spec/issues/134) объединяет
+#130–#133 и [logging #143](https://github.com/antonsmolko/gost-spec/issues/143).
+[Подготовка](../../openspec/changes/prepare-kit-v8-skill-release/design.md)
+на review. Версии кандидатов FC 0.5.0, shell 0.6.0, feature 0.4.0, presenter
+0.1.3, logging 0.1.0. Новых тегов нет. Merge и публикация отдельно.
+[Logging](../../openspec/changes/add-logging-skill/proposal.md) доставлен
+в main `38736e8` через #144/#145. CORE-SECURITY-002 остаётся proposed.
 
 Актуальная очередь и статусы — [таблица со статусами](2026-11-07-asc-admin-readiness.md).
 [#130](https://github.com/antonsmolko/gost-spec/issues/130) завершена:
@@ -44,7 +44,7 @@ npm consumers, browser checks и независимые skill evaluations про
 Связанная работа — [#133](https://github.com/antonsmolko/gost-spec/issues/133):
 [план оформления examples](../../openspec/changes/align-skill-example-spacing/proposal.md),
 [PR #141](https://github.com/antonsmolko/gost-spec/pull/141) доставлен main `741bea1`;
-реализация 3/3 в [PR #142](https://github.com/antonsmolko/gost-spec/pull/142), проверено поверх main `38736e8`. Примеры четырёх skills проверены по опубликованному spacing;
+реализация 3/3 в [PR #142](https://github.com/antonsmolko/gost-spec/pull/142), доставлена в main `5cb6dd1`. Примеры четырёх skills проверены по опубликованному spacing;
 ESLint не внедряется во весь репозиторий. Sync/archive #130/#131/#132,
 затем завершённого #133 и выпуск #134 — отдельные действия.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
