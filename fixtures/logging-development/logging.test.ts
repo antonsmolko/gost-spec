@@ -36,10 +36,12 @@ test('login selects method/status and constructing an error adds no record', (t)
 
 test('one redirect record per failure, including an unknown throw', async (t) => {
   const calls = capture(t);
-  for (const cause of [error, { name: secret, stack: secret }, null]) {
+  const { proxy, revoke } = Proxy.revocable({}, {});
+  revoke();
+  for (const cause of [error, { name: secret, stack: secret }, null, proxy]) {
     await redirect('/?token=CANARY', async () => { throw cause; });
   }
-  assert.deepEqual(calls, ['URIError', 'unknown', 'unknown'].map((cause) =>
+  assert.deepEqual(calls, ['URIError', 'unknown', 'unknown', 'unknown'].map((cause) =>
     output('[routing/create-router-conditions] Failed to redirect', { cause })));
 });
 

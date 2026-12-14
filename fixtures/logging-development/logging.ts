@@ -16,10 +16,19 @@ export const loginFailed = (request: { method?: unknown }, response: { status?: 
   );
 };
 
+const classifyCause = (cause: unknown) => {
+  try {
+    return cause instanceof URIError ? 'URIError' : 'unknown';
+  } catch {
+    // A revoked proxy can throw during the prototype check.
+    return 'unknown';
+  }
+};
+
 const reportError = ({ cause }: { cause: unknown }) => {
   logger.error(
     formatLog({ module: 'routing/create-router-conditions', message: 'Failed to redirect' }),
-    { cause: cause instanceof URIError ? 'URIError' : 'unknown' },
+    { cause: classifyCause(cause) },
   );
 };
 
