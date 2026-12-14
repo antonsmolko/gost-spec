@@ -74,3 +74,9 @@ Codex 0.177.4: plugin marketplace add с --ref, plugin add дважды, plugin 
 root check обнаружил в тесте старое ожидание версии presenter 0.1.2. После
 согласования с 0.1.3 пройдены 131/131, strict 20/20. INFO у #143 касается
 порядка последующей синхронизации #130 → #131 → #143.
+
+## Review ledger
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| review134 — private input, not a public basis, [#134](https://github.com/antonsmolko/gost-spec/issues/134) | Состав, версии, содержимое и результаты проверки | [PR #146](https://github.com/antonsmolko/gost-spec/pull/146) | No findings | Независимый reviewer без переписки автора проверил diff, оба HEAD, discovery, tree IDs и 92 файла двух итоговых cache. Отдельные копии после первого прохода не сохранялись |

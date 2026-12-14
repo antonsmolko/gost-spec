@@ -15,7 +15,7 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 [Выпуск #134](https://github.com/antonsmolko/gost-spec/issues/134) объединяет
 #130–#133 и [logging #143](https://github.com/antonsmolko/gost-spec/issues/143).
 [Подготовка](../../openspec/changes/prepare-kit-v8-skill-release/design.md)
-на review. Версии кандидатов FC 0.5.0, shell 0.6.0, feature 0.4.0, presenter
+в [PR #146](https://github.com/antonsmolko/gost-spec/pull/146) на review. Версии кандидатов FC 0.5.0, shell 0.6.0, feature 0.4.0, presenter
 0.1.3, logging 0.1.0. Новых тегов нет. Merge и публикация отдельно.
 [Logging](../../openspec/changes/add-logging-skill/proposal.md) доставлен
 в main `38736e8` через #144/#145. CORE-SECURITY-002 остаётся proposed.
