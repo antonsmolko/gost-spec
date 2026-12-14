@@ -14,7 +14,7 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 
 В этой сессии взята [#143](https://github.com/antonsmolko/gost-spec/issues/143):
 [план gost-logging](../../openspec/changes/add-logging-skill/proposal.md),
-[PR #144](https://github.com/antonsmolko/gost-spec/pull/144) на review, [реализация 4/4 в PR #145](https://github.com/antonsmolko/gost-spec/pull/145) на review.
+[PR #144](https://github.com/antonsmolko/gost-spec/pull/144) в main `4ef621d`, [реализация 4/4 в PR #145](https://github.com/antonsmolko/gost-spec/pull/145) на review.
 Новый навык и proposed core standard: безопасный выбор полей перед выводом,
 local reportError, onError boundary. Common 0.9.0 artifact проверен при планировании;
 существующие consumer baselines не обновляются автоматически.

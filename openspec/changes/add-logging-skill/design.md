@@ -125,7 +125,7 @@ Sync/archive по отдельному разрешению: #130 → #131 → #
 В #143 сохранены исходные критерии и добавлен implementation checkpoint
 [PR #145](https://github.com/antonsmolko/gost-spec/pull/145), 4/4 на review.
 Повторное независимое ревью подтвердило исправление 87c7d0a без новых замечаний.
-После слияния #144 проверить базу PR #145 и CI на main.
+План #144 в main `4ef621d`. База #145 переключена на main для проверки CI.
 
 В #143 добавлен planning checkpoint [PR #144](https://github.com/antonsmolko/gost-spec/pull/144),
 на этапе планирования было выполнено 0/4. Текущий статус указан выше.
