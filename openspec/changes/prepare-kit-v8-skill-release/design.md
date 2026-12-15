@@ -114,3 +114,13 @@ root check обнаружил в тесте старое ожидание вер
 
 В #134 и #143 обновлены статусы доставки. Итоговый отчёт проверен отдельно
 от runtime. Root 131/131, strict 20/20 с прежним INFO для #143.
+
+## Release report review
+
+| Source | Finding | Affected files/issues | Disposition | Evidence |
+| --- | --- | --- | --- | --- |
+| verifyreport134 — private input, not a public basis, [#134](https://github.com/antonsmolko/gost-spec/issues/134) | Отметка задачи 3 подразумевала отдельное согласование SHA | tasks.md, #134 | Corrected | Факт публикации отделён от незавершённого подтверждения SHA. Согласование до публикации пропущено |
+| verifyreport134 — private input, not a public basis, [#134](https://github.com/antonsmolko/gost-spec/issues/134) | Первая попытка Codex presenter завершилась сбросом соединения | design.md | Fixed | Указан сбой clone и повтор в новом профиле |
+
+Независимо проверены пять тегов, десять регистраций и все 460 оставшихся файлов.
+Копии первого прохода не сохранялись, проверка выполнялась сразу после установки.
