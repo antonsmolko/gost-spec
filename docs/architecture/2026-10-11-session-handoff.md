@@ -14,9 +14,11 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 
 [Выпуск #134](https://github.com/antonsmolko/gost-spec/issues/134) объединяет
 #130–#133 и [logging #143](https://github.com/antonsmolko/gost-spec/issues/143).
-[Подготовка](../../openspec/changes/prepare-kit-v8-skill-release/design.md)
-в [PR #146](https://github.com/antonsmolko/gost-spec/pull/146) на review. Версии кандидатов FC 0.5.0, shell 0.6.0, feature 0.4.0, presenter
-0.1.3, logging 0.1.0. Новых тегов нет. Merge и публикация отдельно.
+[PR #146](https://github.com/antonsmolko/gost-spec/pull/146) в main `86b1133`.
+Опубликованы [пять тегов](../../openspec/changes/prepare-kit-v8-skill-release/design.md#published-release).
+Для asc-admin выбрать gost-feature-v0.4.0 в обоих харнесах по
+[инструкции обновления](../plugin-releases.md#change-an-existing-registration).
+Итоговый отчёт требует отдельного review и merge.
 [Logging](../../openspec/changes/add-logging-skill/proposal.md) доставлен
 в main `38736e8` через #144/#145. CORE-SECURITY-002 остаётся proposed.
 
@@ -25,7 +27,7 @@ Change `rename-svelte-shell-plugin`, #64, завершён и архивиров
 план [PR #135](https://github.com/antonsmolko/gost-spec/pull/135) доставлен main `4969cbe`,
 реализация 6/6 доставлена [PR #136](https://github.com/antonsmolko/gost-spec/pull/136)
 в main `21ba89a`; issue закрыта. Recipes/fixtures используют common 0.8.0 /
-svelte 0.3.4; source skills ещё не выпущены, sync/archive отдельно.
+svelte 0.3.4; skills опубликованы в #134, sync/archive отдельно.
 Завершена [#131](https://github.com/antonsmolko/gost-spec/issues/131):
 [короткий план общих application effects](../../openspec/changes/use-shared-application-effects/proposal.md),
 план [PR #137](https://github.com/antonsmolko/gost-spec/pull/137) доставлен main `a949007`.
@@ -46,7 +48,7 @@ npm consumers, browser checks и независимые skill evaluations про
 [PR #141](https://github.com/antonsmolko/gost-spec/pull/141) доставлен main `741bea1`;
 реализация 3/3 в [PR #142](https://github.com/antonsmolko/gost-spec/pull/142), доставлена в main `5cb6dd1`. Примеры четырёх skills проверены по опубликованному spacing;
 ESLint не внедряется во весь репозиторий. Sync/archive #130/#131/#132,
-затем завершённого #133 и выпуск #134 — отдельные действия.
+затем завершённого #133 остаются отдельными действиями. Выпуск #134 опубликован.
 Тесты presenter по полям результата — [#117](https://github.com/antonsmolko/gost-spec/issues/117),
 доставлены [PR #118](https://github.com/antonsmolko/gost-spec/pull/118) в main `15c783a`; issue закрыта.
 Доставленная совместимость — [#123](https://github.com/antonsmolko/gost-spec/issues/123):

@@ -1,33 +1,52 @@
 # GOST plugin releases
 
-## Five-plugin candidate
+## Five-plugin release
 
-The following versions are under review. No new release tags are available
-from this preparation alone. Keep the existing registration until release.
+All five immutable tags select the same main commit
+`86b1133f0ad85a8c7b0500a3e503ce1492be1601`. Choose one tag for the whole
+marketplace in both hosts. The tagged checkout retains its preparation notes.
+See the [publication report](../openspec/changes/prepare-kit-v8-skill-release/design.md#published-release).
 
-| Plugin | Candidate | Checked examples |
+| Tag | Version | Checked examples |
 | --- | --- | --- |
-| gost-functional-core | 0.5.0 | common 0.8.0 |
-| gost-svelte-shell | 0.6.0 | common 0.8.0 / svelte 0.3.4 |
-| gost-feature | 0.4.0 | common 0.8.0 / svelte 0.3.4 |
-| gost-view-presenter | 0.1.3 | Svelte 5, no FC dependency |
-| gost-logging | 0.1.0 | common 0.9.0 and 0.8.0 |
+| gost-functional-core-v0.5.0 | 0.5.0 | common 0.8.0 |
+| gost-svelte-shell-v0.6.0 | 0.6.0 | common 0.8.0 / svelte 0.3.4 |
+| gost-feature-v0.4.0 | 0.4.0 | common 0.8.0 / svelte 0.3.4 |
+| gost-view-presenter-v0.1.3 | 0.1.3 | Svelte 5, no FC dependency |
+| gost-logging-v0.1.0 | 0.1.0 | common 0.9.0 and 0.8.0 |
 
-After publication, choose one verified tag for the entire marketplace in both
-hosts. Record the current registration and installed plugins before switching.
-Use the [registration procedure](#change-an-existing-registration) with that
-tag, restoring only the desired plugins. Add gost-logging@gost explicitly if
-wanted. Confirm the selected ref, versions and discovered skills in a fresh
-session. Check the application's actual dependencies separately. To roll back,
-remove logging first and restore the four-plugin snapshot below.
+## Install the current release
+
+For a fresh registration, the feature tag selects all five plugin versions:
+
+```sh
+codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.4.0
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter gost-logging; do
+  codex plugin add "$plugin_name@gost"
+done
+codex plugin list --json
+```
+
+```sh
+claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.4.0'
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter gost-logging; do
+  claude plugin install "$plugin_name@gost"
+done
+claude plugin list --json
+```
+
+For an existing registration, first follow [Change an existing registration](#change-an-existing-registration).
+Start a new session and verify actual versions and one enabled skill per plugin.
+Installation does not upgrade application runtime dependencies. Check an
+application's actual Node/Svelte/gost-kit versions before applying a skill.
 
 ## Published kit v5 snapshot
 
-The current kit v5 release selects verified main commit
+The previous kit v5 release selects verified main commit
 `203a68f3ebe0e1cabc10626addf16503a0c70310`. Four immutable tags identify the same
 repository snapshot with four independently versioned plugins:
 
-| Plugin | Version | Current snapshot selection |
+| Plugin | Version | Previous snapshot selection |
 | --- | --- | --- |
 | gost-functional-core | 0.4.0 | gost-functional-core-v0.4.0 |
 | gost-svelte-shell | 0.5.0 | gost-svelte-shell-v0.5.0 |
@@ -39,7 +58,7 @@ Five normative npm packages remain independently versioned and unpublished.
 Plugin versions are independent of gost-kit package versions.
 
 Both catalogs select local plugin folders from the chosen repository snapshot.
-Choose any one current tag consistently in both harnesses and register one
+Choose any one tag from that release consistently in both harnesses and register one
 marketplace named gost. Each final tag was checked in separate fresh Codex and
 Claude profiles: installs/repeats of all four plugins, versions/discovery/details,
 actual selected ref/clone HEAD and complete installed file maps. All eight
@@ -50,31 +69,6 @@ Installation does not invoke a model, upgrade runtime packages or change asc-adm
 The immutable release snapshot contains preparation-time runbook/checkpoint text.
 The published tags and this verified report establish availability; the snapshot
 is not rewritten after publication.
-
-## Install the current release
-
-For a fresh registration, the feature tag selects all four plugin versions:
-
-```sh
-codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.3.0
-for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
-  codex plugin add "$plugin_name@gost"
-done
-codex plugin list --json
-```
-
-```sh
-claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.3.0'
-for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
-  claude plugin install "$plugin_name@gost"
-done
-claude plugin list --json
-```
-
-For an existing registration, first follow [Change an existing registration](#change-an-existing-registration).
-Start a new session and verify actual versions and one enabled skill per plugin.
-Installation does not upgrade application runtime dependencies. Check an
-application's actual Node/Svelte/gost-kit versions before applying a skill.
 
 ## Previous typed dispatch snapshot
 
@@ -147,30 +141,32 @@ Inspect the current marketplace and installed plugins first. A refresh of a
 pinned tag does not choose a newer tag. Record every plugin you need to restore;
 marketplace removal can remove other installations and cached data.
 
-Record all installed plugins to retain. For the current snapshot, uninstall each
-installed copy, change the registration, then restore the selected plugins:
+Skip the removal commands for absent plugins. The loops install all five,
+including logging. Adjust the lists to select only the plugins you want.
 
 ```sh
+codex plugin remove gost-logging@gost
 codex plugin remove gost-feature@gost
 codex plugin remove gost-functional-core@gost
 codex plugin remove gost-svelte-shell@gost
 codex plugin remove gost-view-presenter@gost
 codex plugin marketplace remove gost
-codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.3.0
-for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
+codex plugin marketplace add https://github.com/antonsmolko/gost-spec.git --ref gost-feature-v0.4.0
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter gost-logging; do
   codex plugin add "$plugin_name@gost"
 done
 codex plugin list --json
 ```
 
 ```sh
+claude plugin uninstall gost-logging@gost
 claude plugin uninstall gost-feature@gost
 claude plugin uninstall gost-functional-core@gost
 claude plugin uninstall gost-svelte-shell@gost
 claude plugin uninstall gost-view-presenter@gost
 claude plugin marketplace remove gost
-claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.3.0'
-for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter; do
+claude plugin marketplace add 'https://github.com/antonsmolko/gost-spec.git#gost-feature-v0.4.0'
+for plugin_name in gost-feature gost-functional-core gost-svelte-shell gost-view-presenter gost-logging; do
   claude plugin install "$plugin_name@gost"
 done
 claude plugin list --json
@@ -183,8 +179,8 @@ After any failure, report the actual active versions/cache state. An old cache
 is not evidence that the new tag installed successfully.
 
 Rollback uses the same explicit remove/re-register/reinstall procedure with an
-earlier existing tag. The previous feature snapshot includes all four plugins,
-but its recipes require a compatible older application runtime baseline.
+earlier existing tag. To restore kit v5, use gost-feature-v0.3.0 and omit logging from the install loop.
+That snapshot uses common 0.5.0 / svelte 0.3.1.
 Marketplace rollback changes skill content, not application dependencies.
 The still earlier pair snapshot has no feature plugin; selecting it removes
 feature availability. Do not invent an earlier release for the first pair.
@@ -215,7 +211,7 @@ Use supported native commands, based on [OpenAI packaging documentation](https:/
 and [Claude marketplace documentation](https://code.claude.com/docs/en/plugin-marketplaces).
 Public GitHub candidate-ref checks preceded the published pair release; its
 final-tag checks for both tags and both harnesses passed after approval.
-The feature, typed dispatch and current kit v5 snapshots passed their own final-tag
+The feature, typed dispatch and kit v5 snapshots passed their own final-tag
 checks in both hosts; see the [kit v5 evidence](../openspec/changes/archive/2026-11-29-prepare-kit-v5-skill-release/design.md#published-kit-v5-release).
 Neither local/loopback evidence nor a version string substitutes
 for those checks.
