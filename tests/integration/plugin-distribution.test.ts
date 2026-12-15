@@ -312,13 +312,13 @@ for (const [label, source] of [
   });
 }
 
-test("presenter is an independent third plugin with contained references", async (t) => {
+test("presenter is an independent plugin with contained references", async (t) => {
   const root = await fixture(t);
   const presenter = "plugins/gost-view-presenter";
   const codex = await json(join(root, presenter, ".codex-plugin/plugin.json"));
   const claude = await json(join(root, presenter, ".claude-plugin/plugin.json"));
   assert.equal(codex.name, "gost-view-presenter");
-  assert.equal(codex.version, "0.1.2");
+  assert.equal(codex.version, "0.1.3");
   assert.equal(claude.name, codex.name);
   assert.equal(claude.version, codex.version);
   assert.deepEqual(await checkPluginDistribution(root), []);

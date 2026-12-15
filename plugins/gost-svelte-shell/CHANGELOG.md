@@ -3,6 +3,10 @@
 Entries describe versioned content. Publication requires an existing approved
 immutable tag selecting a snapshot with this plugin and version.
 
+## 0.6.0
+
+- Move from common 0.5.0 / svelte 0.3.1 to common 0.8.0 / svelte 0.3.4. Add shared application effects, safe store diagnostics and optional store import checks.
+
 ## 0.5.0
 
 - Verify published common 0.5.0 / svelte 0.3.1 compatibility while preserving typed context, dispatch, factory/reset and error boundaries.

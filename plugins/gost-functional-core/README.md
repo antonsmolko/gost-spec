@@ -94,8 +94,8 @@ when an old cached plugin is still visible. Selecting a new snapshot does not
 silently upgrade another plugin.
 
 Current source recipe baseline: @gost-kit/common@0.8.0 and, where applicable,
-@gost-kit/svelte@0.3.4. These source updates are unreleased. The latest released
-snapshot uses common 0.5.0 / svelte 0.3.1; older immutable tags retain their own
-baselines. Availability of the updated recipes requires an approved immutable tag
+@gost-kit/svelte@0.3.4. The earlier gost-feature-v0.3.0 snapshot uses
+common 0.5.0 / svelte 0.3.1. Older tags retain their own baselines.
+Availability of the updated recipes requires an approved immutable tag
 containing the intended manifest version and these recipes. Each tag preserves
 its own snapshot; installing a plugin does not upgrade application dependencies.
