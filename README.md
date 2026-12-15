@@ -39,17 +39,14 @@ core, presenters and pages. Its [recipe](plugins/gost-feature/skills/gost-featur
 links every rule to a complete synthetic users/list/create example.
 
 [Write and review diagnostic logs](plugins/gost-logging/skills/gost-logging/SKILL.md)
-covers safe field selection and console verification. This unreleased candidate
+covers safe field selection and console verification. The plugin
 has [synthetic checks](fixtures/logging-development/README.md) for common 0.9.0
 and 0.8.0.
 
-The [five-plugin candidate](docs/plugin-releases.md#five-plugin-candidate)
-is under review. Its versions do not indicate publication.
-
-The current released snapshot includes feature 0.3.0, FC 0.4.0, shell 0.5.0
-and presenter 0.1.2, with checked common 0.5.0 / svelte 0.3.1 recipes.
-Current FC, feature and shell source recipes target common 0.8.0 / svelte 0.3.4;
-these changes are unreleased and do not alter the existing tags.
+The [five-plugin release](docs/plugin-releases.md#five-plugin-release) includes
+feature 0.4.0, FC 0.5.0, shell 0.6.0, presenter 0.1.3 and logging 0.1.0.
+FC, feature and shell recipes use common 0.8.0 and, where applicable, the
+Svelte binding 0.3.4. Select `gost-feature-v0.4.0` for the whole marketplace.
 See the [release guide](docs/plugin-releases.md) for installation and updates.
 
 Skill sources are separate from the five document workspaces. The
